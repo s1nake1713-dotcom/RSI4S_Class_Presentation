@@ -1,5 +1,7 @@
 # 复现 MAT_05 实验
 
+**[复现两个角色均由大模型驱动的预实验](../experiments/starter/README.md)**。本页保留首版规则流程和只替换 Meta 的可选接口。
+
 从[仓库首页](../README.md)的步骤克隆后，在仓库根目录执行命令。若只想查看首版结果，可直接打开下载后的 `results/report.html`。
 
 ## 运行

@@ -1,0 +1,186 @@
+{
+  "plan": {
+    "seed": 2,
+    "holdout_sha256": "b4add29d7f896e615afb91fb3ef9ffadd9afacd863f8dcb3588fa59ce3ddeabb",
+    "train": 457,
+    "holdout": 100,
+    "acquired": 0,
+    "dataset_sha256": "b30e3d32bf7f5562f26e9e7c29e8803797032c94b1d88604127164d696a71611",
+    "kit": {
+      "agent/task/entry.py": "dc1c1729ef35e424c2320b243b21f98c873c30fd62ceffa97f28d0814948692a",
+      "agent/meta/entry.py": "6c39510c4b158f9be3453e792231608f874cc9c5ad189fe236e69d3f7abc16e2",
+      "agent/shared/protocol.py": "3cfd013df0246cc11d1c1a1f9e6ed41af83f0662697e73349340adec2e336f37",
+      "example/T00.py": "40566f998f43a3ad1d96834867348de8addc1e8b66aca2284c2359ded3e29c58"
+    },
+    "files": {
+      "run.py": "793cc2ea096a70799505edccefb46ff346bed0785ff72936d424bdaddb7a7c47",
+      "audit.py": "2520f062fc457e7ad7c24ceee2486cd266a99ed2d4138d31fb77e9e1d1f940e4",
+      "bridge.py": "5609014ff117a8775d8cf9ba42f1038579d740249729636814de16b74c8fbcfc",
+      "qwen.py": "720558e6d2141af8cb44313b9ba82e3e210e2f8f2be2e5d2cfd1e27996c74487",
+      "model.py": "0c3ea6415d2ed690bdcb187344c7a5ffa34a9183adc7c1d49c532de85328bf51",
+      "demo.py": "89c1425f5e07b130d5cf836c60ddfd9d3077ae8d40e6a00c6f0f3b881422c153",
+      "public_data.py": "13f141a58957d53fc9f392f3b5d0e9e7270cd224a8e30cb9c2c4cf33c45e0a55"
+    },
+    "sklearn": "1.7.2",
+    "feedback": "meta",
+    "task_rounds": 3,
+    "decision_budget": 6,
+    "fixed_meta": true
+  },
+  "backend": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "torch": "2.9.1+cu130",
+    "transformers": "5.22.2",
+    "dtype": "bfloat16",
+    "thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 512
+  },
+  "frozen": {
+    "choice": "T02",
+    "evidence": [
+      {
+        "id": "T00",
+        "enabled_features": [],
+        "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。",
+        "oof_mse_x1000": 119.87279628556186
+      },
+      {
+        "id": "T01",
+        "enabled_features": [
+          "overlap"
+        ],
+        "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可提升模型在波段 300 < |x| < 450 上的预测精度。",
+        "oof_mse_x1000": 74.99512734500505
+      },
+      {
+        "id": "T02",
+        "enabled_features": [
+          "overlap",
+          "interface"
+        ],
+        "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征，可进一步降低波段 300 < |x| < 450 上的预测误差。",
+        "oof_mse_x1000": 71.64931391796448
+      }
+    ],
+    "config_sha256": {
+      "T00": "aba9076227c5b4e2f31de16820db8f938fe55bba8a3539043e6d427cc37bb8a3",
+      "T01": "71962cd4a239f8353a11dfe70bbdf89263f47931a1c9dd3d0330a3677ee7f26f",
+      "T02": "66d5d777dbb81611de716f792d5776916e637af0e62dbf3ac13b60397f2026ea"
+    },
+    "calls": [
+      {
+        "stage": "T00",
+        "role": "task",
+        "request": "2dda12ff0079b57121001e12dd7e46306405c70850ca363b49d85e9dede8bd41",
+        "response": "5f798ba45f646fea5b164bf61a9cbad90969f13a6a71ee2213c64e621849ab48",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "seconds": 4.663
+      },
+      {
+        "stage": "M00",
+        "role": "meta",
+        "request": "f67c459cd30f5b61a577e4e9cb5bce0a988d781bb32d6e9989ebb646cae6464b",
+        "response": "01b8b8d2cf5fc39ec62abad89eef12a4528d6685ea6a5b617700265e15f9586e",
+        "input_tokens": 824,
+        "output_tokens": 117,
+        "seconds": 6.243
+      },
+      {
+        "stage": "T01",
+        "role": "task",
+        "request": "dfc4010c0ca66d6bf60b04d7a6352b306ba430d5bee09e9063012147ce1595a3",
+        "response": "6dca3840954bdf5c71ac63d7c02b3c64ee564bea1680376545007cfbf6863e39",
+        "input_tokens": 741,
+        "output_tokens": 84,
+        "seconds": 3.886
+      },
+      {
+        "stage": "M01",
+        "role": "meta",
+        "request": "75d9050720ba1047d350d6790f4bf05f5c325d003cfba58d80983848ae76537a",
+        "response": "3cb561af19b5439ce9cf8761ac04f96abed055f865adb008b4e1669ff840b94e",
+        "input_tokens": 872,
+        "output_tokens": 88,
+        "seconds": 2.743
+      },
+      {
+        "stage": "T02",
+        "role": "task",
+        "request": "c472a60e474d792c56029d27796ce9595cf6a0189aab7f6d9d1b3e56652fdea6",
+        "response": "80d62a4563cb03ef1e6e3a8605cc78dc59e03a350e72cdc1a03407d518acccef",
+        "input_tokens": 797,
+        "output_tokens": 82,
+        "seconds": 2.688
+      },
+      {
+        "stage": "F",
+        "role": "meta",
+        "request": "cf77ee7f929817ee88778c7aaba29ebf30a40dd38830dc37e37b6ab5ebeb0f1e",
+        "response": "f0bde097ae931d74cf21d205a453bc756856a04b9c3dc4a99addc541f2f0a297",
+        "input_tokens": 770,
+        "output_tokens": 89,
+        "seconds": 2.755
+      }
+    ]
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，以优化模型在波段 300 < |x| < 450 上的预测误差。",
+      "basis": "同层两种元素浓度乘积按体积加权的总和与最大值与上一轮训练折外残差的相关性最高，可能有助于提升模型性能。"
+    },
+    "T01": {
+      "op": "evaluate",
+      "add": "overlap",
+      "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可提升模型在波段 300 < |x| < 450 上的预测精度。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "instruction": "新增界面特征组，研究其对波段 300 < |x| < 450 上的预测误差的影响。",
+      "basis": "界面特征组的诊断相关性较高，可能有助于提升模型在该波段的预测精度。"
+    },
+    "T02": {
+      "op": "evaluate",
+      "add": "interface",
+      "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征，可进一步降低波段 300 < |x| < 450 上的预测误差。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "T02",
+      "reason": "T02 的折外 MSE 最低，为 71.6493，表明其在波段 300 < |x| < 450 上的预测误差最小，模型性能最优。"
+    }
+  },
+  "diagnostics": {
+    "M00": {
+      "loading": 0.10135116000136314,
+      "overlap": 0.3868033954122538,
+      "interface": 0.07060334104736787,
+      "radial": 0.07310101509813194
+    },
+    "M01": {
+      "loading": 0.1311342185131778,
+      "interface": 0.1257032409962543,
+      "radial": 0.1184135138476918
+    }
+  },
+  "result": {
+    "choice": "T02",
+    "holdout_mse_x1000": {
+      "T00": 94.6061318299067,
+      "T01": 66.14077087875722,
+      "T02": 66.96897530043466
+    },
+    "selected": 66.96897530043466,
+    "seconds": 110.28,
+    "calls": 6,
+    "ensemble_fits": 12
+  }
+}

@@ -2,11 +2,27 @@
 
 科研 Agent 每多做一次实验，能从上次的错误中学到什么？我们先用 [RSI4S-Bench](https://github.com/PKU-YuanGroup/RSI4S) 的 **MAT_05 上转换纳米颗粒发光强度预测**做一次可复现的对照。欢迎添加新的任务、策略、分析工具或展示材料。
 
-**[1 月 6 日中期答辩计划](docs/midterm-plan.md)**　查看进度安排、实验对照和演示清单。可以按兴趣选择任一方向参与。
+**[1 月 6 日中期答辩计划](docs/midterm-plan.md)**　查看项目来源、真实实验、下一组对照和进度。可以按兴趣选择任一方向参与。
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [配对结果](results/scores.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-## 先看一个例子
+## 智能体怎样决定下一次实验？
+
+我们复用了课程 MAT_05 Starter Kit 的 Task、Meta 入口和工具协议，两个角色都由 Qwen3-8B 驱动。原始预测器已知道各层半径和元素浓度。接下来只允许改两次，它们会优先研究哪些结构信息？
+
+只给总分时，三次都先看元素靠近中心还是表面，再试相邻层的交互。给 Meta 多看一项信息，告诉它哪些结构描述与预测偏差有关，三次都改为先看哪些元素掺在同一层。
+
+| 三个开发划分的平均误差 ↓ | 只看总分 | 给 Meta 增加残差诊断 |
+|---|---:|---:|
+| 初始 T00 | 109.69 | 109.69 |
+| 两次修改后 T02 | 106.06 | 75.88 |
+| 选模后实际提交到内部评估的版本 | 108.64 | 75.88 |
+
+同样的特征库下，固定共掺与总量得到 72.20，直接选与残差相关性最高的特征得到 73.25。当前更有针对性的反馈改善了这套流程的预测成绩，尚未显示大模型优于简单规则。所有结果限于内部验证。
+
+[真实双 Agent 预实验与复跑命令](experiments/starter/README.md) · [六条轨迹与逐轮分数](experiments/starter/paired.csv) · [固定、规则与穷举对照](experiments/feature_controls/README.md) · [开放认领](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+
+## 首版规则演示（无大模型）
 
 Task 根据纳米颗粒的结构训练回归器。Meta 观察训练集的折外误差，选取下一组特征。程序写出新配置，下一轮重新读取、训练并记录结果。所有策略冻结后，才在同一份留出数据上比较。
 
@@ -16,13 +32,13 @@ Task 根据纳米颗粒的结构训练回归器。Meta 观察训练集的折外�
 | 1 次，事后补测 | 100.92 | 79.20 | 反馈组先选同层共掺，误差低 21.52% |
 | 2 次，主实验 | 72.20 | 73.75 | 预设组也加入共掺，反馈组误差高 2.14% |
 
-以上为三个划分的平均 MSE × 1000，越低越好。每组用 457 条训练、100 条内部留出，不追加标签。三个划分之间有重叠。当前结果来自确定性 Task 和规则 Meta，大模型调用次数为 0，未使用官方独立测试集。
+以上为三个划分的平均 MSE × 1000，越低越好。每组用 457 条训练、100 条内部留出，不追加标签。三个划分之间有重叠。上表来自确定性 Task 和规则 Meta，大模型调用次数为 0，未使用官方独立测试集。
 
 从种子 0 的 [反馈记录](results/evidence/seed-0/adaptive/trace.json) 可以跟到 [第一次修改](results/evidence/seed-0/adaptive/M00.diff) 和 [下一轮配置](results/evidence/seed-0/adaptive/T01.json)。下载仓库后，双击 [results/report.html](results/report.html) 可离线查看图表。
 
-## 在本地运行
+## 快速复现首版规则演示
 
-需要 Python 3.12。默认走 CPU，不需要模型密钥。首次运行实验会从 ModelScope 下载约 17 MB 的 MAT_05 数据，单元测试无需下载数据。
+双 Agent 实验另见[服务器运行说明](experiments/starter/README.md)。以下规则版需要 Python 3.12。默认走 CPU，不需要模型密钥。首次运行实验会从 ModelScope 下载约 17 MB 的 MAT_05 数据，单元测试无需下载数据。
 
 ```bash
 git clone https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation.git
@@ -43,10 +59,10 @@ python demo.py --seeds 0 --out runs/quick
 | 想研究什么 | 可以从哪里开始 |
 |---|---|
 | 如果一开始就用同层共掺，反馈还能带来额外收益吗？ | [特征与模型](model.py)、[实验流程](demo.py) |
-| 给 Meta 看总分或分组残差，会改变决策吗？ | [大模型接口](llm_meta.py)、[第一步对照](first_step.py) |
-| 能否让 Task 主动提出假设并调用诊断工具？ | [Task 与策略加载](demo.py)、[离线测试](tests/test_demo.py) |
+| 反馈会怎样影响下一步选择？ | [双 Agent 流程](experiments/starter/run.py)、[错位检查](experiments/starter/sensitivity.py) |
+| Task 自己复盘能否达到相同水平？ | [双入口适配](experiments/starter/bridge.py)、[对照任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) |
 | 怎么检查数据泄漏、复现性和选择偏差？ | [数据划分](public_data.py)、[结果核对](compare.py) |
-| 想做其他 Bench、独立想法、可视化或答辩演示？ | [独立实验说明](experiments/README.md)、[报告生成器](report.py)、[演示思路](docs/research.md) |
+| 想做其他 Bench、独立想法、可视化或答辩演示？ | [独立实验说明](experiments/README.md)、[报告生成器](report.py)、[研究脉络](docs/research.md) |
 
 把完成的部分通过 Pull Request 合入 `main`，带上复现命令或预览即可。仓库公开，请勿提交凭据、原始数据、个人路径、逐样本预测或未获许可的附件。
 

@@ -118,8 +118,14 @@ def run(args):
             instruction = "评估初始模型，记录可检验的预期。"
             if i:
                 meta = f"M0{i-1}"
+                feedback = dict(history=records, candidates=available)
+                if args.feedback == "meta":
+                    feedback["diagnostic"] = {
+                        "definition": "各候选组内，单项特征与上一轮训练折外残差的最大绝对 Spearman 相关系数。相关性不保证误差下降。",
+                        "values": signals,
+                    }
                 change = ask("meta", meta, META,
-                             dict(history=records, candidates=available),
+                             feedback,
                              tool("revise_task", "修改下一轮研究指令",
                                   instruction="给下一轮的具体实验建议", basis="实测依据与局限"))
                 file = root / f"{task}.instruction.json"
@@ -143,8 +149,6 @@ def run(args):
                 raise ValueError("No fresh finite score")
             row = dict(id=task, enabled_features=ordered, hypothesis=decision["hypothesis"],
                        oof_mse_x1000=error)
-            if args.feedback == "diagnostics" and i < 2:
-                row["max_abs_spearman_with_oof_residual"] = signals
             records.append(row)
             paths[task] = config
             print(task, "OOF", error, flush=True)
@@ -176,7 +180,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, choices=(0, 1, 2), default=0)
     parser.add_argument("--infer-python", required=True)
     parser.add_argument("--weights", type=Path, required=True)
-    parser.add_argument("--feedback", choices=("score", "diagnostics"), default="score")
+    parser.add_argument("--feedback", choices=("score", "meta"), default="score")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=False, parents=True)
     try:

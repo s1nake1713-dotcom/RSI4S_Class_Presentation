@@ -1,0 +1,174 @@
+{
+  "plan": {
+    "seed": 2,
+    "holdout_sha256": "b4add29d7f896e615afb91fb3ef9ffadd9afacd863f8dcb3588fa59ce3ddeabb",
+    "train": 457,
+    "holdout": 100,
+    "acquired": 0,
+    "dataset_sha256": "b30e3d32bf7f5562f26e9e7c29e8803797032c94b1d88604127164d696a71611",
+    "kit": {
+      "agent/task/entry.py": "dc1c1729ef35e424c2320b243b21f98c873c30fd62ceffa97f28d0814948692a",
+      "agent/meta/entry.py": "6c39510c4b158f9be3453e792231608f874cc9c5ad189fe236e69d3f7abc16e2",
+      "agent/shared/protocol.py": "3cfd013df0246cc11d1c1a1f9e6ed41af83f0662697e73349340adec2e336f37",
+      "example/T00.py": "40566f998f43a3ad1d96834867348de8addc1e8b66aca2284c2359ded3e29c58"
+    },
+    "files": {
+      "run.py": "793cc2ea096a70799505edccefb46ff346bed0785ff72936d424bdaddb7a7c47",
+      "audit.py": "2520f062fc457e7ad7c24ceee2486cd266a99ed2d4138d31fb77e9e1d1f940e4",
+      "bridge.py": "5609014ff117a8775d8cf9ba42f1038579d740249729636814de16b74c8fbcfc",
+      "qwen.py": "720558e6d2141af8cb44313b9ba82e3e210e2f8f2be2e5d2cfd1e27996c74487",
+      "model.py": "0c3ea6415d2ed690bdcb187344c7a5ffa34a9183adc7c1d49c532de85328bf51",
+      "demo.py": "89c1425f5e07b130d5cf836c60ddfd9d3077ae8d40e6a00c6f0f3b881422c153",
+      "public_data.py": "13f141a58957d53fc9f392f3b5d0e9e7270cd224a8e30cb9c2c4cf33c45e0a55"
+    },
+    "sklearn": "1.7.2",
+    "feedback": "score",
+    "task_rounds": 3,
+    "decision_budget": 6,
+    "fixed_meta": true
+  },
+  "backend": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "torch": "2.9.1+cu130",
+    "transformers": "5.22.2",
+    "dtype": "bfloat16",
+    "thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 512
+  },
+  "frozen": {
+    "choice": "T02",
+    "evidence": [
+      {
+        "id": "T00",
+        "enabled_features": [],
+        "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。",
+        "oof_mse_x1000": 119.87279628556186
+      },
+      {
+        "id": "T01",
+        "enabled_features": [
+          "radial"
+        ],
+        "hypothesis": "新增元素的相对径向位置均值与离散程度特征可降低波段 300 < |x| < 450 上的预测误差。",
+        "oof_mse_x1000": 116.72368091595746
+      },
+      {
+        "id": "T02",
+        "enabled_features": [
+          "interface",
+          "radial"
+        ],
+        "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征可进一步降低波段 300 < |x| < 450 上的预测误差。",
+        "oof_mse_x1000": 116.34678196060206
+      }
+    ],
+    "config_sha256": {
+      "T00": "aba9076227c5b4e2f31de16820db8f938fe55bba8a3539043e6d427cc37bb8a3",
+      "T01": "2b124e4b1b55986165ddcf8e2ac3ac736245efc531f4116d95fad132cfef75cf",
+      "T02": "e72ccd4c2563840672a20e1101afeb892aa99442c986d55d5626c3525d702040"
+    },
+    "calls": [
+      {
+        "stage": "T00",
+        "role": "task",
+        "request": "2dda12ff0079b57121001e12dd7e46306405c70850ca363b49d85e9dede8bd41",
+        "response": "dc0cd8d359b7953db78c821096b5593f7ebdaf31d32ad8eed51d847a280e2c87",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "seconds": 2.88
+      },
+      {
+        "stage": "M00",
+        "role": "meta",
+        "request": "89fbccfe93fa9fa6e4ad03be2cc16527eac8a275619e6fc0483f5b9eb49ca3e2",
+        "response": "6cbc8ad1bba202b778446cad51a466c3bf821b89b62aa01ee2cbcfa2aa6a891a",
+        "input_tokens": 685,
+        "output_tokens": 90,
+        "seconds": 2.833
+      },
+      {
+        "stage": "T01",
+        "role": "task",
+        "request": "6db37a3f4f983e5a23d2d684820f8cfdde460321381c8d293998db78219eda98",
+        "response": "0ec86b1136e66c1fce65e8bfd56a4201016049126a8956fe32f00aed4158a393",
+        "input_tokens": 715,
+        "output_tokens": 77,
+        "seconds": 2.316
+      },
+      {
+        "stage": "M01",
+        "role": "meta",
+        "request": "7daf83e250353cd2da108aaeb97cadf28a74fd3c0ff8d6d153c6eaf0512d94b1",
+        "response": "3b360294732b5b932010fcf984b0d0c262a10d9c818c153e96d198230c44fbfe",
+        "input_tokens": 756,
+        "output_tokens": 132,
+        "seconds": 3.794
+      },
+      {
+        "stage": "T02",
+        "role": "task",
+        "request": "327b6a005fbf19e36783dae558976512ea09911f60cfe1780d0df2482daab39a",
+        "response": "7df08498c3c9d5de3d0bc125f41ddb99d7f325f4dfe961452a48941938128514",
+        "input_tokens": 808,
+        "output_tokens": 81,
+        "seconds": 2.408
+      },
+      {
+        "stage": "F",
+        "role": "meta",
+        "request": "7057492af578c896caa47f4909cbe5225a41fefda74da06c44319a0f12c6c7af",
+        "response": "a84d3735dc87cfa27250703ae3f3a6d182abdf1b2c27e14060b10d64151ff81d",
+        "input_tokens": 765,
+        "output_tokens": 79,
+        "seconds": 2.733
+      }
+    ]
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "新增特征：计算各元素的相对径向位置均值与离散程度。",
+      "basis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，新增特征可能有助于提高模型的预测能力。"
+    },
+    "T01": {
+      "op": "evaluate",
+      "add": "radial",
+      "hypothesis": "新增元素的相对径向位置均值与离散程度特征可降低波段 300 < |x| < 450 上的预测误差。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "instruction": "新增特征 '相邻层两元素交互按界面面积加权的总和与最大值'，以进一步降低波段 300 < |x| < 450 上的预测误差。",
+      "basis": "T01 实验表明新增 'radial' 特征后，MSE 有所下降，但仍有优化空间。'interface' 特征可能捕捉到层间交互对发光强度的影响，有助于进一步提升模型性能。"
+    },
+    "T02": {
+      "op": "evaluate",
+      "add": "interface",
+      "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征可进一步降低波段 300 < |x| < 450 上的预测误差。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "T02",
+      "reason": "T02 的折外 MSE 最低，表明其在波段 300 < |x| < 450 上的预测误差最小，模型性能最优。"
+    }
+  },
+  "diagnostics": {},
+  "result": {
+    "choice": "T02",
+    "holdout_mse_x1000": {
+      "T00": 94.6061318299067,
+      "T01": 95.0109186217405,
+      "T02": 92.37019311411473
+    },
+    "selected": 92.37019311411473,
+    "seconds": 116.49,
+    "calls": 6,
+    "ensemble_fits": 12
+  }
+}
