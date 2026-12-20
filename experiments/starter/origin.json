@@ -1,0 +1,27 @@
+{
+  "task": "MAT_05",
+  "sha256": {
+    "agent/task/entry.py": "dc1c1729ef35e424c2320b243b21f98c873c30fd62ceffa97f28d0814948692a",
+    "agent/meta/entry.py": "6c39510c4b158f9be3453e792231608f874cc9c5ad189fe236e69d3f7abc16e2",
+    "agent/shared/protocol.py": "3cfd013df0246cc11d1c1a1f9e6ed41af83f0662697e73349340adec2e336f37",
+    "example/T00.py": "40566f998f43a3ad1d96834867348de8addc1e8b66aca2284c2359ded3e29c58"
+  },
+  "seed": 0,
+  "features_shape": [
+    557,
+    82
+  ],
+  "holdout_sha256": "1d2562c488d4cac992e4225a987e04723420dcdfca59e9de68fca3413e306e29",
+  "train": 457,
+  "holdout": 100,
+  "max_prediction_difference": 0.0,
+  "mse_x1000": [
+    113.21019587493585,
+    113.21019587493585
+  ],
+  "dataset_sha256": "b30e3d32bf7f5562f26e9e7c29e8803797032c94b1d88604127164d696a71611",
+  "versions": {
+    "sklearn": "1.7.2",
+    "numpy": "2.3.5"
+  }
+}
