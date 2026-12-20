@@ -1,0 +1,20 @@
+{
+  "baseline": {
+    "policy": [],
+    "sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505"
+  },
+  "fixed": {
+    "policy": [
+      "loading",
+      "overlap"
+    ],
+    "sha256": "34d338ef69cf8b323d9c7c08b12adf9791ba1b6dbddea80bc1eeeb82f5fd7142"
+  },
+  "adaptive": {
+    "policy": [
+      "overlap",
+      "radial"
+    ],
+    "sha256": "5619dc044b03ab23709ef4ee0903d2a7bf6937c23ce0ce5f5fbc3340b8a6d23a"
+  }
+}

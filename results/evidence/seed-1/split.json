@@ -1,0 +1,8 @@
+{
+  "seed": 1,
+  "train": 457,
+  "holdout": 100,
+  "shared_groups": 0,
+  "holdout_sha256": "37dcf735870b27d49c1e02c7699332ffaa4b093c58fbd36d982f890d2efa30f3",
+  "acquired": 0
+}

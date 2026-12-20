@@ -1,1 +1,53 @@
-# RSI4S_Class_Presentation
+# RSI4S Class Presentation
+
+科研 Agent 每多做一次实验，能从上次的错误中学到什么？我们先用 [RSI4S-Bench](https://github.com/PKU-YuanGroup/RSI4S) 的 **MAT_05 上转换纳米颗粒发光强度预测**做一次可复现的对照。欢迎添加新的任务、策略、分析工具或展示材料。
+
+[参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [配对结果](results/scores.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+
+## 先看一个例子
+
+Task 根据纳米颗粒的结构训练回归器。Meta 观察训练集的折外误差，选取下一组特征。程序写出新配置，下一轮重新读取、训练并记录结果。所有策略冻结后，才在同一份留出数据上比较。
+
+| 修改次数 | 预设顺序 ↓ | 规则 Meta ↓ | 观察 |
+|---|---:|---:|---|
+| 0 次 | 109.69 | 109.69 | 相同初始模型 |
+| 1 次，事后补测 | 100.92 | 79.20 | 反馈组先选同层共掺，误差低 21.52% |
+| 2 次，主实验 | 72.20 | 73.75 | 预设组也加入共掺，反馈组误差高 2.14% |
+
+以上为三个划分的平均 MSE × 1000，越低越好。每组用 457 条训练、100 条内部留出，不追加标签。三个划分之间有重叠。当前结果来自确定性 Task 和规则 Meta，大模型调用次数为 0，未使用官方独立测试集。
+
+从种子 0 的 [反馈记录](results/evidence/seed-0/adaptive/trace.json) 可以跟到 [第一次修改](results/evidence/seed-0/adaptive/M00.diff) 和 [下一轮配置](results/evidence/seed-0/adaptive/T01.json)。下载仓库后，双击 [results/report.html](results/report.html) 可离线查看图表。
+
+## 在本地运行
+
+需要 Python 3.12。默认走 CPU，不需要模型密钥。首次运行实验会从 ModelScope 下载约 17 MB 的 MAT_05 数据，单元测试无需下载数据。
+
+```bash
+git clone https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation.git
+cd RSI4S_Class_Presentation
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python demo.py --seeds 0 --out runs/quick
+```
+
+打开 `runs/quick/report.html` 查看本次结果。再次运行时换一个输出目录。[Windows 命令、完整三组实验与可选大模型接口](docs/reproduction.md)。
+
+## 从感兴趣的地方开始
+
+没有固定分工。可以直接开分支或 Fork，也可以先在 [Issues](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues) 留下想法，方便一起做。
+
+| 想研究什么 | 可以从哪里开始 |
+|---|---|
+| 如果一开始就用同层共掺，反馈还能带来额外收益吗？ | [特征与模型](model.py)、[实验流程](demo.py) |
+| 给 Meta 看总分或分组残差，会改变决策吗？ | [大模型接口](llm_meta.py)、[第一步对照](first_step.py) |
+| 能否让 Task 主动提出假设并调用诊断工具？ | [Task 与策略加载](demo.py)、[离线测试](tests/test_demo.py) |
+| 怎么检查数据泄漏、复现性和选择偏差？ | [数据划分](public_data.py)、[结果核对](compare.py) |
+| 想做其他 Bench、独立想法、可视化或答辩演示？ | [独立实验说明](experiments/README.md)、[报告生成器](report.py)、[演示思路](docs/research.md) |
+
+把完成的部分通过 Pull Request 合入 `main`，带上复现命令或预览即可。仓库公开，请勿提交凭据、原始数据、个人路径、逐样本预测或未获许可的附件。
+
+## 来源
+
+参考 [RSI4S-Bench 论文](https://arxiv.org/abs/2612.10785)、[MAT_05 任务](https://github.com/PKU-YuanGroup/RSI4S/tree/main/tasks/naturebench-active/MAT_05/problem) 与 [SUNSET 研究](https://doi.org/10.1038/s43588-025-00917-3)。`model.py` 改编自课程 Starter Kit 的 T00，保留[原始 MIT 许可](LICENSE-Starter-Kit.txt)。数据沿用来源条款，仓库不分发原始数据。

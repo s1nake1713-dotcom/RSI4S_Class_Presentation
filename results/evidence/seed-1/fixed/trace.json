@@ -1,0 +1,49 @@
+[
+  {
+    "round": 0,
+    "policy": [],
+    "oof": 114.99523017621709,
+    "signals": {
+      "loading": 0.10607294662321283,
+      "overlap": 0.3738663982471564,
+      "interface": 0.05279737743472175,
+      "radial": 0.07197279676466727
+    },
+    "cached_oof": false,
+    "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+    "action": "loading",
+    "reason": "按实验前约定的顺序更新。",
+    "seconds": 19.634
+  },
+  {
+    "round": 1,
+    "policy": [
+      "loading"
+    ],
+    "oof": 112.28349511007097,
+    "signals": {
+      "overlap": 0.3754212050176135,
+      "interface": 0.02996653410276156,
+      "radial": 0.0660699109584186
+    },
+    "cached_oof": false,
+    "config_sha256": "d19d5ce08ef5e51424e4503a0c9a844ee05b2d5f55da7d6e8cbe56f90fe47a51",
+    "action": "overlap",
+    "reason": "按实验前约定的顺序更新。",
+    "seconds": 21.364
+  },
+  {
+    "round": 2,
+    "policy": [
+      "loading",
+      "overlap"
+    ],
+    "oof": 70.34260598344976,
+    "signals": {},
+    "cached_oof": false,
+    "config_sha256": "34d338ef69cf8b323d9c7c08b12adf9791ba1b6dbddea80bc1eeeb82f5fd7142",
+    "action": null,
+    "reason": "两次修改已完成，冻结最终配置。",
+    "seconds": 24.647
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "round": 0,
+    "policy": [],
+    "oof": 117.23985597704751,
+    "signals": {
+      "loading": 0.09857614892054632,
+      "overlap": 0.4002271000055531,
+      "interface": 0.060238233977461475,
+      "radial": 0.06161819662963498
+    },
+    "cached_oof": true,
+    "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+    "action": "overlap",
+    "reason": "同层共掺与折外残差的绝对秩相关最高（0.400），下一轮加入该组。",
+    "seconds": 0.024
+  },
+  {
+    "round": 1,
+    "policy": [
+      "overlap"
+    ],
+    "oof": 74.27790775412463,
+    "signals": {
+      "loading": 0.15130085720607675,
+      "interface": 0.08329510113363883,
+      "radial": 0.1298355037200427
+    },
+    "cached_oof": false,
+    "config_sha256": "500464b1c1f2c209eb2df7253e03f5e0d60ac8ed0c2a93e59bfd4efdb66a8eb2",
+    "action": "loading",
+    "reason": "元素总量与折外残差的绝对秩相关最高（0.151），下一轮加入该组。",
+    "seconds": 25.449
+  },
+  {
+    "round": 2,
+    "policy": [
+      "overlap",
+      "loading"
+    ],
+    "oof": 68.69178603567718,
+    "signals": {},
+    "cached_oof": false,
+    "config_sha256": "36394acbcfc7c2e26f30f396b658b76230b472d4f6ab2b747e9b484bb698d0cd",
+    "action": null,
+    "reason": "两次修改已完成，冻结最终配置。",
+    "seconds": 28.789
+  }
+]

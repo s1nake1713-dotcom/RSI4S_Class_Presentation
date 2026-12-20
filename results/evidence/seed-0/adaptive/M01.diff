@@ -1,0 +1,10 @@
+--- T01.json
++++ T02.json
+@@ -1,5 +1,6 @@
+ {
+   "enabled_features": [
+-    "overlap"
++    "overlap",
++    "loading"
+   ]
+ }

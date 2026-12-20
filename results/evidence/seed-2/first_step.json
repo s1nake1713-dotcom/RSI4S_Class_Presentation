@@ -1,0 +1,8 @@
+{
+  "seed": 2,
+  "fixed_action": "loading",
+  "adaptive_action": "overlap",
+  "fixed": 82.91009353099041,
+  "adaptive": 66.14077087875722,
+  "seconds": 20.283
+}

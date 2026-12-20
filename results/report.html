@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAT_05 · 纳米颗粒发光强度预测</title><style>
+:root{--ink:#142e42;--muted:#506779;--line:#d6e1e5;--paper:#fff;
+ --accent:#006e63;--mint:#edf8f5;--warm:#ab402b;--navy:#193e59}
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:var(--ink);font:16px/1.55 system-ui,
+ "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:24px auto;background:var(--paper);padding:0 4% 26px;
+ box-shadow:0 4px 18px #2239490d;border-top:5px solid var(--accent)}
+header{padding:26px 0 20px;border-bottom:1px solid var(--ink)}
+.brand,.headline,.step,.metric,.meta{display:flex;align-items:center;gap:12px}
+.brand,.headline,.meta{justify-content:space-between;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.07em;font-weight:700;color:var(--accent)}
+.mode{letter-spacing:0;color:var(--muted);font-weight:500}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.5vw,39px);letter-spacing:.01em;line-height:1.28;
+ margin:12px 0 9px}h2{font-size:21px;line-height:1.4}
+p,small,.meta{font-size:14px;color:var(--muted)}.meta{gap:6px 18px}
+.headline{margin-bottom:13px;gap:5px 12px}.headline span{font-size:14px;color:var(--muted)}
+section{margin-top:25px}.overview{display:grid;grid-template-columns:1.75fr 1fr;
+ gap:4%;align-items:stretch}
+.chart{display:grid;gap:14px}.bar,.signal{display:grid;align-items:center;
+ grid-template-columns:6em minmax(0,1fr) 5em;gap:13px}
+.bar b,.signal b{text-align:right}.bar b{font-size:21px}
+.track{display:block;background:#edf1f4;overflow:hidden;border-radius:2px;height:14px}
+i{display:block;height:100%;background:#8a9fab}.fixed i{background:var(--navy)}
+.adaptive,.picked,.down,.focus{color:var(--accent);font-weight:700}.up{color:var(--warm);
+ font-weight:700}.adaptive i,.picked i{background:var(--accent)}
+aside{background:#f4f8f9;border-left:3px solid var(--navy);padding:17px 20px;
+ display:flex;flex-direction:column;justify-content:center}
+aside strong{font-size:clamp(24px,2.7vw,33px);display:block;line-height:1.4;margin:3px 0 7px}
+aside p+p{margin-top:3px}.same{color:var(--ink)}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{padding:15px 17px;border:1px solid var(--line);border-top:3px solid var(--navy);
+ display:flex;flex-direction:column;min-width:0}
+.step{font-size:14px;font-weight:600;gap:10px}.step b{font-weight:700;font-size:15px;
+ color:var(--navy);letter-spacing:.04em}.metric{gap:8px;color:var(--muted);font-size:14px;
+ margin:6px 0 8px;flex-wrap:wrap}.metric strong{font-size:23px;color:var(--ink)}
+.metric small{margin-left:auto;font-size:13px}.signal{grid-template-columns:4.5em 1fr 3.2em;
+ gap:8px;font-size:13px;line-height:1.65}.signal .track{height:6px}
+.signal b{font-weight:500}.picked b{font-weight:700}.frozen{background:var(--mint);
+ color:var(--accent);padding:12px;text-align:center;font-size:14px}.frozen b{font-size:21px;
+ margin-left:6px}.evidence{margin:0 0 13px}.decision{margin-top:auto;border-top:1px solid
+ var(--line);padding-top:10px;overflow-wrap:anywhere}.decision b{font-size:15px}
+.decision p{margin-top:4px}.note{font-size:13px;margin-top:9px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;
+ white-space:nowrap;text-align:right}td,th{padding:9px 11px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}thead{background:#eef3f5;color:var(--muted)}
+thead th{font-size:14px;font-weight:600}tfoot{background:#f4f8f9;font-weight:700}
+tfoot th,tfoot td{border-top:1.5px solid var(--ink)}.focus{background:var(--mint)}
+footer{border-top:1px solid var(--ink);margin-top:20px;padding-top:12px}
+footer p{font-size:13px}footer p+p{margin-top:5px}
+@media screen and (max-width:920px){
+ main{margin:0}.rounds{grid-template-columns:1fr}.signal{max-width:430px}
+ .overview{grid-template-columns:1fr;gap:18px}aside{padding:13px 18px}}
+@media screen and (max-width:580px){
+ body{font-size:15px}.brand{font-size:12px;gap:5px}header{padding:19px 0 14px}
+ .bar{grid-template-columns:5em 1fr 4.4em;gap:7px}.bar b{font-size:18px}h2{font-size:19px}
+ .track{height:10px}.chart{gap:9px}.headline{margin-bottom:10px}td,th{padding:8px}
+ .scroll th:first-child{position:sticky;left:0;background:#f5f8f9}.rounds{gap:10px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ body{background:#fff;font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{margin:0;padding:0;box-shadow:none}header{padding:12px 0}h1{font-size:25px;margin:6px 0}
+ h2{font-size:16px}.brand,.meta,p,small,.headline span,footer p,.note,.step,.step b,
+ .decision b,.metric,.metric small,.signal,.frozen,thead th,td,th{font-size:11px}
+ section{margin-top:15px}.headline{margin-bottom:8px}.bar b,.metric strong,.frozen b{font-size:16px}
+ .overview{gap:14px}.chart{gap:8px}aside{padding:10px}aside strong{font-size:20px}
+ .rounds{gap:8px}article{padding:10px}.metric,.step{gap:5px}.scroll{overflow:visible}
+ td,th{padding:5px 7px}footer{margin-top:13px;padding-top:9px}article,tr,aside{break-inside:avoid}}
+</style></head>
+<body><main>
+<header>
+  <div class="brand">RSI4S &nbsp; / &nbsp; MAT_05<span class="mode">规则 Meta · 无大模型调用</span></div>
+  <h1>残差反馈能改善纳米颗粒发光强度预测吗？</h1>
+  <div class="meta"><span>每次划分使用 457 条训练样本和 100 条内部留出样本</span>
+  <b>误差为 MSE × 1000，越低越好</b></div>
+</header>
+<section class="overview">
+  <div>
+    <div class="headline"><h2>修改两次后的留出误差</h2><span>划分种子 0</span></div>
+    <div class="chart"><div class="bar baseline">
+          <span>T00 基线</span><div class="track" aria-hidden="true">
+          <i style="width:100.0000%"></i></div><b>113.21</b></div><div class="bar fixed">
+          <span>预设顺序</span><div class="track" aria-hidden="true">
+          <i style="width:69.2824%"></i></div><b>78.43</b></div><div class="bar adaptive">
+          <span>残差反馈</span><div class="track" aria-hidden="true">
+          <i style="width:70.3730%"></i></div><b>79.67</b></div></div>
+    <p class="note">本次残差反馈相对预设顺序<span class="up">升高 1.57%</span>，
+    相对 T00 基线<span class="down">降低 29.63%</span>。</p>
+  </div>
+  <aside>
+    <p>全部划分的平均误差相对预设顺序</p>
+    <strong><span class="up">升高 2.14%</span></strong>
+    <p>残差反馈 73.75　预设顺序 72.20</p>
+    <p>3 次划分中有 0 次反馈策略误差更低。</p>
+  </aside>
+</section>
+<section>
+  <div class="headline"><h2>Meta 如何选择下一组特征</h2>
+  <span>划分种子 0 · 训练集三折交叉验证</span></div>
+  <div class="rounds"><article>
+          <div class="step"><b>T00</b>
+            <span>基础特征</span></div>
+          <div class="metric">折外误差 <strong>117.24</strong>
+            <small>起点</small></div>
+          <div class="evidence"><div class="signal picked">
+          <span>同层共掺</span><span class="track" aria-hidden="true">
+          <i style="width:40.0227%"></i></span><b>0.400</b></div><div class="signal">
+          <span>元素总量</span><span class="track" aria-hidden="true">
+          <i style="width:9.8576%"></i></span><b>0.099</b></div><div class="signal">
+          <span>径向分布</span><span class="track" aria-hidden="true">
+          <i style="width:6.1618%"></i></span><b>0.062</b></div><div class="signal">
+          <span>邻层界面</span><span class="track" aria-hidden="true">
+          <i style="width:6.0238%"></i></span><b>0.060</b></div></div>
+          <div class="decision"><b>下一轮加入同层共掺</b><p>同层共掺与折外残差的绝对秩相关最高（0.400），下一轮加入该组。</p></div>
+        </article><article>
+          <div class="step"><b>T01</b>
+            <span>同层共掺</span></div>
+          <div class="metric">折外误差 <strong>74.28</strong>
+            <small><span class="down">降低 36.64%</span></small></div>
+          <div class="evidence"><div class="signal picked">
+          <span>元素总量</span><span class="track" aria-hidden="true">
+          <i style="width:15.1301%"></i></span><b>0.151</b></div><div class="signal">
+          <span>径向分布</span><span class="track" aria-hidden="true">
+          <i style="width:12.9836%"></i></span><b>0.130</b></div><div class="signal">
+          <span>邻层界面</span><span class="track" aria-hidden="true">
+          <i style="width:8.3295%"></i></span><b>0.083</b></div></div>
+          <div class="decision"><b>下一轮加入元素总量</b><p>元素总量与折外残差的绝对秩相关最高（0.151），下一轮加入该组。</p></div>
+        </article><article>
+          <div class="step"><b>T02</b>
+            <span>同层共掺 → 元素总量</span></div>
+          <div class="metric">折外误差 <strong>68.69</strong>
+            <small><span class="down">降低 7.52%</span></small></div>
+          <div class="evidence"><div class="frozen">外层留出误差 <b>79.67</b></div></div>
+          <div class="decision"><b>冻结当前策略</b><p>两次修改已完成，冻结最终配置。</p></div>
+        </article></div>
+  <p class="note">折外误差与上一轮比较。每组的条形长度表示组内单个特征与折外残差的最大绝对
+  Spearman 相关系数，范围为 0 至 1。绿色标出下一轮选用的特征组。相关性不能保证留出误差降低。</p>
+</section>
+<section>
+  <div class="headline"><h2>主实验的配对比较 · T02</h2><span>预设顺序为元素总量 → 同层共掺</span></div>
+  <div class="scroll" role="region" aria-label="各划分的内部留出误差" tabindex="0">
+  <table><thead><tr><th scope="col">种子</th><th scope="col">T00 基线</th>
+    <th scope="col">预设顺序</th><th scope="col">残差反馈</th>
+    <th scope="col">反馈相对预设</th><th scope="col">反馈相对基线</th></tr></thead>
+    <tbody><tr><th scope="row">0</th><td>113.21</td>
+      <td>78.43</td><td class="focus">79.67</td>
+      <td><span class="up">升高 1.57%</span></td><td><span class="down">降低 29.63%</span></td></tr><tr><th scope="row">1</th><td>121.24</td>
+      <td>79.08</td><td class="focus">82.24</td>
+      <td><span class="up">升高 3.99%</span></td><td><span class="down">降低 32.17%</span></td></tr><tr><th scope="row">2</th><td>94.61</td>
+      <td>59.09</td><td class="focus">59.33</td>
+      <td><span class="up">升高 0.41%</span></td><td><span class="down">降低 37.29%</span></td></tr></tbody><tfoot><tr><th scope="row">均值</th><td>109.69</td>
+      <td>72.20</td><td class="focus">73.75</td>
+      <td><span class="up">升高 2.14%</span></td><td><span class="down">降低 32.77%</span></td></tr></tfoot></table>
+  </div>
+  <p class="note">各组在同一次划分中使用相同的训练集和留出集。均值行用各组未舍入的平均误差计算相对变化。</p>
+</section>
+
+    <section>
+      <div class="headline"><h2>只允许一次修改，反馈策略表现如何？</h2><span>补充分析 · T01</span></div>
+      <div class="scroll"><table><thead><tr><th>种子</th><th>预设 T01</th><th>反馈 T01</th>
+      <th>反馈相对预设</th><th>反馈路径（第一步 → 第二步）</th></tr></thead>
+      <tbody><tr><th>0</th><td>101.67</td><td>85.74</td><td><span class="down">降低 15.67%</span></td><td>同层共掺 → 元素总量</td></tr><tr><th>1</th><td>118.19</td><td>85.72</td><td><span class="down">降低 27.47%</span></td><td>同层共掺 → 径向分布</td></tr><tr><th>2</th><td>82.91</td><td>66.14</td><td><span class="down">降低 20.23%</span></td><td>同层共掺 → 元素总量</td></tr></tbody><tfoot><tr><th>均值</th><td>100.92</td><td>79.20</td>
+      <td><span class="down">降低 21.52%</span></td><td></td></tr></tfoot></table></div>
+      <p class="note">观察首个划分的特征顺序后，补测已保存的第一步配置。上方主实验仍以修改两次后的结果为准。
+      如果两组最终只差列顺序，树模型的随机特征抽样也可能造成小幅误差差异。</p>
+    </section>
+    <footer><p>主实验与补测均未新增标签。首轮相同的折外预测只计算一次。补测另用 66.3 秒。</p>
+  <p>结果仅反映 D0 内部留出表现。不同划分可能共享样本，不能据此判断统计显著性或独立 IID / OOD 测试表现。</p>
+  <p>成功完成的主实验累计用时 464.5 秒，大模型调用 0 次。</p>
+</footer>
+</main></body></html>

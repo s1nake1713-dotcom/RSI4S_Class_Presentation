@@ -1,0 +1,381 @@
+{
+  "mode": "rule",
+  "model": null,
+  "fixed_policy": [
+    "loading",
+    "overlap"
+  ],
+  "planned_seeds": [
+    0,
+    1,
+    2
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "holdout_sha256": "1d2562c488d4cac992e4225a987e04723420dcdfca59e9de68fca3413e306e29",
+      "baseline": 113.21019587493585,
+      "fixed": 78.43475561709242,
+      "adaptive": 79.66941932077593,
+      "trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 117.23985597704751,
+          "signals": {
+            "loading": 0.09857614892054632,
+            "overlap": 0.4002271000055531,
+            "interface": 0.060238233977461475,
+            "radial": 0.06161819662963498
+          },
+          "cached_oof": true,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "overlap",
+          "reason": "同层共掺与折外残差的绝对秩相关最高（0.400），下一轮加入该组。",
+          "seconds": 0.024
+        },
+        {
+          "round": 1,
+          "policy": [
+            "overlap"
+          ],
+          "oof": 74.27790775412463,
+          "signals": {
+            "loading": 0.15130085720607675,
+            "interface": 0.08329510113363883,
+            "radial": 0.1298355037200427
+          },
+          "cached_oof": false,
+          "config_sha256": "500464b1c1f2c209eb2df7253e03f5e0d60ac8ed0c2a93e59bfd4efdb66a8eb2",
+          "action": "loading",
+          "reason": "元素总量与折外残差的绝对秩相关最高（0.151），下一轮加入该组。",
+          "seconds": 25.449
+        },
+        {
+          "round": 2,
+          "policy": [
+            "overlap",
+            "loading"
+          ],
+          "oof": 68.69178603567718,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "36394acbcfc7c2e26f30f396b658b76230b472d4f6ab2b747e9b484bb698d0cd",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 28.789
+        }
+      ],
+      "fixed_trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 117.23985597704751,
+          "signals": {
+            "loading": 0.09857614892054632,
+            "overlap": 0.4002271000055531,
+            "interface": 0.060238233977461475,
+            "radial": 0.06161819662963498
+          },
+          "cached_oof": false,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "loading",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 26.176
+        },
+        {
+          "round": 1,
+          "policy": [
+            "loading"
+          ],
+          "oof": 112.66000777673874,
+          "signals": {
+            "overlap": 0.4061293642328182,
+            "interface": 0.049628080078956784,
+            "radial": 0.04648165388138956
+          },
+          "cached_oof": false,
+          "config_sha256": "d19d5ce08ef5e51424e4503a0c9a844ee05b2d5f55da7d6e8cbe56f90fe47a51",
+          "action": "overlap",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 23.314
+        },
+        {
+          "round": 2,
+          "policy": [
+            "loading",
+            "overlap"
+          ],
+          "oof": 69.80907721156267,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "34d338ef69cf8b323d9c7c08b12adf9791ba1b6dbddea80bc1eeeb82f5fd7142",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 26.291
+        }
+      ],
+      "calls": 0,
+      "seconds": 168.539,
+      "first_step": {
+        "seed": 0,
+        "fixed_action": "loading",
+        "adaptive_action": "overlap",
+        "fixed": 101.66941444652376,
+        "adaptive": 85.73989020100551,
+        "seconds": 25.698
+      }
+    },
+    {
+      "seed": 1,
+      "holdout_sha256": "37dcf735870b27d49c1e02c7699332ffaa4b093c58fbd36d982f890d2efa30f3",
+      "baseline": 121.24007209373953,
+      "fixed": 79.08031453300806,
+      "adaptive": 82.23864880564948,
+      "trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 114.99523017621709,
+          "signals": {
+            "loading": 0.10607294662321283,
+            "overlap": 0.3738663982471564,
+            "interface": 0.05279737743472175,
+            "radial": 0.07197279676466727
+          },
+          "cached_oof": true,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "overlap",
+          "reason": "同层共掺与折外残差的绝对秩相关最高（0.374），下一轮加入该组。",
+          "seconds": 0.019
+        },
+        {
+          "round": 1,
+          "policy": [
+            "overlap"
+          ],
+          "oof": 74.75593024247384,
+          "signals": {
+            "loading": 0.12819032829774546,
+            "interface": 0.11309228409360592,
+            "radial": 0.12990586834595494
+          },
+          "cached_oof": false,
+          "config_sha256": "500464b1c1f2c209eb2df7253e03f5e0d60ac8ed0c2a93e59bfd4efdb66a8eb2",
+          "action": "radial",
+          "reason": "径向分布与折外残差的绝对秩相关最高（0.130），下一轮加入该组。",
+          "seconds": 23.807
+        },
+        {
+          "round": 2,
+          "policy": [
+            "overlap",
+            "radial"
+          ],
+          "oof": 70.30463602571646,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "5619dc044b03ab23709ef4ee0903d2a7bf6937c23ce0ce5f5fbc3340b8a6d23a",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 25.233
+        }
+      ],
+      "fixed_trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 114.99523017621709,
+          "signals": {
+            "loading": 0.10607294662321283,
+            "overlap": 0.3738663982471564,
+            "interface": 0.05279737743472175,
+            "radial": 0.07197279676466727
+          },
+          "cached_oof": false,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "loading",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 19.634
+        },
+        {
+          "round": 1,
+          "policy": [
+            "loading"
+          ],
+          "oof": 112.28349511007097,
+          "signals": {
+            "overlap": 0.3754212050176135,
+            "interface": 0.02996653410276156,
+            "radial": 0.0660699109584186
+          },
+          "cached_oof": false,
+          "config_sha256": "d19d5ce08ef5e51424e4503a0c9a844ee05b2d5f55da7d6e8cbe56f90fe47a51",
+          "action": "overlap",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 21.364
+        },
+        {
+          "round": 2,
+          "policy": [
+            "loading",
+            "overlap"
+          ],
+          "oof": 70.34260598344976,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "34d338ef69cf8b323d9c7c08b12adf9791ba1b6dbddea80bc1eeeb82f5fd7142",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 24.647
+        }
+      ],
+      "calls": 0,
+      "seconds": 146.981,
+      "first_step": {
+        "seed": 1,
+        "fixed_action": "loading",
+        "adaptive_action": "overlap",
+        "fixed": 118.18703800325099,
+        "adaptive": 85.71914763941425,
+        "seconds": 20.352
+      }
+    },
+    {
+      "seed": 2,
+      "holdout_sha256": "b4add29d7f896e615afb91fb3ef9ffadd9afacd863f8dcb3588fa59ce3ddeabb",
+      "baseline": 94.6061318299067,
+      "fixed": 59.08530155621008,
+      "adaptive": 59.329866234837176,
+      "trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 119.87279628556186,
+          "signals": {
+            "loading": 0.10135116000136314,
+            "overlap": 0.3868033954122538,
+            "interface": 0.07060334104736787,
+            "radial": 0.07310101509813194
+          },
+          "cached_oof": true,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "overlap",
+          "reason": "同层共掺与折外残差的绝对秩相关最高（0.387），下一轮加入该组。",
+          "seconds": 0.01
+        },
+        {
+          "round": 1,
+          "policy": [
+            "overlap"
+          ],
+          "oof": 74.99512734500505,
+          "signals": {
+            "loading": 0.1311342185131778,
+            "interface": 0.1257032409962543,
+            "radial": 0.1184135138476918
+          },
+          "cached_oof": false,
+          "config_sha256": "500464b1c1f2c209eb2df7253e03f5e0d60ac8ed0c2a93e59bfd4efdb66a8eb2",
+          "action": "loading",
+          "reason": "元素总量与折外残差的绝对秩相关最高（0.131），下一轮加入该组。",
+          "seconds": 23.92
+        },
+        {
+          "round": 2,
+          "policy": [
+            "overlap",
+            "loading"
+          ],
+          "oof": 71.56238364486707,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "36394acbcfc7c2e26f30f396b658b76230b472d4f6ab2b747e9b484bb698d0cd",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 25.764
+        }
+      ],
+      "fixed_trace": [
+        {
+          "round": 0,
+          "policy": [],
+          "oof": 119.87279628556186,
+          "signals": {
+            "loading": 0.10135116000136314,
+            "overlap": 0.3868033954122538,
+            "interface": 0.07060334104736787,
+            "radial": 0.07310101509813194
+          },
+          "cached_oof": false,
+          "config_sha256": "2b36e37cd277c70cbb0a13f8de6f2a0614ba07b1dbc5383b1e9120d3b9e5a505",
+          "action": "loading",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 19.854
+        },
+        {
+          "round": 1,
+          "policy": [
+            "loading"
+          ],
+          "oof": 115.8415683976166,
+          "signals": {
+            "overlap": 0.4078623379325082,
+            "interface": 0.0859982530060144,
+            "radial": 0.0800406603034104
+          },
+          "cached_oof": false,
+          "config_sha256": "d19d5ce08ef5e51424e4503a0c9a844ee05b2d5f55da7d6e8cbe56f90fe47a51",
+          "action": "overlap",
+          "reason": "按实验前约定的顺序更新。",
+          "seconds": 21.5
+        },
+        {
+          "round": 2,
+          "policy": [
+            "loading",
+            "overlap"
+          ],
+          "oof": 71.35639451253321,
+          "signals": {},
+          "cached_oof": false,
+          "config_sha256": "34d338ef69cf8b323d9c7c08b12adf9791ba1b6dbddea80bc1eeeb82f5fd7142",
+          "action": null,
+          "reason": "两次修改已完成，冻结最终配置。",
+          "seconds": 25.048
+        }
+      ],
+      "calls": 0,
+      "seconds": 148.941,
+      "first_step": {
+        "seed": 2,
+        "fixed_action": "loading",
+        "adaptive_action": "overlap",
+        "fixed": 82.91009353099041,
+        "adaptive": 66.14077087875722,
+        "seconds": 20.283
+      }
+    }
+  ],
+  "database_sha256": "b30e3d32bf7f5562f26e9e7c29e8803797032c94b1d88604127164d696a71611",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "sklearn": "1.7.2",
+    "scipy": "1.16.3"
+  },
+  "code": {
+    "demo.py": "89c1425f5e07b130d5cf836c60ddfd9d3077ae8d40e6a00c6f0f3b881422c153",
+    "llm_meta.py": "13c40e2d39426a8114045914316f6ff13e7045a91585f72470dd9d5bbe63f086",
+    "model.py": "0c3ea6415d2ed690bdcb187344c7a5ffa34a9183adc7c1d49c532de85328bf51",
+    "public_data.py": "13f141a58957d53fc9f392f3b5d0e9e7270cd224a8e30cb9c2c4cf33c45e0a55",
+    "report.py": "92f424adc6217b2a00c6c85a1d1903d4e24f76038155691ca1ba609385f0d9ce"
+  },
+  "means": {
+    "T00": 109.68546659952737,
+    "fixed_T01": 100.92218199358838,
+    "adaptive_T01": 79.19993623972566,
+    "fixed_T02": 72.20012390210353,
+    "adaptive_T02": 73.74597812042086
+  }
+}
