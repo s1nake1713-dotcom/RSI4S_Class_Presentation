@@ -2,6 +2,8 @@
 
 科研 Agent 每多做一次实验，能从上次的错误中学到什么？我们先用 [RSI4S-Bench](https://github.com/PKU-YuanGroup/RSI4S) 的 **MAT_05 上转换纳米颗粒发光强度预测**做一次可复现的对照。欢迎添加新的任务、策略、分析工具或展示材料。
 
+**[1 月 6 日中期答辩计划](docs/midterm-plan.md)**　查看进度安排、实验对照和演示清单。可以按兴趣选择任一方向参与。
+
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [配对结果](results/scores.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
 ## 先看一个例子
