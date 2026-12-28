@@ -24,7 +24,7 @@ export MAT_PLANNER_MODEL=/path/to/Qwen3-1.7B
 .venv/bin/python -m research.web --port 8765
 ```
 
-网址包含每次启动生成的临时路径，服务仅绑定本机回环地址。在远端运行时，可通过 `ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 HOST` 建立隧道并打开终端打印的完整网址。界面的「MAT_05 专属工作台」保留原版手动配置和独立训练。完成任务后点击「全部文件 ZIP」，解压并打开 index.html 即可查看。本次生成的 studio.html 会自动载入推荐配方和原始参考值。
+网址包含每次启动生成的临时路径，服务仅绑定本机回环地址。在远端运行时，可通过 `ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 HOST` 建立隧道并打开终端打印的完整网址。界面的「MAT_05 专属工作台」保留原版手动配置和独立训练。完成任务后点击「全部文件 ZIP」，解压并打开 index.html 即可查看。若导出包包含 studio.html，可另行打开原材料试算页。
 
 命令行直接使用同一套执行逻辑，输出目录需为新路径。
 
@@ -33,9 +33,27 @@ export MAT_PLANNER_MODEL=/path/to/Qwen3-1.7B
 .venv/bin/python -m research.runner "用弛豫曲线估计放电容量，比较新电芯上的误差" --output runs/battery
 ```
 
-未配置模型时，网页会标为规则模式。命令行可用 `--mode rule` 和显式任务编号，此模式使用首个允许的修改项，模型调用数为零。
+## 自主编程如何工作
 
-## 一次任务里谁在做决定
+网页在检测到模型与 Linux 隔离工具时默认使用「自主编程」。命令行可显式指定 `--mode autonomous`。如需复现原来从工具清单里选一项的两版流程，切到「固定流程」或指定 `--mode qwen`。未配置模型时可使用 `--mode rule` 和任务编号。
+
+自主编程还需要 x86-64 Linux、glibc、`/usr/bin/bwrap`、libseccomp、可用的非特权用户命名空间和独立的训练虚拟环境。启动前在训练环境执行下面的测试，确认隔离测试实际运行并通过。受限系统可能禁用用户命名空间。
+
+```bash
+.venv/bin/python -m unittest discover -s tests -p 'test_sandbox.py' -v
+```
+
+[编程循环](autonomous.py)将任务的输入输出协议与模型的研究决策分开。
+
+1. **看数据**　解析用户的目标和约束。[任务数据接口](lab_data.py)固定训练、开发和内部留出数据，提供列号、单位、训练分布和基准验证结果。模型提出待查的问题，生成 `analyze(X, y)` 的函数体，读取分析结果。
+2. **设计实验**　Meta 接收开发结果、残差诊断、上一段代码和执行错误。它可以指示重新建模、追加分析，或在完成两次不同的有效建模后停止。具体算法、特征处理和参数由生成模型给出。对用户明确点名的 sklearn 类，系统在首轮优先传递原始要求。
+3. **查接口并写代码**　[工具层](design.py)查询当前环境实际安装的 sklearn 类和参数。框架提供函数签名和 NumPy 导入，按需把指名的分析列绑定为 x。Task 编写剩余 Python。每个 `predict(X, y, Q)` 在训练集拟合，返回按 Q 的行序排列的一维预测。Q 是待预测的特征矩阵。
+4. **实际执行与修改**　每次调用都启动新的 [Linux 沙箱](sandbox.py)。隔离环境只提供 Python、数值库和本次所需矩阵，禁用网络和派生进程，内存上限 2 GiB。分析限 15 秒，每次预测限 25 秒。运行错误会反馈给模型。相同代码或完全相同的开发预测不会占用新的有效版本。单个研究请求最多 2 次分析、5 次建模尝试，其中最多保留 3 个不同的有效程序。
+5. **交付**　基准与有效程序统一评分，平局保留较早版本。先写入 `selection.json` 再计算内部留出结果。若基准更好则保留基准。没有任何生成程序通过验证时，任务会显示失败。模型写的假设、修改理由可能与实际行为不同，核对时以源文件、运行状态和外部评分为准。
+
+下载并解压 ZIP 后打开 `index.html`。在实验记录中切换步骤可以查看输入指令、代码、报错和分数。完整记录在 `decisions.json`、`experiments.json` 和 `events.jsonl`。每个有效版本保存配置、分数和程序摘要，生成程序胜出时另存 `winner.py`。请在隔离环境中执行生成代码。材料任务的 `candidates.csv` 与页面展示同一批已评估配方，电池任务另有 `battery_metrics.json` 与 `predictions/values.npy`。
+
+## 固定流程如何工作
 
 1. [任务注册表](registry.py)提供问题描述、执行器、参数解释函数和预测表的字段映射。Task 用请求匹配任务，解释约束并选择要分析典型样本还是最大偏差样本。系统据此生成 plan.json。
 2. [执行器](runner.py)把基准工具写入 task.v0.json，读回配置，在当前任务已经准备好的开发划分上训练和验证。原始配置与结果分别保存。
@@ -49,7 +67,13 @@ export MAT_PLANNER_MODEL=/path/to/Qwen3-1.7B
 
 ## 接入另一个已有任务
 
-在 `research/` 添加一个独立模块，见 [materials.py](materials.py) 和 [battery.py](battery.py)。不必改网页、启动器或版本循环。
+要接入可编程的标量预测任务，在 [lab_data.py](lab_data.py) 注册工厂，提供训练矩阵 X、目标 y、列名 columns、说明 description、单位 guidance，以及以下三个方法。
+
+- `baseline()` 返回基准分数、诊断与私有产物。
+- `evaluate(fn)` 管理开发划分，按需调用 `fn(X, y, Q)`，返回 score 和 feedback。不要向程序提供验证标签。
+- `finalize(base, selected, fn, out)` 在选模完成后导出预测和结论。采用基准时 fn 为空。
+
+两种模式共用问题注册和参数解析。固定流程还需在 `research/` 添加一个独立模块，见 [materials.py](materials.py) 和 [battery.py](battery.py)。不必改网页、启动器或版本循环。
 
 | 接口 | 约定 |
 |---|---|
@@ -64,4 +88,4 @@ export MAT_PLANNER_MODEL=/path/to/Qwen3-1.7B
 
 ## 核对真实运行
 
-[MAT_05](../docs/examples/MAT_05/) 和 [ENV_05](../docs/examples/ENV_05/) 保存公开示例。对照 decisions.json 最后选中的键、task.v1.json 的 tool 和 validation.v1.json 实际使用的工具。run.json 提供配置差异、耗时和调用次数。完整私有包还包含逐条结果、报告和日志。用任务原生函数核分的方式见[中期交付记录](../docs/midterm-plan.md)。
+[自主实验记录](../docs/autonomous-runs.md)包含新版本的程序、分数与选择过程。旧固定流程的 [MAT_05](../docs/examples/MAT_05/) 和 [ENV_05](../docs/examples/ENV_05/) 保存公开示例。对照 decisions.json 最后选中的键、task.v1.json 的 tool 和 validation.v1.json 实际使用的工具。run.json 提供配置差异、耗时和调用次数。完整私有包还包含逐条结果、报告和日志。用任务原生函数核分的方式见[中期交付记录](../docs/midterm-plan.md)。

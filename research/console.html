@@ -54,6 +54,9 @@ nav a:hover{color:var(--teal);text-decoration:underline}
 #mode.offline:before{background:var(--muted)}
 main{padding:30px 0 40px}
 #start{max-width:940px;margin:clamp(5px,5vh,70px) auto 0}
+#failureLog{max-width:940px;margin:0 auto 18px}
+#failureLog summary{font-weight:600;color:var(--teal)}
+#failureLog #log{margin-top:10px}
 #intro{position:relative;margin-bottom:25px}
 #intro p{margin-top:9px;color:var(--muted)}
 .orbits{position:absolute;right:0;bottom:-22px;width:29%;height:auto;pointer-events:none}
@@ -132,7 +135,9 @@ td:first-child,th:first-child{text-align:left}
 .trial .method{font-weight:650}
 .trial small{display:block}
 .chosen{color:var(--teal)}
-#diff{margin-top:13px;background:#f6f4fc;color:#473771;padding:12px 14px;border-radius:10px;font:14px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word}
+#profile,#assignment{margin-top:10px}
+#assignment summary{color:var(--teal);font-weight:600}
+#diff{max-height:300px;overflow:auto;margin-top:13px;background:#f6f4fc;color:#473771;padding:12px 14px;border-radius:10px;font:14px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word}
 #reason{white-space:pre-wrap}
 #log{display:flex;flex-direction:column;min-width:0}
 #process[hidden]+#log{grid-column:1/-1}
@@ -202,6 +207,84 @@ td:first-child,th:first-child{text-align:left}
   #values{gap:8px}
   #cost{gap:5px 12px}
 }
+#modes{padding:4px;gap:2px;background:#edf4f3;border-radius:11px}
+#modes button{padding:6px 14px;color:var(--muted);font-size:15px;font-weight:650;border-radius:8px}
+#modes button[aria-pressed=true]{color:var(--teal);background:white;box-shadow:0 1px 4px #103b4026}
+#availability{margin-top:10px}
+#live{position:relative;overflow:hidden;padding:16px 20px;background:#103b40;color:white;border-radius:14px}
+#live .mono{color:#9deed5}
+#live time{font:600 20px var(--mono)}
+#live:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:24%;background:#76e6c2;animation:sweep 3s ease-in-out alternate infinite}
+@keyframes sweep{to{transform:translateX(317%)}}
+@media(prefers-reduced-motion:reduce){#live:after{animation:none;width:100%}}
+#research,#process{grid-template-columns:minmax(0,1fr)}
+#notebook h2{margin-bottom:4px}
+#notebook .btn{font-size:14px;min-height:36px;padding:6px 13px}
+#notebook .btn:disabled{cursor:default;opacity:.5}
+#book{display:grid;grid-template-columns:minmax(212px,24%) minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+#steps{display:flex;flex-direction:column;gap:6px;max-height:580px;overflow:auto;padding:4px;margin:-4px;scrollbar-width:thin}
+.step{border:1px solid var(--line);border-radius:10px;text-align:left;padding:11px 13px}
+.step:hover{border-color:#679a91}
+.step[aria-pressed=true]{background:#e9f6f2;border-color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+.step .row{gap:4px;font-size:15px}
+.step .mono{font-weight:500}
+.step small{display:block;margin-top:3px}
+.warn{color:#a13b20}
+#entry{min-width:0}
+#entry h3{font-size:18px}
+#hypothesis,#feedback,#stopReason{white-space:pre-wrap}
+#hypothesis{margin-top:8px}
+#source{margin-top:14px;background:#112e36;color:#edfafa;border-radius:11px;overflow:hidden}
+#source .row{color:#a7e9d6;border-bottom:1px solid #35545c;padding:10px 15px}
+#source button{color:white;font-size:14px}
+#source button:hover{text-decoration:underline}
+#source pre,#feedback{margin:0;max-height:325px;overflow:auto;scrollbar-width:thin}
+#source pre{padding:13px 16px;tab-size:4}
+#python{font:14px/1.65 var(--mono)}
+#response{margin-top:14px;background:#f3f7f7;border-radius:11px;padding:13px 16px}
+#response.failed{background:#fff2eb;color:#943e28}
+#response b,#stop b{font-size:14px}
+#feedback{font-size:15px;margin-top:5px;max-height:200px}
+#delta{font:600 14px/1.55 var(--mono)}
+#stop{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:15px}
+#stop b{color:var(--violet);margin-right:10px}
+#compare{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#compare summary{font-weight:650;color:var(--teal)}
+#compare label{font-size:14px}
+#compare select{font:inherit;color:inherit;background:white;padding:6px;border:1px solid #bcd0d0;border-radius:8px;margin-left:6px}
+#compare .actions{margin-block:12px}
+#selection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#eef7f4}
+#selection>div{padding:12px 16px}
+#selection strong,#selection small{display:block}
+#selection strong{font-size:19px}
+#selection .chosen{background:#d8f1e9;border-radius:12px}
+#options{max-height:280px;overflow:auto;scrollbar-width:thin}
+#options th{position:sticky;top:0}
+#options td button{font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#options tbody tr{cursor:pointer}
+#options tbody tr:hover{background:#f1f6f6}
+#options .active{background:var(--pale)}
+@media(max-width:860px){
+  #book{grid-template-columns:minmax(0,1fr);gap:15px}
+  #steps{flex-direction:row}
+  .step{flex:0 0 190px;padding:9px 11px}
+  #intro p{max-width:none}
+}
+@media(min-width:861px){#intro p{max-width:69%}}
+@media(max-width:600px){
+  #compose .row,#compose .actions{width:100%;justify-content:space-between}
+  #modes{display:flex}
+  #modes button{flex:1}
+  #ask{flex:1}
+  #live{padding:14px 16px}
+  #notebook .btn{padding:7px 12px}
+  #source pre,#response{padding:11px 12px}
+  #python{font-size:13px}
+  #selection>div{padding:10px 6px}
+  #selection small{font-size:12px}
+  #selection strong{font-size:15px}
+  #options th,#options td{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -226,6 +309,7 @@ td:first-child,th:first-child{text-align:left}
 </nav>
 <main class="wrap">
   <div id="error" role="alert" hidden></div>
+  <details id="failureLog" hidden><summary>查看上次任务的执行记录</summary></details>
   <section id="start" hidden>
     <header id="intro">
       <svg class="orbits" viewBox="0 0 260 119" aria-hidden="true" fill="none">
@@ -245,6 +329,10 @@ td:first-child,th:first-child{text-align:left}
     <form id="compose" class="surface">
       <textarea id="brief" rows="3" aria-label="研究问题" aria-describedby="hint" required placeholder="写下研究对象、想达到的目标和限制条件…"></textarea>
       <div class="row">
+        <div class="actions" id="modes" role="group" aria-label="研究模式" hidden>
+          <button type="button" id="autonomous" aria-pressed="true">自主编程</button>
+          <button type="button" id="workflow" aria-pressed="false">固定流程</button>
+        </div>
         <span id="shortcut" class="muted">Ctrl / ⌘ + Enter 开始研究</span>
         <div class="actions">
           <button id="back" type="button" class="btn" hidden>返回结果</button>
@@ -254,19 +342,20 @@ td:first-child,th:first-child{text-align:left}
         </div>
       </div>
     </form>
+    <p class="muted" id="availability" hidden>当前仅支持固定流程。自主编程需要在线语言模型和已启用的 Python 隔离环境。</p>
     <h2>点击示例，填入研究问题</h2>
     <div id="examples"></div>
     <aside id="guide" class="muted" aria-label="智能体分工">
-      <p><span class="tag">Task Agent</span>提出方案，调用工具训练并验证模型。</p>
+      <p><span class="tag">Task Agent</span><span id="taskGuide">提出方案，调用工具训练并验证模型。</span></p>
       <svg width="24" height="20" viewBox="0 0 24 20" stroke="#73938e" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 10H22M16 4L22 10L16 16"/></svg>
-      <p><span class="tag meta">Meta Agent</span>检查验证结果，决定下一轮改动。</p>
+      <p><span class="tag meta">Meta Agent</span><span id="metaGuide">检查验证结果，决定下一轮改动。</span></p>
     </aside>
   </section>
   <section id="research" hidden aria-label="研究进度与结果">
     <header id="mission">
       <div class="row">
         <div>
-          <div class="actions"><span class="mono" id="code"></span><span id="status" role="status"></span></div>
+          <div class="actions"><span class="mono" id="code"></span><span id="runMode" class="tag" hidden></span><span id="status" role="status"></span></div>
           <h1 id="title" tabindex="-1" aria-live="polite"></h1>
         </div>
         <div class="actions" id="exports" hidden>
@@ -277,6 +366,10 @@ td:first-child,th:first-child{text-align:left}
       </div>
       <blockquote id="question"></blockquote>
     </header>
+    <section class="row" id="live" hidden aria-label="运行进度">
+      <div class="actions"><b id="activeActor"></b><code class="mono" id="lastTool"></code></div>
+      <div class="actions">已用时 <time id="clock"></time></div>
+    </section>
     <section id="summary" class="surface" hidden>
       <div id="answer">
         <h2>研究结论与建议</h2>
@@ -293,6 +386,42 @@ td:first-child,th:first-child{text-align:left}
         <div id="cost"></div>
       </div>
     </section>
+    <section class="surface" id="notebook" hidden aria-labelledby="bookTitle">
+      <div class="row">
+        <div>
+          <h2 id="bookTitle">实验记录</h2>
+          <p class="muted" id="bookSummary"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevStep" aria-controls="entry">← 上一步</button>
+          <span class="mono" id="position"></span>
+          <button class="btn" id="nextStep" aria-controls="entry">下一步 →</button>
+        </div>
+      </div>
+      <div id="book">
+        <div id="steps" role="group" aria-label="按执行顺序查看各步"></div>
+        <article id="entry" aria-labelledby="entryTitle">
+          <div class="row">
+            <h3 id="entryTitle" aria-live="polite"></h3>
+            <div class="actions"><span class="tag" id="author"></span><small id="duration"></small></div>
+          </div>
+          <p id="hypothesis"></p>
+          <details class="muted" id="assignment"><summary>查看本步输入指令</summary><p id="instruction"></p></details>
+          <div id="source">
+            <div class="row">
+              <span class="mono" id="lang"></span>
+              <button id="copy" type="button">复制代码</button>
+            </div>
+            <pre tabindex="0" aria-label="模型生成的 Python 代码"><code id="python"></code></pre>
+          </div>
+          <div id="response">
+            <div class="row"><b id="responseTitle"></b><span id="delta"></span></div>
+            <div id="feedback" tabindex="0"></div>
+          </div>
+        </article>
+      </div>
+      <p id="stop"><b>结束原因</b><span id="stopReason"></span></p>
+    </section>
     <section class="surface" id="recipe" hidden>
       <div class="row">
         <h2>优先验证的配方</h2>
@@ -301,19 +430,31 @@ td:first-child,th:first-child{text-align:left}
       <p id="change"></p><p class="muted" id="predicted"></p>
       <div id="formula"></div>
       <small>表中为推荐配方的掺杂比例。发光强度为模型预测，需通过新实验确认。</small>
+      <details id="compare" hidden>
+        <summary>比较已评估的配方</summary>
+        <p class="muted">点击表中的调整方案，与原配方和推荐配方对照。仅展示本次模型已计算的结果。</p>
+        <div class="actions">
+          <label>层位<select id="byLayer"></select></label>
+          <label>元素<select id="byElement"></select></label>
+          <small id="matches" role="status"></small>
+        </div>
+        <div id="selection" aria-live="polite"></div>
+        <div id="options" tabindex="0" aria-label="调整方案及其预测值"></div>
+      </details>
     </section>
     <div id="work">
       <div id="process" hidden>
         <section class="surface">
           <h2>研究方案</h2>
-          <div id="params"></div><p id="dataset" class="muted"></p><ol id="plan"></ol>
+          <div id="params"></div><p id="dataset" class="muted"></p>
+          <p id="profile" class="muted"></p><ol id="plan"></ol>
         </section>
         <section class="surface">
           <div class="row"><h2>开发验证</h2><span class="tag">Task Agent</span></div>
           <p id="scoring" class="muted"></p><div id="versions"></div>
         </section>
-        <section class="surface">
-          <div class="row"><h2>改动与依据</h2><span class="tag meta">Meta Agent</span></div>
+        <section class="surface" id="revision">
+          <div class="row"><h2 id="revisionTitle">改动与依据</h2><span class="tag meta">Meta Agent</span></div>
           <p id="reason"></p><pre id="diff"></pre>
         </section>
       </div>
@@ -335,7 +476,8 @@ const $ = id => document.getElementById(id)
 const boot = JSON.parse($('boot').textContent)
 const offline = Boolean(boot.result)
 const brief = $('brief')
-let result = boot.result, timer, sequence = 0
+let result = boot.result, timer, ticker, sequence = 0
+let mode = boot.autonomous ? 'autonomous' : 'workflow'
 function put(id, text) { $(id).textContent = text ?? '' }
 function el(tag, text, cls) {
   const node = document.createElement(tag)
@@ -359,10 +501,25 @@ function refreshExamples() {
   brief.setCustomValidity('')
   for (const b of $('examples').children) b.setAttribute('aria-pressed', b.value === brief.value.trim())
 }
+function setMode(next) {
+  mode = boot.autonomous ? next : 'workflow'
+  const auto = mode === 'autonomous'
+  $('autonomous').setAttribute('aria-pressed', auto)
+  $('workflow').setAttribute('aria-pressed', !auto)
+  put('hint', auto ? '说明目标和限制。智能体会分析数据、编写并运行 Python，再根据结果调整实验。'
+    : boot.qwen ? '智能体会匹配任务，在预设工具中选择方案，比较两版模型。'
+    : '未启用语言模型。请在问题开头写上任务编号，点击示例可自动填入。')
+  put('taskGuide', auto ? '分析数据，提出假设并运行 Python 实验。' : '提出方案，调用工具训练并验证模型。')
+  put('metaGuide', auto ? '检查错误和验证指标，决定如何调整或何时停止。' : '检查验证结果，决定下一轮改动。')
+}
 function prepareForm() {
   put('mode', boot.qwen ? 'Qwen 在线' : '规则模式')
-  put('hint', boot.qwen ? '描述目标与限制，智能体会匹配任务，调用工具比较方案。'
-    : '未启用语言模型。请在问题开头写上任务编号，点击示例可自动填入。')
+  $('modes').hidden = !boot.autonomous
+  $('availability').hidden = !!boot.autonomous
+  $('shortcut').hidden = !!boot.autonomous
+  $('autonomous').onclick = () => setMode('autonomous')
+  $('workflow').onclick = () => setMode('workflow')
+  setMode(mode)
   for (const task of boot.registry) {
     const b = el('button', null, 'example')
     b.type = 'button'
@@ -398,13 +555,34 @@ function prepareForm() {
   showForm()
 }
 function showForm() {
+  clearInterval(ticker)
   $('research').hidden = true
   $('start').hidden = false
   $('back').hidden = !result
   $('ask').disabled = false
   refreshExamples()
 }
-function begin(request) {
+function showMode(auto) {
+  if (!$('failureLog').hidden) {
+    $('failureLog').hidden = true
+    $('work').append($('log'))
+  }
+  put('runMode', auto ? '自主编程' : '固定流程')
+  $('runMode').hidden = false
+}
+function begin(request, runningMode, elapsed = 0) {
+  showMode(runningMode === 'autonomous')
+  $('live').hidden = false
+  put('activeActor', '准备任务')
+  put('lastTool', '')
+  const started = performance.now() - elapsed * 1000
+  function tick() {
+    const total = Math.floor((performance.now() - started) / 1000)
+    put('clock', Math.floor(total / 60) + ':' + String(total % 60).padStart(2,'0'))
+  }
+  clearInterval(ticker)
+  tick()
+  ticker = setInterval(tick, 1000)
   message('')
   put('question', request)
   put('title', '正在准备研究任务')
@@ -413,7 +591,7 @@ function begin(request) {
   put('code', '')
   $('start').hidden = true
   $('research').hidden = false
-  for (const id of ['exports','summary','recipe','process','archive']) $(id).hidden = true
+  for (const id of ['exports','summary','notebook','recipe','process','archive']) $(id).hidden = true
   $('stream').replaceChildren()
   put('count', '等待第一步')
   $('title').focus({preventScroll:true})
@@ -440,6 +618,8 @@ function events(list, live) {
   put('count', list.length + ' 步' + (live ? ' · ' + seconds(last.elapsed) : ''))
   if (live) {
     put('title', last.title)
+    put('activeActor', last.actor === 'Task' ? 'Task Agent' : last.actor === 'Meta' ? 'Meta Agent' : '系统')
+    put('lastTool', last.tool ? '最近调用 · ' + last.tool : '')
     if (follow) stream.scrollTop = stream.scrollHeight
   } else stream.scrollTop = 0
 }
@@ -464,20 +644,175 @@ function versions(r) {
     if (chosen) left.append(el('span', '采用', 'tag'))
     head.append(left, el('strong', num(v.score), chosen ? 'chosen' : ''))
     row.append(head)
-    if (r.task.tools[v.tool]) row.append(el('p', r.task.tools[v.tool], 'method'))
+    if (r.task.tools[v.tool]) row.append(el('p', r.autonomous && i ? r.task.tools[v.tool].split(' · ')[0] : r.task.tools[v.tool], 'method'))
     row.append(el('p', v.feedback, 'muted'), el('small', seconds(v.elapsed) + ' · 语言模型调用 ' + v.calls + ' 次'))
     $('versions').append(row)
   })
+  const edit = r.versions[r.winner || r.versions.length-1]
+  $('revision').hidden = !r.reason && !r.diff
+  put('revisionTitle', r.autonomous ? edit.version + ' 的改动与依据' : '改动与依据')
   put('reason', r.reason)
   put('diff', r.diff)
   $('diff').hidden = !r.diff
 }
+function signed(x) {
+  return (x > 0 ? '+' : '') + num(x, 6)
+}
+function notebook(r) {
+  $('notebook').hidden = !r.autonomous
+  if (!r.autonomous) return
+  const base = r.versions[0], winner = r.versions[r.winner].version
+  const entries = [...(r.experiments || [])]
+  if (!entries.some(e => e.version === base.version)) {
+    entries.unshift({...base, kind:'baseline', actor:'Task', status:'ok', hypothesis:r.task.tools[base.tool]})
+  }
+  const stages = {baseline:'基线验证', analysis:'数据分析', experiment:'模型实验', decision:'下一步决定'}
+  const actions = {CHECK:'追加数据分析', NEXT:'调整下轮实验', STOP:'结束探索'}
+  const stage = e => actions[e.action] || stages[e.kind] || '实验步骤'
+  const chosen = e => e.status === 'ok' && e.version === winner
+  const valid = e => e.status === 'ok' && Number.isFinite(e.score)
+  const steps = $('steps')
+  const errors = entries.filter(e => e.status === 'error').length
+  put('bookSummary', '开发集 · ' + r.task.metric + (r.task.lower ? ' ↓ 越低越好' : ' ↑ 越高越好')
+    + ' · 采用 ' + winner + (errors ? ' · ' + errors + ' 次未通过' : ''))
+  $('stop').hidden = !r.stop_reason
+  put('stopReason', r.stop_reason)
+  steps.replaceChildren(...entries.map((e, i) => {
+    const b = el('button', null, 'step'), head = el('span', null, 'row')
+    b.setAttribute('aria-controls', 'entry')
+    const title = (e.version ? e.version + ' ' : '') + stage(e)
+    head.append(el('b', title), el('span', String(i+1).padStart(2,'0'), 'mono'))
+    const outcome = e.status === 'error' ? '未通过' : valid(e) ? num(e.score,7) : '完成'
+    const label = el('small', outcome + (chosen(e) ? ' · 已采用' : ''),
+      e.status === 'error' ? 'warn' : chosen(e) ? 'chosen' : '')
+    b.append(head, label)
+    b.onclick = () => inspect(i)
+    return b
+  }))
+  function inspect(i) {
+    const e = entries[i], failed = e.status === 'error'
+    const current = steps.children[i]
+    for (const b of steps.children) b.setAttribute('aria-pressed', b === current)
+    // Keep the selected step in view without moving the surrounding report.
+    const rect = current.getBoundingClientRect(), box = steps.getBoundingClientRect()
+    if (rect.top < box.top || rect.bottom > box.bottom) steps.scrollTop += rect.top - box.top
+    if (rect.left < box.left || rect.right > box.right) steps.scrollLeft += rect.left - box.left
+    put('position', (i+1) + ' / ' + entries.length)
+    $('prevStep').disabled = i === 0
+    $('nextStep').disabled = i === entries.length-1
+    $('prevStep').onclick = () => inspect(i-1)
+    $('nextStep').onclick = () => inspect(i+1)
+    const earlier = entries.slice(0,i).reverse()
+    const retry = e.code && earlier.find(item => item.kind === e.kind)?.status === 'error'
+    put('entryTitle', stage(e) + (e.version ? ' · ' + e.version : '') + (retry ? ' · 重新尝试' : '') + (chosen(e) ? ' · 已采用' : ''))
+    put('author', e.actor === 'Meta' ? 'Meta Agent' : 'Task Agent')
+    $('author').className = e.actor === 'Meta' ? 'tag meta' : 'tag'
+    put('duration', '耗时 ' + seconds(e.elapsed))
+    put('hypothesis', e.kind === 'experiment' ? '实验设想　' + e.hypothesis : e.hypothesis)
+    $('hypothesis').hidden = !e.hypothesis
+    $('assignment').hidden = !e.instruction || e.instruction === e.feedback
+    $('assignment').open = false
+    put('instruction', e.instruction)
+    $('source').hidden = !e.code
+    put('python', e.code)
+    if (e.code) {
+      put('lang', 'Python · ' + (e.file ? e.file + ' · ' : '') + e.code.trimEnd().split('\n').length + ' 行')
+      $('python').parentElement.scrollTo(0, 0)
+      put('copy', '复制代码')
+      $('copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(e.code)
+          if (current.getAttribute('aria-pressed') === 'true') put('copy', '已复制')
+        } catch {
+          const selection = window.getSelection()
+          selection.selectAllChildren($('python'))
+          put('copy', '已选中，请手动复制')
+        }
+      }
+    }
+    $('response').hidden = !failed && !e.feedback && !valid(e)
+    $('response').className = failed ? 'failed' : ''
+    put('responseTitle', failed ? '未通过' : valid(e) ? '开发验证 · ' + num(e.score, 7)
+      : e.kind === 'decision' ? '决策依据与反馈' : '运行反馈')
+    put('feedback', e.feedback)
+    $('feedback').scrollTop = 0
+    const previous = earlier.find(valid)
+    put('delta', '')
+    if (valid(e) && previous) {
+      const d = e.score - previous.score
+      const verdict = d === 0 ? '持平' : (r.task.lower ? d < 0 : d > 0) ? '改善' : '退步'
+      put('delta', '较 ' + (previous.version || '上次验证') + ' ' + signed(d) + ' · ' + verdict)
+      $('delta').className = verdict === '退步' ? 'warn' : 'chosen'
+    }
+  }
+  const picked = entries.findIndex(e => chosen(e) && e.code)
+  inspect(picked >= 0 ? picked : Math.max(0, entries.findIndex(e => e.code)))
+}
+function compareRecipes(r) {
+  const {recipe, candidates} = r.conclusion
+  $('compare').hidden = !recipe || !candidates?.length
+  $('compare').open = false
+  if ($('compare').hidden) return
+  const layer = n => n === 1 ? '核心层' : '第 ' + n + ' 层'
+  const sign = r.params.direction === 'min' ? 1 : -1
+  const sorted = [...candidates].sort((a,b) => sign*(a.prediction - b.prediction))
+  const layers = $('byLayer'), elements = $('byElement')
+  for (const [select, key, label] of [[layers,'layer',layer],[elements,'element',String]]) {
+    const options = [...new Set(candidates.map(c => c[key]))].sort()
+    select.replaceChildren(new Option('全部',''), ...options.map(v => new Option(label(v),v)))
+    select.onchange = filter
+  }
+  function card(title, prediction, description, cls) {
+    const block = el('div', null, cls)
+    block.append(el('small', title), el('strong', num(prediction,6)), el('small', description))
+    return block
+  }
+  function filter() {
+    const matches = sorted.filter(c => (!layers.value || layers.value === String(c.layer))
+      && (!elements.value || elements.value === c.element))
+    put('matches', matches.length + ' / ' + candidates.length + ' 个调整方案')
+    $('selection').hidden = !matches.length
+    $('options').scrollTop = 0
+    if (!matches.length) {
+      put('options', '本次没有评估该组合，请调整筛选条件。')
+      return
+    }
+    const table = el('table'), head = table.createTHead().insertRow(), body = table.createTBody()
+    for (const title of ['调整方案','预测值','较原配方']) head.append(el('th', title))
+    let active
+    function choose(row, c) {
+      if (active) {
+        active.className = ''
+        active.querySelector('button').setAttribute('aria-pressed','false')
+      }
+      row.className = 'active'
+      row.querySelector('button').setAttribute('aria-pressed','true')
+      active = row
+      $('selection').replaceChildren(
+        card('原配方', recipe.before, '预测值'),
+        card('当前选择', c.prediction, layer(c.layer) + ' ' + c.element + ' ' + c.after_pct + '%', 'chosen'),
+        card('推荐配方', recipe.after, '较原配方 ' + signed(recipe.after - recipe.before)))
+    }
+    for (const c of matches) {
+      const row = body.insertRow()
+      const label = layer(c.layer) + ' ' + c.element + ' ' + c.before_pct + '% → ' + c.after_pct + '%'
+      const button = el('button',label)
+      button.setAttribute('aria-pressed','false')
+      row.insertCell().append(button)
+      row.append(el('td', num(c.prediction,6)), el('td', signed(c.delta)))
+      row.onclick = () => choose(row,c)
+    }
+    $('options').replaceChildren(table)
+    choose(body.rows[0], matches[0])
+  }
+  filter()
+}
 function showRecipe(recipe, studio) {
+  $('try').hidden = !studio || !recipe
   $('recipe').hidden = !recipe
   if (!recipe) return
   put('change', recipe.change)
   put('predicted', '比较 ' + recipe.count + ' 个候选 · 预测值 ' + num(recipe.before) + ' → ' + num(recipe.after))
-  $('try').hidden = !studio
   if (studio) $('try').href = fileURL('studio.html')
   const table = el('table'), head = table.createTHead().insertRow(), body = table.createTBody()
   for (const label of ['层位','半径','Yb','Nd','Er']) head.append(el('th', label))
@@ -491,7 +826,7 @@ function showRecipe(recipe, studio) {
 function files(r) {
   const names = r.files.filter(name => name && !name.includes('\\') &&
     name.split('/').every(part => part && part !== '.' && part !== '..'))
-  const studio = names.includes('studio.html')
+  const studio = names.includes('studio.html') && (!r.autonomous || r.winner === 0)
   if (offline) {
     $('studio').hidden = !studio
     if (studio) $('studio').href = fileURL('studio.html')
@@ -511,8 +846,12 @@ function files(r) {
     setTimeout(() => URL.revokeObjectURL(link.href), 3000)
   }
   showRecipe(r.conclusion.recipe, studio)
+  compareRecipes(r)
 }
 function deliver(r) {
+  clearInterval(ticker)
+  $('live').hidden = true
+  showMode(r.autonomous)
   result = r
   message('')
   $('start').hidden = true
@@ -527,7 +866,7 @@ function deliver(r) {
   const metric = r.task.metric + (r.task.lower ? ' ↓ 越低越好' : ' ↑ 越高越好')
   const c = r.conclusion
   put('finding', c.summary)
-  $('evidence').replaceChildren(...c.details.filter(t => t !== r.dataset).map(t => el('li', t)))
+  $('evidence').replaceChildren(...c.details.filter(t => !r.dataset.includes(t)).map(t => el('li', t)))
   put('metric', metric)
   put('scoring', metric + ' · 仅用开发集选择版本')
   put('base', num(c.baseline))
@@ -537,8 +876,11 @@ function deliver(r) {
     el('span', r.model, 'mono'))
   constraints(r.params)
   put('dataset', r.dataset)
+  $('profile').hidden = !r.profile
+  put('profile', r.profile)
   $('plan').replaceChildren(...r.plan.map(t => el('li', t)))
   versions(r)
+  notebook(r)
   events(r.events, false)
   files(r)
   window.scrollTo(0, 0)
@@ -570,9 +912,16 @@ async function poll(id, retries = 0) {
     if (state.status === 'error') {
       showForm()
       message(state.error || '运行失败，请修改研究问题后重试。')
+      if (state.events.length) {
+        $('failureLog').hidden = false
+        $('failureLog').open = false
+        $('failureLog').append($('log'))
+        events(state.events, false)
+      }
+      window.scrollTo(0, 0)
       return
     }
-    if ($('research').hidden) begin(brief.value)
+    if ($('research').hidden) begin(state.request ?? brief.value, state.mode ?? mode, state.events.at(-1)?.elapsed || 0)
     message('')
     events(state.events, true)
     timer = setTimeout(() => poll(id), 750)
@@ -598,9 +947,9 @@ async function submit(e) {
   clearTimeout(timer)
   const id = ++sequence
   $('ask').disabled = true
-  begin(request)
+  begin(request, mode)
   try {
-    await api('run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({request})})
+    await api('run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({request, mode})})
     result = null
     await poll(id)
   } catch (e) {

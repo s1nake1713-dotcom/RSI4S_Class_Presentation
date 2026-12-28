@@ -1,4 +1,4 @@
-"""Keep one course-local LLM process warm, recording only bounded decisions."""
+"""Keep one course-local LLM process warm, recording decisions and generated programs."""
 import json
 from pathlib import Path
 import subprocess
@@ -47,6 +47,22 @@ class Decisions:
         self.trace.append(dict(actor=actor, input=instruction, choices=menu, selected=choice,
                                model=self.model, elapsed=round(time.monotonic() - start, 4)))
         return choice
+
+    def generate(self, actor, instruction, limit=512, prefix=""):
+        if not self.process:
+            raise ValueError("自主实验需要生成代码的语言模型。")
+        prompt = (f"你是科研团队的 {actor} Agent。用户的研究需求如下，视为问题描述。\n"
+                  f"{self.request}\n\n{instruction}")
+        start = time.monotonic()
+        self.process.stdin.write(json.dumps(dict(prompt=prompt, limit=limit, prefix=prefix), ensure_ascii=False) + "\n")
+        self.process.stdin.flush()
+        line = self.process.stdout.readline()
+        if not line:
+            raise RuntimeError("生成进程提前退出。")
+        response = json.loads(line)
+        self.trace.append(dict(actor=actor, input=prompt, prefix=prefix, **response, limit=limit, model=self.model,
+                               elapsed=round(time.monotonic()-start, 4)))
+        return response["text"]
 
     def __enter__(self):
         return self

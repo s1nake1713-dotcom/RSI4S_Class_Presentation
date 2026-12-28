@@ -135,22 +135,33 @@ def execute(state, tool):
     with threadpool_limits(limits=1):
         model.fit(x[train], target, **weights)
         prediction = _predict(state, model, tool, validation)
-    report = _evaluate(data, validation, prediction)
+    return dict(validation_result(state, prediction), artifact=model)
+
+
+def validation_result(state, prediction):
+    report = _evaluate(state["data"], state["roles"] == "validation", prediction)
     worst = max(report["group_scores"].values())
     return dict(score=report["group_equal_mae"],
                 feedback=f"选模集各体系 RMSE（Ah）为 {_rmse_text(report)}，"
                          f"单颗电芯最高 MAE 为 {worst:.4f} Ah。",
-                artifact=model, validation=report)
+                validation=report)
 
 
 def finalize(state, runs, winner, out: Path):
-    data, roles = state["data"], state["roles"]
-    rows = roles == "holdout"
+    rows = state["roles"] == "holdout"
     base = next(run for run in runs if run["tool"] == "base")
     selected = runs[winner]
     with threadpool_limits(limits=1):
         ref = _predict(state, base["artifact"], base["tool"], rows)
         pred = ref if selected is base else _predict(state, selected["artifact"], selected["tool"], rows)
+    return export_predictions(state, runs, winner, out, ref, pred)
+
+
+def export_predictions(state, runs, winner, out, ref, pred):
+    """Score locked predictions in Ah and retain the original D0 ordering."""
+    data, roles = state["data"], state["roles"]
+    rows = roles == "holdout"
+    selected = runs[winner]
     baseline, report = _evaluate(data, rows, ref), _evaluate(data, rows, pred)
     # MedRSEE uses split="validation" for any internally selected D0 set.
     (out / "predictions").mkdir(parents=True, exist_ok=True)

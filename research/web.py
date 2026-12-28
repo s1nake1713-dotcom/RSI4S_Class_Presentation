@@ -12,18 +12,19 @@ import traceback
 
 from product import web as studio
 from public_data import ROOT
-from .runner import available, console, run
+from .runner import available, console, lab_available, run
 
 LOCK = Lock()
 job = dict(status="idle", events=[], error="", result=None, folder=None)
 
 
-def execute(request, out):
+def execute(request, out, mode):
     def publish(event):
         with LOCK:
             job["events"].append(event)
     try:
-        result = run(request, out, "qwen" if available() else "rule", publish)
+        runner_mode = "autonomous" if mode == "autonomous" else ("qwen" if available() else "rule")
+        result = run(request, out, runner_mode, publish)
         with LOCK:
             job.update(status="done", result=result)
     except Exception as exc:
@@ -55,7 +56,8 @@ class Handler(studio.Handler):
             return self.reply(console(), "text/html")
         with LOCK:
             result, out = job["result"], job["folder"]
-            state = dict(status=job["status"], events=list(job["events"]), error=job["error"])
+            state = dict(request=job.get("request", ""), mode=job.get("mode", ""),
+                         status=job["status"], events=list(job["events"]), error=job["error"])
         if route == "state":
             return self.reply(state)
         if not result:
@@ -92,7 +94,11 @@ class Handler(studio.Handler):
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= 8192 or self.headers.get_content_type() != "application/json":
                 raise ValueError
-            request = json.loads(self.rfile.read(length))["request"]
+            payload = json.loads(self.rfile.read(length))
+            request = payload["request"]
+            mode = payload.get("mode", "autonomous" if lab_available() else "workflow")
+            if mode not in ("autonomous", "workflow") or (mode == "autonomous" and not lab_available()):
+                return self.reply({"error": "此环境不支持所选模式，请检查语言模型与 Linux 沙箱。"}, code=400)
             if not isinstance(request, str) or not 1 <= len(request.strip()) <= 600:
                 raise ValueError
         except (ValueError, KeyError, TypeError):
@@ -101,8 +107,8 @@ class Handler(studio.Handler):
         with LOCK:
             if job["status"] == "running":
                 return self.reply({"error": "已有任务正在执行。"}, code=409)
-            job.update(status="running", events=[], error="", result=None, folder=out)
-        Thread(target=execute, args=(request, out), daemon=True).start()
+            job.update(status="running", request=request, mode=mode, events=[], error="", result=None, folder=out)
+        Thread(target=execute, args=(request, out, mode), daemon=True).start()
         self.reply({"status": "running"}, code=202)
 
 

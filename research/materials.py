@@ -112,10 +112,19 @@ def _preset(name):
             for r, yb, nd, er in PRESETS[name]]
 
 
-def _recommend(fitted, params):
+@dataclass
+class Candidate:
+    layers: list
+    layer: int = 0  # 1-based, 0 is the unchanged reference
+    element: str = ""
+    before_pct: int = 0
+    after_pct: int = 0
+
+
+def recipe_grid(params):
     # Include the unchanged recipe so a tie or an adverse change keeps the original.
     original = _preset(params["preset"])
-    candidates = [(original, 0, "可行调整均未改善预测值，保留原配方")]
+    candidates = [Candidate(original)]
     limit = params["limit"]
     for i, row in enumerate(PRESETS[params["preset"]]):
         if params["layer"] == "outer" and i != len(original) - 1:
@@ -132,16 +141,32 @@ def _recommend(fitted, params):
                     continue
                 layers = original.copy()
                 layers[i] = {**original[i], element: end / 100}
-                location = "核心层" if i == 0 else f"第 {i + 1} 层"
-                candidates.append((layers, abs(step), f"{location}的 {element} 从 {start}% 调至 {end}%"))
+                candidates.append(Candidate(layers, i + 1, element, start, end))
+    return candidates
 
-    inputs = [record(layers) for layers, _, _ in candidates]
-    values = [p["target"] for p in bands.predict(fitted, inputs)]
+
+def select_recipe(candidates, values, params):
     sign = 1 if params["direction"] == "max" else -1
-    best = max(range(len(candidates)), key=lambda i: (sign * values[i], -candidates[i][1]))
-    layers, _, change = candidates[best]
-    return dict(before=values[0], after=values[best], change=change, layers=layers,
+
+    def rank(i):
+        row = candidates[i]
+        return sign * values[i], -abs(row.after_pct - row.before_pct)
+
+    best = max(range(len(candidates)), key=rank)
+    chosen = candidates[best]
+    change = "可行调整均未改善预测值，保留原配方"
+    if chosen.layer:
+        location = "核心层" if chosen.layer == 1 else f"第 {chosen.layer} 层"
+        change = f"{location}的 {chosen.element} 从 {chosen.before_pct}% 调至 {chosen.after_pct}%"
+    return dict(before=values[0], after=values[best], change=change, layers=chosen.layers,
                 count=len(candidates) - 1)
+
+
+def _recommend(fitted, params):
+    candidates = recipe_grid(params)
+    inputs = [record(row.layers) for row in candidates]
+    values = [p["target"] for p in bands.predict(fitted, inputs)]
+    return select_recipe(candidates, values, params)
 
 
 def _trial(run, kept):
@@ -152,6 +177,45 @@ def _trial(run, kept):
                 reason=("用分层半径和掺杂浓度建立基准。" if tool == "base" else
                         "根据上一版的三折验证残差选择特征，沿用 T00 的树模型和集成权重。"),
                 signals=run["artifact"]["signals"])
+
+
+def export_predictions(state, reference, outputs, recipe, out):
+    """Score already locked predictions and export the shared native formats."""
+    params, check = state.params, state.holdout
+    band = params["band"]
+    y = engine.targets(check, band)
+    base = np.array([p["target"] for p in reference])
+    pred = np.array([p["target"] for p in outputs])
+    before, after = engine.scores(y, base), engine.scores(y, pred)
+    cases = [dict(i=i + 1, layers=public_data.regions(row), y=float(y[i]),
+                  base=float(base[i]), pred=float(pred[i])) for i, row in enumerate(check)]
+    exported = dict(**recipe, target="log10(100 + I)", band=band, concentration_unit="fraction",
+                    params=params, original=_preset(params["preset"]))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "predictions.jsonl").write_text("".join(engine.dump(p) + "\n" for p in outputs), encoding="utf-8")
+    (out / "predictions.csv").write_bytes(engine.csv_text(cases).encode("utf-8-sig"))
+    (out / "recipe.json").write_text(engine.dump(exported), encoding="utf-8")
+    return before, after, cases, exported
+
+
+def recipe_notes(params):
+    return ["I 是波长绝对值落在目标波段内的光谱强度之和。留出样本不参与选模。",
+            f"固定层数和半径，以 1 个百分点为步长，最多增减 {params['limit']} 个百分点。"
+            "每层三种元素的占比之和不超过 100%。",
+            "试算用输入占比近似实际掺杂浓度。模型预测用于筛选，配方效果仍需实测。"]
+
+
+def export_studio(out, band, runs, winner, before, after, cases, exported):
+    fitted = runs[winner]["artifact"]["model"]
+    trials = [_trial(run, i in (0, winner)) for i, run in enumerate(runs)]
+    best = trials[winner]
+    source = engine.solution(best, band)
+    delivery = dict(band=band, best=best, trials=trials, recipe=exported,
+                    elapsed=sum(r["elapsed"] for r in runs),
+                    before=before, after=after, cases=cases, model=export_model(fitted), source=source)
+    (out / "solution.py").write_text(source, encoding="utf-8")
+    (out / "studio.html").write_text(engine.html(delivery), encoding="utf-8")
+    return best
 
 
 def finalize(state, runs, winner, out):
@@ -165,34 +229,12 @@ def finalize(state, runs, winner, out):
         outputs = reference if winner == 0 else bands.predict(fitted, items)
         recipe = _recommend(fitted, params)
 
-    y = engine.targets(check, band)
-    base = np.array([p["target"] for p in reference])
-    pred = np.array([p["target"] for p in outputs])
-    before, after = engine.scores(y, base), engine.scores(y, pred)
-    cases = [dict(i=i + 1, layers=public_data.regions(row), y=float(y[i]),
-                  base=float(base[i]), pred=float(pred[i])) for i, row in enumerate(check)]
-    trials = [_trial(run, i in (0, winner)) for i, run in enumerate(runs)]
-    best = trials[winner]
-    source = engine.solution(best, band)
-    exported = dict(**recipe, target="log10(100 + I)", band=band, concentration_unit="fraction",
-                    params=params, original=_preset(params["preset"]))
-    delivery = dict(band=band, best=best, trials=trials, recipe=exported,
-                    elapsed=sum(r["elapsed"] for r in runs),
-                    before=before, after=after, cases=cases, model=export_model(fitted), source=source)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "predictions.jsonl").write_text("".join(engine.dump(p) + "\n" for p in outputs), encoding="utf-8")
-    (out / "predictions.csv").write_bytes(engine.csv_text(cases).encode("utf-8-sig"))
-    (out / "solution.py").write_text(source, encoding="utf-8")
-    (out / "studio.html").write_text(engine.html(delivery), encoding="utf-8")
-    (out / "recipe.json").write_text(engine.dump(exported), encoding="utf-8")
+    before, after, cases, exported = export_predictions(state, reference, outputs, recipe, out)
+    best = export_studio(out, band, runs, winner, before, after, cases, exported)
     return dict(
         summary=f"{recipe['change']}，目标值预测从 {recipe['before']:.4f} 变为 {recipe['after']:.4f}。"
                 f"三折验证选定「{best['name']}」。在 100 条内部留出样本上，"
                 f"MSE × 1000 为 {after['mse']:.2f}，T00 为 {before['mse']:.2f}。",
-        details=[describe(state),
-                 "I 是波长绝对值落在目标波段内的光谱强度之和。留出样本不参与选模。",
-                 f"固定层数和半径，以 1 个百分点为步长，最多增减 {params['limit']} 个百分点。"
-                 "每层三种元素的占比之和不超过 100%。",
-                 "试算用输入占比近似实际掺杂浓度。模型预测用于筛选，配方效果仍需实测。"],
+        details=[describe(state), *recipe_notes(params)],
         metric=after["mse"], baseline=before["mse"], recipe=recipe,
     )

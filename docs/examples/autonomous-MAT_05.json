@@ -1,0 +1,202 @@
+{
+  "request": "提高三层分掺颗粒在 300–450 波段的发光强度，只调整最外层的 Er，最多变化 10 个百分点。",
+  "params": {
+    "band": [
+      300,
+      450
+    ],
+    "limit": 10,
+    "element": "Er",
+    "layer": "outer",
+    "direction": "max",
+    "preset": "split"
+  },
+  "model": "Qwen3-1.7B",
+  "calls": 14,
+  "elapsed": 49.275,
+  "profile": "训练矩阵 457 行 × 106 列。y 的最小值、中位数、最大值分别为 2、2.659、4.009。与 y 的绝对 Pearson 相关性靠前的列为 87 loading_max_Er (+0.477)、84 loading_sum_Er (+0.465)、77 volume_div1e6 (+0.401)、78 sqrt_volume_over_pi (+0.398)。",
+  "plan": [
+    "建立开发基准。",
+    "与 y 的相关性如何？",
+    "编写程序，验证后根据反馈调整实验。",
+    "按开发分数锁定版本，再检查内部留出表现。",
+    "以三层分掺示例为起点，筛选最外层的 Er 单项改动。每次最多调整 10 个百分点，目标是提高 300–450 波段的预测强度。"
+  ],
+  "experiments": [
+    {
+      "index": 1,
+      "actor": "Task",
+      "kind": "baseline",
+      "status": "ok",
+      "version": "v0",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "T00 起始模型",
+      "feedback": "三折验证残差与各组特征的最大绝对 Spearman 相关系数为元素总量 0.0986、同层共掺 0.4002、邻层界面 0.0602、径向分布 0.0616。其中与残差关联最强的是同层共掺。",
+      "score": 117.23985597704751
+    },
+    {
+      "index": 2,
+      "actor": "Task",
+      "kind": "analysis",
+      "status": "ok",
+      "version": "",
+      "file": "analyze_02.py",
+      "sha256": "3ec04f0dd21d1aae6c1c4c65552fb856dc65e8814d1cecc66d9494b6a623d55a",
+      "code": "def analyze(X, y):\n    import numpy as np\n    from scipy import stats\n\n    # 计算相关性\n    corr = np.corrcoef(X[:, 87], y)[0, 1]\n    corr_sum = np.corrcoef(X[:, 84], y)[0, 1]\n    corr_max = np.corrcoef(X[:, 87], y)[0, 1]\n    corr_volume = np.corrcoef(X[:, 78], y)[0, 1]\n\n    # 计算均值\n    mean_y = np.mean(y)\n    mean_x = np.mean(X[:, 87])\n\n    # 计算标准差\n    std_y = np.std(y)\n    std_x = np.std(X[:, 87])\n\n    # 计算相关系数\n    r = stats.pearsonr(X[:, 87], y)[0]\n\n    # 构建结果字典\n    result = {\n        \"corr_y\": corr,\n        \"corr_sum\": corr_sum,\n        \"corr_max\": corr_max,\n        \"corr_volume\": corr_volume,\n        \"r\": r\n    }\n\n    return result\n",
+      "hypothesis": "与 y 的相关性如何？",
+      "feedback": "{\"corr_y\": 0.4774166183539493, \"corr_sum\": 0.46471073850516853, \"corr_max\": 0.4774166183539493, \"corr_volume\": 0.3976372443829651, \"r\": 0.4774166183539493}",
+      "score": null
+    },
+    {
+      "index": 3,
+      "actor": "Meta",
+      "kind": "decision",
+      "action": "NEXT",
+      "status": "ok",
+      "version": "",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "使用 sklearn.ensemble.RandomForestRegressor，调整特征选择，优先考虑 corr_y 和 corr_sum，以提升预测精度。",
+      "feedback": "{\"corr_y\": 0.4774166183539493, \"corr_sum\": 0.46471073850516853, \"corr_max\": 0.4774166183539493, \"corr_volume\": 0.3976372443829651, \"r\": 0.4774166183539493}",
+      "score": null
+    },
+    {
+      "index": 4,
+      "actor": "Task",
+      "kind": "experiment",
+      "status": "ok",
+      "version": "v1",
+      "file": "predict_04.py",
+      "sha256": "430864626d177a18dbfe40aca296cf32079c2b89284b24e986f04b6db719edaf",
+      "code": "def predict(X, y, Q):\n    import numpy as np\n    from sklearn.ensemble import RandomForestRegressor\n\n    # Initialize the model\n    model = RandomForestRegressor(n_estimators=100, random_state=42)\n\n    # Fit the model\n    model.fit(X, y)\n\n    # Predict for Q\n    predictions = model.predict(Q)\n\n    return predictions\n",
+      "hypothesis": "RandomForestRegressor · 使用 sklearn.ensemble.RandomForestRegressor，调整特征选择，优先考虑 corr_y 和 corr_sum，以提升预测精度。",
+      "feedback": "三折验证按层数统计的 MAE 为 1 层 0.1931、2 层 0.2098、3 层 0.1722、4 层 0.2247。与验证残差（实测减预测）绝对 Spearman 相关最强的列为 L4_Er_weighted +0.2094、L4_Er +0.2073、L4_Er_input +0.2073。",
+      "score": 78.82422821925645
+    },
+    {
+      "index": 5,
+      "actor": "Meta",
+      "kind": "decision",
+      "action": "NEXT",
+      "status": "ok",
+      "version": "",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "RandomForestRegressor v1 优化，检查训练数据中是否存在异常值或缺失值，影响模型性能。",
+      "feedback": "v1 MSE × 1000 = 78.824228。三折验证按层数统计的 MAE 为 1 层 0.1931、2 层 0.2098、3 层 0.1722、4 层 0.2247。与验证残差（实测减预测）绝对 Spearman 相关最强的列为 L4_Er_weighted +0.2094、L4_Er +0.2073、L4_Er_input +0.2073。",
+      "score": null
+    },
+    {
+      "index": 6,
+      "actor": "Task",
+      "kind": "experiment",
+      "status": "error",
+      "version": "",
+      "file": "predict_06.py",
+      "sha256": "4f6b3bfa1b5e15544881f11d71ed1430af45cb5ed749913b6410f9f906b29f68",
+      "code": "def predict(X, y, Q):\n    import numpy as np\n    from sklearn.ensemble import RandomForestRegressor\n\n    # Initialize model with default parameters\n    model = RandomForestRegressor(n_estimators=100, random_state=42)\n\n    # Fit model on training data\n    model.fit(X, y)\n\n    # Predict for Q\n    predictions = model.predict(Q)\n\n    return predictions\n",
+      "hypothesis": "RandomForestRegressor · RandomForestRegressor v1 优化，检查训练数据中是否存在异常值或缺失值，影响模型性能。",
+      "feedback": "程序重复，未再次计分。请实现不同的特征、算法或参数。",
+      "score": null
+    },
+    {
+      "index": 7,
+      "actor": "Meta",
+      "kind": "decision",
+      "action": "NEXT",
+      "status": "ok",
+      "version": "",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "使用 sklearn.ensemble.VarianceThresholdRegressor 优化特征，检查训练数据是否缺失或异常。",
+      "feedback": "程序重复，未再次计分。请实现不同的特征、算法或参数。",
+      "score": null
+    },
+    {
+      "index": 8,
+      "actor": "Task",
+      "kind": "experiment",
+      "status": "error",
+      "version": "",
+      "file": "predict_08.py",
+      "sha256": "5a8d5bd798c7b8142d920c5013c5ca74583d43206db0ce5ead1bfc0c0866292c",
+      "code": "def predict(X, y, Q):\n    import numpy as np\n    from sklearn.ensemble import RandomForestRegressor\n    from sklearn.model_selection import train_test_split\n    from sklearn.metrics import mean_squared_error\n\n    # Feature selection using VarianceThresholdRegressor (not available, so use default)\n    # We will use a simple feature selection approach for demonstration\n    # In practice, this would be replaced with a proper feature selection method\n    selected_features = np.arange(X.shape[1])  # Select all features for demonstration\n\n    # Train model\n    model = RandomForestRegressor(n_estimators=100, random_state=42)\n    model.fit(X, y)\n\n    # Predict on Q\n    predictions = model.predict(Q)\n\n    return predictions\n",
+      "hypothesis": "VarianceThresholdRegressor + RandomForestRegressor · 使用 sklearn.ensemble.VarianceThresholdRegressor 优化特征，检查训练数据是否缺失或异常。",
+      "feedback": "逐条开发预测与 v1 完全相同。请更换算法或改动关键参数。",
+      "score": null
+    },
+    {
+      "index": 9,
+      "actor": "Meta",
+      "kind": "decision",
+      "action": "NEXT",
+      "status": "ok",
+      "version": "",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "RandomForestRegressor 优化参数，增加 n_estimators=200，调整 max_depth=3，提升模型稳定性。",
+      "feedback": "逐条开发预测与 v1 完全相同。请更换算法或改动关键参数。",
+      "score": null
+    },
+    {
+      "index": 10,
+      "actor": "Task",
+      "kind": "experiment",
+      "status": "ok",
+      "version": "v2",
+      "file": "predict_10.py",
+      "sha256": "465da493b777dcc62040e9f1baf251b6c8a0f89b08acf7e50c0a9e9fec16c7fc",
+      "code": "def predict(X, y, Q):\n    import numpy as np\n    from sklearn.ensemble import RandomForestRegressor\n\n    # Initialize model with default parameters\n    model = RandomForestRegressor(n_estimators=200, max_depth=3, random_state=42)\n\n    # Fit model on training data\n    model.fit(X, y)\n\n    # Predict on query data\n    predictions = model.predict(Q)\n\n    return predictions\n",
+      "hypothesis": "RandomForestRegressor · RandomForestRegressor 优化参数，增加 n_estimators=200，调整 max_depth=3，提升模型稳定性。",
+      "feedback": "三折验证按层数统计的 MAE 为 1 层 0.2815、2 层 0.2488、3 层 0.2318、4 层 0.2729。与验证残差（实测减预测）绝对 Spearman 相关最强的列为 L4_Er_weighted +0.2980、L4_Er +0.2951、L4_Er_input +0.2951。",
+      "score": 108.19982630847886
+    },
+    {
+      "index": 11,
+      "actor": "Meta",
+      "kind": "decision",
+      "action": "NEXT",
+      "status": "ok",
+      "version": "",
+      "file": "",
+      "sha256": "",
+      "code": "",
+      "hypothesis": "使用 sklearn.ensemble.ExtraTreesRegressor，调整参数 max_depth=5，提升非线性拟合能力，缓解 v2 误差。",
+      "feedback": "v2 MSE × 1000 = 108.199826。三折验证按层数统计的 MAE 为 1 层 0.2815、2 层 0.2488、3 层 0.2318、4 层 0.2729。与验证残差（实测减预测）绝对 Spearman 相关最强的列为 L4_Er_weighted +0.2980、L4_Er +0.2951、L4_Er_input +0.2951。",
+      "score": null
+    },
+    {
+      "index": 12,
+      "actor": "Task",
+      "kind": "experiment",
+      "status": "ok",
+      "version": "v3",
+      "file": "predict_12.py",
+      "sha256": "06d7e5e0d65125554304e2c0c1cfcc31f61ce230e1ce35531bd027334c94b050",
+      "code": "def predict(X, y, Q):\n    import numpy as np\n    from sklearn.ensemble import ExtraTreesRegressor\n\n    # Initialize the model\n    model = ExtraTreesRegressor(n_estimators=100, max_depth=5, random_state=42)\n\n    # Fit the model\n    model.fit(X, y)\n\n    # Predict for Q\n    predictions = model.predict(Q)\n\n    return predictions\n",
+      "hypothesis": "ExtraTreesRegressor · 使用 sklearn.ensemble.ExtraTreesRegressor，调整参数 max_depth=5，提升非线性拟合能力，缓解 v2 误差。",
+      "feedback": "三折验证按层数统计的 MAE 为 1 层 0.2268、2 层 0.2538、3 层 0.2192、4 层 0.2548。与验证残差（实测减预测）绝对 Spearman 相关最强的列为 loading_sum_Er +0.2361、overlap_Nd_Er_sum -0.2336、L4_Er_weighted +0.2329。",
+      "score": 96.42847686477623
+    }
+  ],
+  "stop_reason": "已验证 3 个生成的程序，达到本次实验预算。",
+  "selected": "v1",
+  "holdout": {
+    "baseline": 113.21019587493585,
+    "selected": 90.81599863350182,
+    "summary": "第 3 层的 Er 从 0% 调至 10%，目标值预测从 2.2962 变为 2.3641。内部留出 MSE × 1000 为 90.82，T00 为 113.21。",
+    "details": [
+      "MAT_05 用 D0 的 457 条样本，按层数分层做固定三折验证，种子为 0。每个候选每折独立训练一次，按合并的折外 MSE × 1000 选模。选定模型在全部训练样本上拟合，最后检查 100 条内部留出。额外标签用量为 0。",
+      "I 是波长绝对值落在目标波段内的光谱强度之和。留出样本不参与选模。",
+      "固定层数和半径，以 1 个百分点为步长，最多增减 10 个百分点。每层三种元素的占比之和不超过 100%。",
+      "试算用输入占比近似实际掺杂浓度。模型预测用于筛选，配方效果仍需实测。",
+      "预测表中第 36 条记录偏差最大。标签为 3.5464，预测为 2.7149，绝对误差为 0.8315。"
+    ]
+  }
+}

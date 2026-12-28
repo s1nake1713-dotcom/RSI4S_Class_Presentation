@@ -5,6 +5,8 @@ import difflib
 import json
 from pathlib import Path
 import time
+import shutil
+import sys
 import zipfile
 
 from product.engine import dump
@@ -22,8 +24,13 @@ def write(path, value):
                     encoding="utf-8")
 
 
+def lab_available():
+    return bool(sys.platform == "linux" and shutil.which("bwrap") and available())
+
+
 def console(result=None):
-    data = dump(dict(registry=[t.spec for t in TASKS.values()],
+    data = dump(dict(autonomous=lab_available() if result is None else False,
+                     registry=[t.spec for t in TASKS.values()],
                      qwen=available() if result is None else False, result=result))
     page = Path(__file__).with_name("console.html").read_text(encoding="utf-8")
     return page.replace("__BOOT__", data.replace("<", "\\u003c"))
@@ -65,7 +72,7 @@ def load_task(path, spec, params):
     return config["tool"]
 
 
-def run(request, out, mode="qwen", emit=lambda event: None, registry=TASKS, decision_factory=Decisions):
+def run(request, out, mode="autonomous", emit=lambda event: None, registry=TASKS, decision_factory=Decisions):
     if not isinstance(request, str) or not 1 <= len(request.strip()) <= 600:
         raise ValueError("请用 1 到 600 个字符说明研究目标。")
     request = request.strip()
@@ -85,6 +92,13 @@ def run(request, out, mode="qwen", emit=lambda event: None, registry=TASKS, deci
         emit(event)
 
     log("System", "registry", "匹配研究任务", request)
+    if mode == "autonomous":
+        from .autonomous import run_lab
+        result = run_lab(request, out, registry, decision_factory, log)
+        result.update(elapsed=elapsed(), events=events)
+        return deliver(out, result)
+    if mode not in ("qwen", "rule"):
+        raise ValueError("未知执行模式。")
     with decision_factory(request, mode) as choose:
         task = route(request, choose, registry)
         adapter, spec = task.adapter, task.spec
@@ -149,6 +163,10 @@ def run(request, out, mode="qwen", emit=lambda event: None, registry=TASKS, deci
     result = dict(request=request, task=spec, params=params, plan=plan, dataset=dataset, model=model,
                   versions=versions, reason=reason, diff=diff, winner=winner, elapsed=elapsed(),
                   calls=calls, conclusion=conclusion, events=events)
+    return deliver(out, result)
+
+
+def deliver(out, result):
     from .report import markdown
     result["report"] = markdown(result)
     (out / "report.md").write_text(result["report"], encoding="utf-8")
@@ -165,7 +183,7 @@ def run(request, out, mode="qwen", emit=lambda event: None, registry=TASKS, deci
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("request")
-    parser.add_argument("--mode", choices=["qwen", "rule"], default="qwen")
+    parser.add_argument("--mode", choices=["autonomous", "qwen", "rule"], default="autonomous")
     parser.add_argument("--output", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
     args = parser.parse_args()
     result = run(args.request, args.output, args.mode, lambda e: print(dump(e), flush=True))
