@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 把错在哪里直接告诉 Agent，下一次实验会选得更好吗？
+
+[强制纠错的四组实验](experiments/correction/README.md) · [按案例交互回放](experiments/correction/demo.html) · [15 个案例配对表](experiments/correction/paired.csv) · [逐步预报](experiments/correction/forecasts.csv)
+
+我们将上一轮的 9 条真实错误和 6 条正确预测固定下来，分别开关数值一致性检查和 Verifier 直接裁决。60 条真实闭环中，所有组都能提交自洽的数值。回到 9 条错误记录，四组只在同一条记录上正确重述了全部事实，修订文字仍把测量结果解释反了。
+
+四组最后都选中了 9 个合格候选，固定选菜单第二项也能做到。直接裁决只在 **E14** 改变了选择。这个案例里，两项都合格，改选后验证误差高 4.320，留出误差低 7.336。回放可逐步检查这一例如何影响整组均值。
+
 ## 让 Agent 预报具体数字，再给它看偏差，它会改判吗？
 
 [数值预测和独立核验的四组消融](experiments/calibration/README.md) · [六步离线回放](experiments/calibration/demo.html) · [逐项预测和偏差](experiments/calibration/forecasts.csv) · [按划分比较](experiments/calibration/paired.csv)

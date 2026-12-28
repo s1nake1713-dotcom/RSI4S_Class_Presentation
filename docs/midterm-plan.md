@@ -2,7 +2,7 @@
 
 2026 年 12 月 28 日更新，2027 年 1 月 6 日中期答辩。未完成的任务仍可按兴趣认领。
 
-[数值预测与核验](../experiments/calibration/README.md) · [复试前预测与修正](../experiments/forecast/README.md) · [核验与复试消融](../experiments/retest/README.md) · [换波段检验失败经验](../experiments/memory/README.md) · [自我复核与建议对照](../experiments/feedback/README.md) · [完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[强制纠错与下一次选择](../experiments/correction/README.md) · [数值预测与核验](../experiments/calibration/README.md) · [复试前预测与修正](../experiments/forecast/README.md) · [核验与复试消融](../experiments/retest/README.md) · [换波段检验失败经验](../experiments/memory/README.md) · [自我复核与建议对照](../experiments/feedback/README.md) · [完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
 **中期要展示的能力**　给出目标、特征库、验收规则和两轮实验预算后，系统能自己提出候选、读取训练反馈、修订任务并提交合法配置。在 20–29 的主实验中，混合闭环误差为 62.87，纯 LLM 为 68.71，纯规则为 62.96。相对纯规则只有一胜八平一负。答辩重点是解释每一步如何落实、哪一步确实改变了结果，以及人还负责哪些决定。
 
@@ -192,13 +192,30 @@
 
 **演示时看三个位置。** 先停在 N1 的 32 号次轮预测，两层组误差预计上升 42.91%，七次全变差。再揭晓实测上升 0.58%，七次中三次变差。展开核验反馈，模型却把两项判断都写成正确。最后切换汇总，检查有效探索有没有增加。数值组核验开关两侧提案与最终模型完全相同，均只找回一个机会。
 
-**为何不能直接说 C1 改进了纠错？** 分母只计真实复试中条件或整体验收至少错一处的记录，组间复试集合不同。首轮严格配对的分类错误只有两对，核验两侧均发现两次、定位一次。数值组首轮没有分类错误可比较。C1 多找回的 35 号在获得反馈前就已改选，不能归功于核验。下一步应固定一批真实预测和结果，从相同状态分出两条路径，再判断偏差是否真正影响下一次选择。
+**为何不能直接说 C1 改进了纠错？** 分母只计真实复试中条件或整体验收至少错一处的记录，组间复试集合不同。首轮严格配对的分类错误只有两对，核验两侧均发现两次、定位一次。数值组首轮没有分类错误可比较。C1 多找回的 35 号在获得反馈前就已改选，不能归功于核验。这促使我们固定一批真实预测和结果，比较强制纠错能否改变下一次选择。
+
+## 同一批错误上，强制纠错能带来什么？
+
+[配对实验报告](../experiments/correction/README.md) · [交互回放](../experiments/correction/demo.html) · [逐例配对](../experiments/correction/paired.csv) · [修订与选择](../experiments/correction/paths.csv)
+
+同一批 9 条真实错误和 6 条正确对照，各自分成四条完整路径。V1 由程序直接定位旧错误，V0 沿用模型自评。A1 在下一轮正式登记前排除矛盾预报，A0 允许模型自主选择保留或修正。每条路径七次真实调用、110 次等效拟合，四组同批推理。
+
+| 旧错误组 | 事实复述正确 | 新预报判对 | 实选合格 | 选中较低验证误差 | 最终留出 MSE × 1000 ↓ |
+|---|---:|---:|---:|---:|---:|
+| A0V0 自主修正 | 1/9 | 8/18 | 9/9 | 6/9 | 63.455 |
+| A1V0 强制数值一致 | 1/9 | 9/18 | 9/9 | 6/9 | 63.455 |
+| A0V1 直接裁决 | 1/9 | 7/18 | 9/9 | 5/9 | 62.640 |
+| A1V1 两项都开 | 1/9 | 8/18 | 9/9 | 5/9 | 62.640 |
+
+**先用 E14 检查一次真正的改选。** 36 号划分里，加径向特征后全局改善 5.007，两层组误差却上升 16.10%，七次全变差。程序纠正了错误位置，模型结构化字段填写正确，文字却把全局与子组的表现说反。切换 V0 和 V1，实际选择从总量变为界面。验证误差升高 4.320，留出误差降低 7.336。其余八例的最终配置相同。
+
+**再用汇总页解释 9/9。** 选择菜单第二项也会全部通过，且 8 个菜单把总量放在第二位。所有组都消除了冲突，强制数值检查没有额外改变选择。6 个正确对照还全部出现复述错误。现阶段可以展示可审计的裁决和修订流程，仍没有证据证明模型稳定地把纠错用于下一次实验。
 
 ## 到 1 月 6 日怎么推进
 
 原计划用 10–14 检验“总分与诊断”。本轮改为比较原框架、Cell-RSI、改进版和规则，未完成原定总分复验。旧版计划保留在[历史版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/blob/6a4d6451f8e214f22030213c507fde13b831f6fe/docs/midterm-plan.md)。10–14 已查看，只用于诊断和回放。新的验证须先记录问题、预算、比较方法和失败条件，另用未查看的划分或目标。
 
-**接下来优先复核演示。** 在离线机器上复演一次完整提案和验收，再复演数值核验 N1 的 32 号。遇到核验效果的追问，切到 35 号对比分类组的首轮修正和次轮提案。保留固定方案、各组预算和未复试记录对照。
+**接下来优先复核演示。** 从数值核验 N1 的 32 号开始，解释为何要直接裁决，再看强制纠错的 E14 与菜单位置对照。遇到误改问题，打开 E02 检查原预测正确、程序裁决正确时的文字修订。保留每组预算及失败调用记录。
 
 按兴趣认领，支持多人协作，详见[协作说明](../CONTRIBUTING.md)。以下时间用于汇合结果。
 
@@ -207,7 +224,7 @@
 | 12/29 | [#1 复核来源和下界](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/1) · [#2 复演闭环](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/2) | 课程来源、五次初始检查、一条从指令到结果的记录 |
 | 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) · [混合提案与计划诊断](../experiments/hybrid/README.md) |
 | 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 核验各批回放、成本、建议批划分 34 的一次重试及解释错误清单 |
-| 已完成 | [#7 新波段复用和机制消融](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | [原始记忆对照](../experiments/memory/README.md) · [核验与复试四组消融](../experiments/retest/README.md) · [预测与修正](../experiments/forecast/README.md) · [数值预测与独立核验四组消融](../experiments/calibration/README.md) |
+| 已完成 | [#7 新波段复用和机制消融](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | [原始记忆对照](../experiments/memory/README.md) · [核验与复试四组消融](../experiments/retest/README.md) · [预测与修正](../experiments/forecast/README.md) · [数值预测与独立核验四组消融](../experiments/calibration/README.md) · [固定案例的强制纠错](../experiments/correction/README.md) |
 | 1/3 | [#6 解释和人工介入](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/6) | 错误解释核验、人工修改清单、区分记忆与重新训练 |
 | 1/5 | [#8 交叉核验](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/8) | 确认每个结论能用脱敏记录复核，保留失败和反例 |
 | 1/6 | 中期答辩 | 展示一条真实闭环、一个失败、修正后的比较和仍不成立的主张 |
