@@ -46,3 +46,6 @@
 /experiments/grounding/evidence/*.json text eol=lf
 /experiments/grounding/*.csv text eol=lf
 /experiments/grounding/demo.html text eol=lf
+/experiments/ranking/evidence/*.json text eol=lf
+/experiments/ranking/*.csv text eol=lf
+/experiments/ranking/demo.html text eol=lf
