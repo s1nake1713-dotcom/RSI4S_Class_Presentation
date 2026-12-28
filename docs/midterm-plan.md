@@ -2,9 +2,9 @@
 
 2026 年 12 月 28 日更新，2027 年 1 月 6 日中期答辩。未完成的任务仍可按兴趣认领。
 
-[提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-**当前结论**　统一训练预算和验收条件后，LLM 提案带来更多合格候选，没有降低最终误差。15 次真正可以选模时，Meta、Task 自检与验证误差规则全部一致。额外顺序检查显示，当前提案对代号映射非常敏感。
+**当前结论**　单独改变候选顺序或字母映射，都会让智能体更换研究提案。直接填特征名仍对顺序敏感。主比较中，乱序填名的平均误差为 68.85，简单残差规则为 62.96。下一步应检验怎样让有实验依据的候选稳定进入比较。
 
 ## 希望把哪件科研工作交给智能体
 
@@ -68,18 +68,40 @@
 
 两批主实验共 60 条路径、70 次真实生成，额外的 20 次顺序检查单计。Task 与 Meta 程序在本轮固定。我们检验了它们如何利用反馈改变预测器，未运行自动重写程序的 L3 或 L4。
 
+## 分开打乱候选和代号后，提案超过规则了吗？
+
+[实验报告](../experiments/position/README.md) · [冻结方案](../experiments/position/protocol.md) · [逐轮候选](../experiments/position/proposals.csv) · [十个划分的最终结果](../experiments/position/paired.csv)
+
+为了区分“总挑前两行”和“总填 A、B”，我们把行序和代号分别随机化。只换行序时，代号跟着原特征移动。只换代号时，候选和训练反馈留在原来的行。另一组完全去掉字母，直接填写新增特征名称。保留旧工具作为参照，其他工具不再把 AB 作为列表的第一个合法组合。
+
+| 相同划分 20–29 | 规则选模 | Meta 选模 | 相对纯规则胜 / 平 / 负 |
+|---|---:|---:|---:|
+| 简单残差规则提案 | 62.96 | 62.96 | — |
+| 固定顺序与字母 | 64.35 | 64.35 | 0 / 9 / 1 |
+| 只随机化行序 | 64.74 | 64.74 | 0 / 7 / 3 |
+| 只随机化字母映射 | 64.35 | 64.35 | 0 / 9 / 1 |
+| 两者独立随机化 | 64.53 | 64.53 | 0 / 8 / 2 |
+| 固定顺序，直接填特征名 | 64.35 | 64.35 | 0 / 9 / 1 |
+| 随机行序，直接填特征名 | 68.85 | 68.85 | 0 / 6 / 4 |
+
+**提案会被呈现方式改变。** 首轮只换字母，十次有三次选了不同的特征组合。只换行序，十次有六次改变。直接填名仍有六次随行序改变。所有路径中，确有两项合格方案可选的 17 次评议里，Meta 全部复现最低验证误差规则的选择。按原有十个划分重新运行，共 160 条路径、205 次实际生成。八种提案各接两种选择器，等效拟合预算相同。
+
+**最容易现场核对的是划分 25。** 两条直接填名的路径第一轮都保留了总量。下一轮候选中的共掺、径向、界面与残差的绝对相关系数分别约为 0.394、0.075 和 0.041。按共掺、界面、径向的顺序展示时，模型选前两项，最后保留共掺，留出误差 70.72。按径向、界面、共掺展示时，它仍选前两项。界面没有通过验收，只剩径向，误差为 106.46。两次留出误差相差 35.74。这里的损失发生在生成候选时，因为后续选模无法看到漏掉的实验。
+
+这项对照说明，打乱顺序可以检出模型对呈现方式的依赖，直接填名也未消除这种依赖。现有结果支持把残差规则作为必须比较的强基线。尚未验证模型能在同一条件下稳定超越它。
+
 ## 到 1 月 6 日怎么推进
 
 原计划用 10–14 检验“总分与诊断”。本轮改为比较原框架、Cell-RSI、改进版和规则，未完成原定总分复验。旧版计划保留在[历史版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/blob/6a4d6451f8e214f22030213c507fde13b831f6fe/docs/midterm-plan.md)。10–14 已查看，只用于诊断和回放。新的验证须先记录问题、预算、比较方法和失败条件，另用未查看的划分或目标。
 
-**后续优先验证两件事。** 20–29 已经查看，只用于诊断。先把代号和特征的对应关系做均衡置换，并加入直接填写特征名的对照。预先固定新划分或新波段，记录相同证据下提案是否稳定。再检查当两个方案的验证误差接近时，子组差异和多次配对波动能否识别留出排序反转。两项都应预先写好主比较和预算，不能在已看过的留出分上选规则。
+**下一项可以检验的改进。** 保持每轮两个实验和原有拟合上限，第一项固定给训练残差信号最强的候选，第二项由 Task 提出互补假设，与规则直接取前两项比较。记录它带来的新增候选、验收、可选范围和最终误差。另行核验验证误差相近时的排序反转。以上是后续设想，本轮未测试。
 
 按兴趣认领，支持多人协作，详见[协作说明](../CONTRIBUTING.md)。以下时间用于汇合结果。
 
 | 时间 | 开放任务 | 验收证据 |
 |---|---|---|
 | 12/29 | [#1 复核来源和下界](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/1) · [#2 复演闭环](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/2) | 课程来源、五次初始检查、一条从指令到结果的记录 |
-| 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) |
+| 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) |
 | 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 两轮配对表、成本、失败、未查看数据上的后续方案 |
 | 1/3 | [#6 解释和人工介入](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/6) · [#7 可选的新波段复用](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | 错误解释核验、人工修改清单、同域新目标记录 |
 | 1/5 | [#8 交叉核验](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/8) | 确认每个结论能用脱敏记录复核，保留失败和反例 |

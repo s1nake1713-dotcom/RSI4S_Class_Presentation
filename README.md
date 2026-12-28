@@ -6,7 +6,15 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-## 等预算后，哪一步超过了简单规则？
+## 去掉字母代号后，智能体会提出更好的实验吗？
+
+**目前仍是残差规则的最终误差更低。** 在相同十个划分、每条轨迹 110 次等效拟合下，规则得到 62.96。独立打乱候选行序和字母映射后，Qwen3-8B 得到 64.53。去掉代号、按随机行序直接填特征名得到 68.85。这里报告内部留出 MSE × 1000，越低越好。换用 Meta 选模没有改变最终提交。
+
+补充实验把两种影响分开了。首轮只换行序，十次有六次改选。只换特征对应的字母，十次有三次改选。直接写特征名后只换行序，仍有六次改选。划分 25 里，同一份证据下把共掺从首行移到末行，Task 就漏掉了残差信号最强的特征，最终误差从 70.72 升到 106.46。
+
+[完整对照与划分 25](experiments/position/README.md) · [提案与代号](experiments/position/proposals.csv) · [逐划分结果](experiments/position/paired.csv) · [运行证据](experiments/position/evidence/trial.json)
+
+## 前一轮的提案与选模消融
 
 我们参考 [RSI4S-Bench 的固定程序对照](https://arxiv.org/html/2612.10785v3#S5.SS1)，固定 Task 和 Meta 程序，让它们按实验结果调整材料预测方案。在十个新划分中，规则和 Qwen3-8B 各提两个实验，分别交给最低验证误差规则、Meta 和 Task 自检评选。统一验收和每条路径 110 次等效拟合。表内为内部留出 MSE × 1000，越低越好。
 
@@ -15,7 +23,7 @@
 | 残差规则 | 62.96 | 62.96 | 62.96 |
 | LLM | 64.35 | 64.35 | 64.35 |
 
-**选模有 15 次真实选择，三种方法全部选得一样。** 替换提案后九平一负。唯一差距来自划分 21，LLM 提出的界面方案验证时领先，留出时却落后 13.89。把候选与代号的映射倒过来再问 20 次，模型仍有 19 次填写 AB，20 次的实际提案集合全部改变。下一步要先控制候选顺序，再判断模型用了多少科研反馈。
+**选模有 15 次真实选择，三种方法全部选得一样。** 替换提案后九平一负。唯一差距来自划分 21，LLM 提出的界面方案验证时领先，留出时却落后 13.89。把候选与代号的映射倒过来再问 20 次，模型仍有 19 次填写 AB，20 次的实际提案集合全部改变。这个现象促成了上面的独立随机化实验。
 
 [完整消融与误差分解](experiments/ablation/README.md) · [逐划分结果](experiments/ablation/paired.csv) · [29 次去重决策](experiments/ablation/decisions.csv) · [顺序检查](experiments/ablation/evidence/order.json)
 
@@ -86,7 +94,7 @@ python demo.py --seeds 0 --out runs/quick
 |---|---|
 | 如果一开始就用同层共掺，反馈还能带来额外收益吗？ | [特征与模型](model.py)、[实验流程](demo.py) |
 | 反馈会怎样影响下一步选择？ | [双 Agent 流程](experiments/starter/run.py)、[错位检查](experiments/starter/sensitivity.py) |
-| 为什么改变候选顺序会改变提案？ | [候选映射](experiments/ablation/order_probe.py)、[对照结果](experiments/ablation/README.md) |
+| 为什么改变候选顺序会改变提案？ | [排列设计](experiments/position/design.py)、[对照结果](experiments/position/README.md) |
 | 怎么检查数据泄漏、复现性和选择偏差？ | [数据划分](public_data.py)、[结果核对](compare.py) |
 | 想做其他 Bench、独立想法、可视化或答辩演示？ | [独立实验说明](experiments/README.md)、[报告生成器](report.py)、[研究脉络](docs/research.md) |
 

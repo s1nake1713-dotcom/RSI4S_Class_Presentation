@@ -11,3 +11,5 @@
 /experiments/verified/paired.csv text eol=lf
 /experiments/ablation/evidence/*.json text eol=lf
 /experiments/ablation/*.csv text eol=lf
+/experiments/position/evidence/*.json text eol=lf
+/experiments/position/*.csv text eol=lf
