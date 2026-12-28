@@ -40,3 +40,6 @@
 /experiments/calibration/evidence/*.json text eol=lf
 /experiments/calibration/*.csv text eol=lf
 /experiments/calibration/demo.html text eol=lf
+/experiments/correction/evidence/*.json text eol=lf
+/experiments/correction/*.csv text eol=lf
+/experiments/correction/demo.html text eol=lf
