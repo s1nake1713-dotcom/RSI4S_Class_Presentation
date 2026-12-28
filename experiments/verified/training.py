@@ -47,8 +47,16 @@ def digest(path):
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
+def project(values, bounded):
+    """Apply the same output constraint during validation, refit and final scoring."""
+    array = np.asarray(values, dtype=float)
+    if not np.isfinite(array).all():
+        raise ValueError("Nonfinite raw predictions")
+    return np.maximum(array, 2.) if bounded else array
+
+
 def one(job):
-    root, seed, repeat, group = job
+    root, seed, repeat, group, bounded = job
     loc = root / f"seed-{seed}" / f"{key(group)}.{repeat}.json"
     train, _, split_hash = demo.split(demo.d0(), seed)
     if loc.exists():
@@ -65,7 +73,7 @@ def one(job):
         oof[check] = [p["target"] for p in demo.model.predict(fitted, rows)]
     if len(train) != 457 or not np.all(np.isfinite(oof)):
         raise ValueError("Bad training predictions")
-    residual = demo.truth(train) - oof
+    residual = demo.truth(train) - project(oof, bounded)
     loss = residual**2 * 1000
     by_region = {str(k): dict(n=int((strata == k).sum()), mse=float(loss[strata == k].mean()))
                  for k in sorted(set(strata))}
@@ -87,8 +95,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--workers", type=int, default=8)
+    cli.add_argument("--bounded", action="store_true")
     args = cli.parse_args()
-    manifest = dict(seeds=SEEDS, sklearn=demo.sklearn.__version__, db=demo.DATABASE_HASH,
+    manifest = dict(seeds=SEEDS, bounded=args.bounded, sklearn=demo.sklearn.__version__, db=demo.DATABASE_HASH,
                     sources={p.name: digest(p) for p in [Path(__file__), demo.ROOT/"model.py",
                                                          demo.ROOT/"demo.py", demo.ROOT/"public_data.py"]})
     pin = args.out/"inputs.json"
@@ -97,7 +106,7 @@ def main():
             raise ValueError("Use a fresh cache for a changed evaluator")
     else:
         save(pin, manifest)
-    jobs = [(args.out, s, repeats(s)[i], p) for s in SEEDS for i in range(7) for p in POLICIES]
+    jobs = [(args.out, s, repeats(s)[i], p, args.bounded) for s in SEEDS for i in range(7) for p in POLICIES]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         for i, _ in enumerate(pool.map(one, jobs), 1):
             if i % 11 == 0:

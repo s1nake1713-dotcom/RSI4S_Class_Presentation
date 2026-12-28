@@ -1,0 +1,463 @@
+{
+  "frozen": {
+    "seed": 14,
+    "arm": "cell",
+    "split": "e5bae05a09317411714f241345573e26a78061d3f87138035e3a0510003e83a1",
+    "choice": "loading+overlap",
+    "history": [
+      "base",
+      "loading+overlap",
+      "loading+overlap"
+    ],
+    "evidence": [
+      {
+        "parent": "base",
+        "proposals": [
+          "loading",
+          "overlap"
+        ],
+        "checks": [
+          {
+            "candidate": "loading",
+            "compared_with": "base",
+            "gain": 2.6864,
+            "threshold": 0.7677,
+            "repeats": 5,
+            "rejected_for": []
+          },
+          {
+            "candidate": "overlap",
+            "compared_with": "base",
+            "gain": 42.4861,
+            "threshold": 2.4519,
+            "repeats": 5,
+            "rejected_for": []
+          },
+          {
+            "candidate": "loading+overlap",
+            "compared_with": "base",
+            "gain": 47.0106,
+            "threshold": 2.3937,
+            "repeats": 5,
+            "rejected_for": []
+          }
+        ],
+        "eligible": {
+          "loading": 118.198392,
+          "overlap": 78.398602,
+          "loading+overlap": 73.87413
+        },
+        "hypothesis": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。",
+        "selected": "loading+overlap"
+      },
+      {
+        "parent": "loading+overlap",
+        "proposals": [
+          "loading+interface",
+          "overlap+interface"
+        ],
+        "checks": [
+          {
+            "candidate": "loading+interface",
+            "compared_with": "loading+overlap",
+            "gain": -43.9434,
+            "threshold": 2.671,
+            "repeats": 5,
+            "rejected_for": [
+              "gain",
+              "mae"
+            ]
+          },
+          {
+            "candidate": "overlap+interface",
+            "compared_with": "loading+overlap",
+            "gain": -4.2406,
+            "threshold": 1.1256,
+            "repeats": 5,
+            "rejected_for": [
+              "gain"
+            ]
+          }
+        ],
+        "eligible": {
+          "loading+overlap": 73.87413
+        },
+        "hypothesis": "比较 'loading+interface' 和 'overlap+interface' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。",
+        "selected": "loading+overlap"
+      }
+    ],
+    "calls": [
+      {
+        "stage": "T00",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c85ccb95fcf710aeb5d7902030e8f9bd6fbc415a33fc36fb350ba3eb36d4ac45",
+        "reply_sha": "64d9c6b1786326e52ef90ecaae441ffef7f98bd37559f025363c4b55a68bf164",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 0.841373
+      },
+      {
+        "stage": "M00",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "b389b14da6ff7fbcde9b130afdc9d1a6ee5d3d930fd0ac5c593b79660bd2dafd",
+        "reply_sha": "69aaa0f6900ff694417e580fede4654c148c4cfc27c061894fb314d93d346d89",
+        "input_tokens": 663,
+        "output_tokens": 120,
+        "complete": true,
+        "seconds": 0.767413
+      },
+      {
+        "stage": "T01",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "8625e0a4410a4db7c636c36cf2ef5cd689a0c6c7120f279ec1a5b45d4082a99e",
+        "reply_sha": "651ae83f48c2d9feb7092dfe84987ba74be390888a59e5fb39b20ddb5fb53912",
+        "input_tokens": 649,
+        "output_tokens": 89,
+        "complete": true,
+        "seconds": 0.496629
+      },
+      {
+        "stage": "M01",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "aa3db1ae23c666f3ae13dd07b159fc5d9bf1a4ff1fb2eccc890de763ad51e4cb",
+        "reply_sha": "accd94c81ed6d0e7de86fd81f8f217b8282997002764bfec9bc054fe04fbd5be",
+        "input_tokens": 1083,
+        "output_tokens": 114,
+        "complete": true,
+        "seconds": 1.353873
+      },
+      {
+        "stage": "T02",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c89aff0b04b50a51d39e06132d7178123cd2a60db845a462a180dc42213efd48",
+        "reply_sha": "ebc7003d59091ea7bb07cc8b14f29352fd8f258e5475cdc2d012977b7aa77a29",
+        "input_tokens": 944,
+        "output_tokens": 93,
+        "complete": true,
+        "seconds": 0.982806
+      },
+      {
+        "stage": "F",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "0876641f1a8da64f226f4ddf7b3e113ae0abe2ae75570706b0347b046e39109c",
+        "reply_sha": "81c5968f01e75def0f9e09206a79dde6c831a7c5521e1e539a5218b854c0a213",
+        "input_tokens": 921,
+        "output_tokens": 102,
+        "complete": true,
+        "seconds": 1.400245
+      }
+    ],
+    "cost": {
+      "fold_evaluations": 30,
+      "logical_fits": 93,
+      "refits": 3,
+      "reviews": 0,
+      "checks": 5,
+      "rejected": 2
+    },
+    "seconds": 64.32
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。",
+      "basis": "根据 signals 的 Spearman 相关性，'overlap' 的相关性最高，表明其对预测误差的潜在影响较大，需进一步验证其有效性。"
+    },
+    "T01": {
+      "op": "evaluate_pair",
+      "pair": "AB",
+      "hypothesis": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "artifact": "loading+overlap",
+      "instruction": "比较 'loading+overlap' 与 'overlap' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。",
+      "basis": "loading+overlap 的验证结果优于 overlap，且通过了结构一致性检查。"
+    },
+    "T02": {
+      "op": "evaluate_pair",
+      "pair": "AC",
+      "hypothesis": "比较 'loading+interface' 和 'overlap+interface' 机制对波段 300 < |x| < 450 的预测误差的影响，重点关注其对 log10(100+发光强度) 的贡献。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "loading+overlap",
+      "reason": "该配置在验证中表现出最佳性能，其分数为 73.87413，符合所有验证条件，包括增益超过配对标准差的一半，MAE×100 的退化不大于 1.5，且通过了结构一致性检查。"
+    }
+  },
+  "checks": [
+    {
+      "stage": "T01",
+      "parent": "base",
+      "candidate": "loading",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          3.2280523730433117,
+          3.44194049427324,
+          2.708164326704832,
+          3.9884463478566943,
+          0.06515517549554772
+        ],
+        "mean": 2.686351743474725,
+        "sd": 1.535492716357024,
+        "wins": 5,
+        "mae100_increase": -0.4716829459714752,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.044019453128619275,
+            "worse": 2,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.07222368267132906,
+            "worse": 2,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.013689690665277253,
+            "worse": 2,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.022647747938543236,
+            "worse": 1,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T01",
+      "parent": "base",
+      "candidate": "overlap",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          46.07198781934822,
+          48.362395785536236,
+          38.44497260124075,
+          36.79466142826793,
+          42.75669177777773
+        ],
+        "mean": 42.486141882434175,
+        "sd": 4.903719179925922,
+        "wins": 5,
+        "mae100_increase": -6.454341601723374,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": -0.01643528279253221,
+            "worse": 2,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.6141734269890955,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.42929668462623155,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.3298286670019842,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T01_merge",
+      "parent": "base",
+      "candidate": "loading+overlap",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          52.83504415560691,
+          50.159458326285204,
+          43.77419421541961,
+          40.90886634872447,
+          47.375508377813944
+        ],
+        "mean": 47.01061428477003,
+        "sd": 4.787433878330625,
+        "wins": 5,
+        "mae100_increase": -7.151998900583183,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": -0.1079346949940388,
+            "worse": 2,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.6769558159404723,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.4440614013456617,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.3699096956725757,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T02",
+      "parent": "loading+overlap",
+      "candidate": "loading+interface",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          -49.74348846420408,
+          -48.58373259419926,
+          -40.003389978637586,
+          -37.35202916973661,
+          -44.03443163306959
+        ],
+        "mean": -43.943414367969424,
+        "sd": 5.342093408137201,
+        "wins": 0,
+        "mae100_increase": 6.587196767382187,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.11014309662962216,
+            "worse": 4,
+            "flag": true
+          },
+          "2": {
+            "n": 14,
+            "drift": 1.8809838909948857,
+            "worse": 5,
+            "flag": true
+          },
+          "3": {
+            "n": 70,
+            "drift": 0.8137772451294758,
+            "worse": 5,
+            "flag": true
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.5390219694363222,
+            "worse": 5,
+            "flag": true
+          }
+        }
+      },
+      "failures": [
+        "gain",
+        "mae"
+      ],
+      "against_anchor": false
+    },
+    {
+      "stage": "T02",
+      "parent": "loading+overlap",
+      "candidate": "overlap+interface",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          -7.068698441418064,
+          -4.149506334127423,
+          -5.879162195095063,
+          -1.991020553691854,
+          -2.11445789048733
+        ],
+        "mean": -4.240569082963947,
+        "sd": 2.251244814975921,
+        "wins": 0,
+        "mae100_increase": 0.8069511024879397,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.12702331856544863,
+            "worse": 3,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": 0.11612987714849732,
+            "worse": 4,
+            "flag": true
+          },
+          "3": {
+            "n": 70,
+            "drift": 0.04299691573656156,
+            "worse": 4,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.057375651500505165,
+            "worse": 5,
+            "flag": false
+          }
+        }
+      },
+      "failures": [
+        "gain"
+      ],
+      "against_anchor": false
+    }
+  ]
+}

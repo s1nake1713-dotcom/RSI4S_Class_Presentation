@@ -8,7 +8,7 @@ from pathlib import Path
 import demo
 import numpy as np
 
-from .training import ANCHOR, SEEDS, policy, read, save
+from .training import ANCHOR, SEEDS, policy, read, save, project
 
 
 ARMS = ("original", "cell", "enhanced", "rule")
@@ -56,7 +56,7 @@ def snapshot(root):
 
 
 def score_one(job):
-    seed, digest, name = job
+    seed, digest, name, bounded = job
     train, held, split = demo.split(demo.d0(), seed)
     if split != digest or (len(train), len(held)) != (457, 100):
         raise ValueError("Holdout changed")
@@ -65,7 +65,7 @@ def score_one(job):
     pred = np.asarray([r["target"] for r in demo.model.predict(model, inputs)], dtype=float)
     if pred.shape != (len(held),) or not np.all(np.isfinite(pred)):
         raise ValueError(f"Invalid predictions for {seed}/{name}")
-    residual = demo.truth(held) - pred
+    residual = demo.truth(held) - project(pred, bounded)
     loss = 1000 * residual**2
     if not np.all(np.isfinite(loss)):
         raise ValueError(f"Non-finite loss for {seed}/{name}")
@@ -84,6 +84,10 @@ def score(root, workers=8):
     if workers < 1:
         raise ValueError("Expected at least one worker")
     plan = snapshot(root)
+    manifest = read(root/"train"/"inputs.json")
+    for arm in ARMS:
+        if read(root/"arms"/arm/"plan.json")["inputs"] != manifest:
+            raise ValueError("Training manifest changed after inference")
     if pins.exists():
         if read(pins) != plan:
             raise ValueError("Terminal states differ from the original scoring plan")
@@ -100,7 +104,7 @@ def score(root, workers=8):
         if entry["split"] is not None and entry["split"] != split:
             raise ValueError(f"Frozen split mismatch for seed {seed}")
         rows[seed] = dict(seed=seed, split=split, scores={}, decisions=entry["decisions"])
-        jobs.extend((seed, split, name) for name in entry["names"])
+        jobs.extend((seed, split, name, manifest.get("bounded", False)) for name in entry["names"])
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for seed, name, result in pool.map(score_one, jobs):
             rows[seed]["scores"][name] = result

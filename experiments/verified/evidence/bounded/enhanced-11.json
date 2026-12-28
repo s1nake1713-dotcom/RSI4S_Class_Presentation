@@ -1,0 +1,739 @@
+{
+  "frozen": {
+    "seed": 11,
+    "arm": "enhanced",
+    "split": "6b1b032e3b0e1f456d8488d2049e63a79a84208640358bd18fe34b040625021a",
+    "choice": "loading+overlap",
+    "history": [
+      "base",
+      "loading+overlap",
+      "loading+overlap"
+    ],
+    "evidence": [
+      {
+        "parent": "base",
+        "proposals": [
+          "loading",
+          "overlap"
+        ],
+        "checks": [
+          {
+            "candidate": "loading",
+            "compared_with": "base",
+            "gain": 3.1598,
+            "threshold": 1.4942,
+            "repeats": 7,
+            "rejected_for": [],
+            "group_change_pct": {
+              "1": 0.8,
+              "2": -13.0,
+              "3": -4.0,
+              "4": -2.0
+            }
+          },
+          {
+            "candidate": "overlap",
+            "compared_with": "base",
+            "gain": 49.6923,
+            "threshold": 1.8185,
+            "repeats": 7,
+            "rejected_for": [],
+            "group_change_pct": {
+              "1": 8.6,
+              "2": -65.7,
+              "3": -54.1,
+              "4": -38.9
+            }
+          },
+          {
+            "candidate": "loading+overlap",
+            "compared_with": "base",
+            "gain": 53.0047,
+            "threshold": 1.6532,
+            "repeats": 5,
+            "rejected_for": [],
+            "group_change_pct": {
+              "1": -17.1,
+              "2": -73.2,
+              "3": -58.2,
+              "4": -41.5
+            }
+          }
+        ],
+        "eligible": {
+          "loading": 114.769909,
+          "overlap": 68.822087,
+          "loading+overlap": 64.183258
+        },
+        "hypothesis": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。",
+        "selected": "loading+overlap"
+      },
+      {
+        "parent": "loading+overlap",
+        "proposals": [
+          "loading+interface",
+          "overlap+interface"
+        ],
+        "checks": [
+          {
+            "candidate": "loading+interface",
+            "compared_with": "loading+overlap",
+            "gain": -48.7477,
+            "threshold": 1.0102,
+            "repeats": 7,
+            "rejected_for": [
+              "gain",
+              "mae",
+              "region_2",
+              "region_3",
+              "region_4"
+            ],
+            "group_change_pct": {
+              "1": 21.9,
+              "2": 222.2,
+              "3": 132.2,
+              "4": 64.9
+            }
+          },
+          {
+            "candidate": "overlap+interface",
+            "compared_with": "loading+overlap",
+            "gain": -3.2377,
+            "threshold": 1.2666,
+            "repeats": 7,
+            "rejected_for": [
+              "gain",
+              "region_1",
+              "region_3"
+            ],
+            "group_change_pct": {
+              "1": 32.2,
+              "2": 18.8,
+              "3": 16.6,
+              "4": 2.3
+            }
+          },
+          {
+            "candidate": "loading+overlap",
+            "compared_with": "base",
+            "gain": 53.0047,
+            "threshold": 1.6532,
+            "repeats": 5,
+            "rejected_for": [],
+            "group_change_pct": {
+              "1": -17.1,
+              "2": -73.2,
+              "3": -58.2,
+              "4": -41.5
+            }
+          }
+        ],
+        "eligible": {
+          "loading+overlap": 64.183258
+        },
+        "hypothesis": "比较 'loading+interface' 和 'overlap+interface' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。",
+        "selected": "loading+overlap"
+      }
+    ],
+    "calls": [
+      {
+        "stage": "T00",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c85ccb95fcf710aeb5d7902030e8f9bd6fbc415a33fc36fb350ba3eb36d4ac45",
+        "reply_sha": "1451f2455335fd857d758d3459831d6286707404ee459e9f89692127f758fa1c",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 0.761292
+      },
+      {
+        "stage": "M00",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "97a4aaa0688699b03f824dc42ed77f626b6609dc10d065536b1a1beb2b1f58fa",
+        "reply_sha": "7cae80a090daaa28bfc9a2097e92f3ef6b79f992c102e59146a53a779a882432",
+        "input_tokens": 697,
+        "output_tokens": 137,
+        "complete": true,
+        "seconds": 1.833861
+      },
+      {
+        "stage": "T01",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "a821b355b12ea4b46f124657713a0c1eced63c7f1dc8139cea06ef3d4098ba85",
+        "reply_sha": "ad33982c85549b700b8eec08845502cb9c3e88db43811257ef0ef063f5e7a424",
+        "input_tokens": 687,
+        "output_tokens": 91,
+        "complete": true,
+        "seconds": 1.188917
+      },
+      {
+        "stage": "M01",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "d6613479dee3e351fd895d7b6821cdcc30b6e75662b9c4ae45bae6cf9a070e6a",
+        "reply_sha": "e19489a17e1e9ea6af8b7ced8abd0aed11e33d638d63b16d911a9717b56abd8f",
+        "input_tokens": 1241,
+        "output_tokens": 156,
+        "complete": true,
+        "seconds": 3.091886
+      },
+      {
+        "stage": "T02",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "0f48a150257298243206e803b38c876cc09465c0e57a98b71fdd2fd08a14cda8",
+        "reply_sha": "f5eda54e2e7e4456a13c3c467f2a742b7d50579245f67b347e20b00604c7a033",
+        "input_tokens": 1106,
+        "output_tokens": 95,
+        "complete": true,
+        "seconds": 1.737852
+      },
+      {
+        "stage": "F",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "a9b19334eeee90b2be75726ff2be88e8b5317ab4b0c512ba721ba01f06c40064",
+        "reply_sha": "81a0abb1e1ceca6c5e7381abd7a10a2411ea480e4641733004ac16f24ce32777",
+        "input_tokens": 1281,
+        "output_tokens": 67,
+        "complete": true,
+        "seconds": 2.947699
+      }
+    ],
+    "cost": {
+      "fold_evaluations": 42,
+      "logical_fits": 129,
+      "refits": 3,
+      "reviews": 4,
+      "checks": 6,
+      "rejected": 2
+    },
+    "seconds": 88.47
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。",
+      "basis": "当前模型在该波段的 MSE 为 117.188，且 'overlap' 的信号值（0.4167）显著高于其他机制，表明其可能对预测误差有较大影响。"
+    },
+    "T01": {
+      "op": "evaluate_pair",
+      "pair": "AB",
+      "hypothesis": "比较 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "artifact": "loading+overlap",
+      "instruction": "比较 'loading+overlap' 与 'loading' 和 'overlap' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。",
+      "basis": "当前模型 'loading+overlap' 在结构一致性检查中表现优于 'loading' 和 'overlap'，且其增益超过配对标准差的一半，MAE×100 的退化小于 1.5，符合要求。"
+    },
+    "T02": {
+      "op": "evaluate_pair",
+      "pair": "AC",
+      "hypothesis": "比较 'loading+interface' 和 'overlap+interface' 机制对波段 300 < |x| < 450 的预测误差影响，重点关注残差的 Spearman 相关性，并检查结构区域数的误差分布。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "loading+overlap",
+      "reason": "loading+overlap 在所有验证中表现最优，其分数最低，且通过了结构一致性检查，符合最终选择标准。"
+    }
+  },
+  "checks": [
+    {
+      "stage": "T01",
+      "parent": "base",
+      "candidate": "loading",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          4.179136769094555,
+          0.5486866864834496,
+          2.236058538556975,
+          6.794415887717264,
+          -1.6679704657033625
+        ],
+        "mean": 2.418065483229776,
+        "sd": 3.2587270646052513,
+        "wins": 4,
+        "mae100_increase": -0.670262508896348,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.02120062573129707,
+            "worse": 2,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.12802025438543332,
+            "worse": 2,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.045890347285507276,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.010853475777926993,
+            "worse": 2,
+            "flag": false
+          }
+        }
+      },
+      "review": {
+        "repeats": 7,
+        "gains": [
+          4.179136769094555,
+          0.5486866864834496,
+          2.236058538556975,
+          6.794415887717264,
+          -1.6679704657033625,
+          5.8742502386231905,
+          4.154150451991654
+        ],
+        "mean": 3.1598183009662466,
+        "sd": 2.9884508726707066,
+        "wins": 6,
+        "mae100_increase": -0.7532597806305087,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.007574148241271043,
+            "worse": 3,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.13041530092056589,
+            "worse": 2,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.03998039429287023,
+            "worse": 1,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.019514334918809252,
+            "worse": 2,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T01",
+      "parent": "base",
+      "candidate": "overlap",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          49.8335880345178,
+          42.99042869853703,
+          47.655305941932255,
+          52.38058740000601,
+          48.969528273144434
+        ],
+        "mean": 48.365887669627504,
+        "sd": 3.465430197177042,
+        "wins": 5,
+        "mae100_increase": -6.819476243111202,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.1378332040278123,
+            "worse": 4,
+            "flag": true
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.6749901674106521,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.539988688177458,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.38079122461147735,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "review": {
+        "repeats": 7,
+        "gains": [
+          49.8335880345178,
+          42.99042869853703,
+          47.655305941932255,
+          52.38058740000601,
+          48.969528273144434,
+          52.48782711260192,
+          53.529023726620125
+        ],
+        "mean": 49.69232702676565,
+        "sd": 3.637056844561642,
+        "wins": 7,
+        "mae100_increase": -6.959776174323117,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.08587824590256402,
+            "worse": 5,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.6568536295722801,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.5410029750016836,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.38925103136325767,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T01_merge",
+      "parent": "base",
+      "candidate": "loading+overlap",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          54.0210112955635,
+          51.16338887717247,
+          51.54893221428131,
+          58.303661038369725,
+          49.98658916648613
+        ],
+        "mean": 53.00471651837463,
+        "sd": 3.3064541519067108,
+        "wins": 5,
+        "mae100_increase": -7.883522529721702,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": -0.17053454141892252,
+            "worse": 1,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.7318801090014213,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.5816458052181861,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.415034459289523,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    },
+    {
+      "stage": "T02",
+      "parent": "loading+overlap",
+      "candidate": "loading+interface",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          -47.59242872047524,
+          -46.87020272866123,
+          -49.720448643004886,
+          -47.781956347408766,
+          -50.297227416580654
+        ],
+        "mean": -48.452452771226156,
+        "sd": 1.4751041524591864,
+        "wins": 0,
+        "mae100_increase": 6.987869959013277,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.1871931463108151,
+            "worse": 4,
+            "flag": true
+          },
+          "2": {
+            "n": 14,
+            "drift": 2.16666491992767,
+            "worse": 5,
+            "flag": true
+          },
+          "3": {
+            "n": 70,
+            "drift": 1.2884816883824248,
+            "worse": 5,
+            "flag": true
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.6522909817524061,
+            "worse": 5,
+            "flag": true
+          }
+        }
+      },
+      "review": {
+        "repeats": 7,
+        "gains": [
+          -47.59242872047524,
+          -46.87020272866123,
+          -49.720448643004886,
+          -47.781956347408766,
+          -50.297227416580654,
+          -46.815474933415075,
+          -52.1563198598523
+        ],
+        "mean": -48.747722664199735,
+        "sd": 2.0203863791457275,
+        "wins": 0,
+        "mae100_increase": 7.050042502177233,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.2190408242615333,
+            "worse": 5,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": 2.2216682129618888,
+            "worse": 7,
+            "flag": true
+          },
+          "3": {
+            "n": 70,
+            "drift": 1.322004744587487,
+            "worse": 7,
+            "flag": true
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.6490847551513153,
+            "worse": 7,
+            "flag": true
+          }
+        }
+      },
+      "failures": [
+        "gain",
+        "mae",
+        "region_2",
+        "region_3",
+        "region_4"
+      ],
+      "against_anchor": false
+    },
+    {
+      "stage": "T02",
+      "parent": "loading+overlap",
+      "candidate": "overlap+interface",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          -0.7811776432239697,
+          -7.552886875964994,
+          -3.9542514443185155,
+          -5.227875979914742,
+          -1.231893943346165
+        ],
+        "mean": -3.7496171773536773,
+        "sd": 2.82146009283252,
+        "wins": 0,
+        "mae100_increase": 0.9393348516555526,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.35754739201010205,
+            "worse": 5,
+            "flag": true
+          },
+          "2": {
+            "n": 14,
+            "drift": 0.10335162889806328,
+            "worse": 2,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": 0.1685900783727631,
+            "worse": 5,
+            "flag": true
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.0331175189157897,
+            "worse": 3,
+            "flag": false
+          }
+        }
+      },
+      "review": {
+        "repeats": 7,
+        "gains": [
+          -0.7811776432239697,
+          -7.552886875964994,
+          -3.9542514443185155,
+          -5.227875979914742,
+          -1.231893943346165,
+          -0.9396279862940276,
+          -2.9763724338342996
+        ],
+        "mean": -3.237726615270959,
+        "sd": 2.5331887439941796,
+        "wins": 0,
+        "mae100_increase": 0.8568036055303467,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": 0.3215190525735638,
+            "worse": 7,
+            "flag": true
+          },
+          "2": {
+            "n": 14,
+            "drift": 0.188154284304942,
+            "worse": 4,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": 0.16606674205875627,
+            "worse": 7,
+            "flag": true
+          },
+          "4": {
+            "n": 359,
+            "drift": 0.022828558018065225,
+            "worse": 4,
+            "flag": false
+          }
+        }
+      },
+      "failures": [
+        "gain",
+        "region_1",
+        "region_3"
+      ],
+      "against_anchor": false
+    },
+    {
+      "stage": "anchor_check",
+      "parent": "base",
+      "candidate": "loading+overlap",
+      "initial": {
+        "repeats": 5,
+        "gains": [
+          54.0210112955635,
+          51.16338887717247,
+          51.54893221428131,
+          58.303661038369725,
+          49.98658916648613
+        ],
+        "mean": 53.00471651837463,
+        "sd": 3.3064541519067108,
+        "wins": 5,
+        "mae100_increase": -7.883522529721702,
+        "groups": {
+          "1": {
+            "n": 14,
+            "drift": -0.17053454141892252,
+            "worse": 1,
+            "flag": false
+          },
+          "2": {
+            "n": 14,
+            "drift": -0.7318801090014213,
+            "worse": 0,
+            "flag": false
+          },
+          "3": {
+            "n": 70,
+            "drift": -0.5816458052181861,
+            "worse": 0,
+            "flag": false
+          },
+          "4": {
+            "n": 359,
+            "drift": -0.415034459289523,
+            "worse": 0,
+            "flag": false
+          }
+        }
+      },
+      "failures": [],
+      "against_anchor": false,
+      "refit": {
+        "pass": true,
+        "n": 457,
+        "order_max_delta": 0.0,
+        "finite": true,
+        "min_prediction": 2.0
+      }
+    }
+  ]
+}

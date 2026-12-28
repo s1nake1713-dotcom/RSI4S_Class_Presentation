@@ -1,0 +1,148 @@
+{
+  "frozen": {
+    "seed": 12,
+    "arm": "original",
+    "split": "ad45cf1c7ef4d065d326a92b153ccdce603d506af2bf9a9709921e18049307c3",
+    "choice": "overlap+interface",
+    "history": [
+      "base",
+      "overlap",
+      "overlap+interface"
+    ],
+    "evidence": [
+      {
+        "id": "T00",
+        "enabled_features": [],
+        "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。",
+        "oof_mse_x1000": 129.41002681892124
+      },
+      {
+        "id": "T01",
+        "enabled_features": [
+          "overlap"
+        ],
+        "hypothesis": "新增 'overlap' 特征组可降低波段 300 < |x| < 450 上的预测误差。",
+        "oof_mse_x1000": 83.08852487058759
+      },
+      {
+        "id": "T02",
+        "enabled_features": [
+          "overlap",
+          "interface"
+        ],
+        "hypothesis": "新增 'interface' 特征组可进一步降低波段 300 < |x| < 450 上的预测误差。",
+        "oof_mse_x1000": 81.69750660456496
+      }
+    ],
+    "calls": [
+      {
+        "stage": "T00",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c85ccb95fcf710aeb5d7902030e8f9bd6fbc415a33fc36fb350ba3eb36d4ac45",
+        "reply_sha": "8998d9f1f90420ff2c0e1df2cc8849ac6c10becfd1727963473de668fb662e27",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 0.968382
+      },
+      {
+        "stage": "M00",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "1312fd1aa21466145490681dfc7f73fcfd8e7f6869800f0572ab8cc6e13f724e",
+        "reply_sha": "5861e107c17970a22296785bcdc0ae7729f296ea8a5fe133c01fccdc734edf74",
+        "input_tokens": 823,
+        "output_tokens": 97,
+        "complete": true,
+        "seconds": 1.577513
+      },
+      {
+        "stage": "T01",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "d9ce47bada76bc62c5cf0c2787c4723853eecaf0c3c8d635f45e72887b650188",
+        "reply_sha": "22f98ef905540e36e758f0e753985fbea08beae6cb5a0dc36be4078c4f5046cf",
+        "input_tokens": 728,
+        "output_tokens": 70,
+        "complete": true,
+        "seconds": 0.978922
+      },
+      {
+        "stage": "M01",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "9edcac35d1a9fd10eb575d5487ebd01ddabd64545d37481fd7c373136416c898",
+        "reply_sha": "14174b364f9fb6b9f48fa92093912fad6efdc4ab54f944e9800ec8f4588f66ba",
+        "input_tokens": 861,
+        "output_tokens": 95,
+        "complete": true,
+        "seconds": 1.708137
+      },
+      {
+        "stage": "T02",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "e6e3dbc4e2612ba3786f1b1962f39743d92ffda6f3dbf76f405e874f39598ae0",
+        "reply_sha": "61f59f4bf94cc6b08dfd6c646fe47035a6a69290a0e927bb359c36058366eeaa",
+        "input_tokens": 785,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 1.011721
+      },
+      {
+        "stage": "F",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "b7c5193dbd3d7250bf38faa68e55b5be09383690936252273657cd153f7eccc7",
+        "reply_sha": "7c19ca9c9c5c8bf6f86d632debb1cbe063da5d8ba497ec9ddaddb9295739c5c2",
+        "input_tokens": 745,
+        "output_tokens": 75,
+        "complete": true,
+        "seconds": 1.264739
+      }
+    ],
+    "cost": {
+      "fold_evaluations": 3,
+      "logical_fits": 9,
+      "refits": 0,
+      "reviews": 0,
+      "checks": 0,
+      "rejected": 0
+    },
+    "seconds": 38.95
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "新增 'overlap' 特征组，用于提升波段 300 < |x| < 450 上的预测精度。",
+      "basis": "根据诊断结果，'overlap' 特征组与上一轮训练折外残差的相关性最高，可能有助于降低误差。"
+    },
+    "T01": {
+      "op": "evaluate",
+      "add": "overlap",
+      "hypothesis": "新增 'overlap' 特征组可降低波段 300 < |x| < 450 上的预测误差。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "instruction": "新增 'interface' 特征组以进一步降低波段 300 < |x| < 450 上的预测误差。",
+      "basis": "候选特征组中 'interface' 的最大绝对 Spearman 相关系数最高，可能对残差有较大影响。"
+    },
+    "T02": {
+      "op": "evaluate",
+      "add": "interface",
+      "hypothesis": "新增 'interface' 特征组可进一步降低波段 300 < |x| < 450 上的预测误差。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "T02",
+      "reason": "T02 的折外 MSE 最低，表明其在波段 300 < |x| < 450 上的预测性能最佳。"
+    }
+  },
+  "checks": []
+}

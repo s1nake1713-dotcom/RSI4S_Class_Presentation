@@ -1,0 +1,49 @@
+{
+  "arm": "original",
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "code": {
+    "run.py": "02f32e5e5f2652d58e9e84ee9bc7325c53b69b7483e6c59aaed1e40f8b5d1fa9",
+    "training.py": "2560c3c69401921ca9f8281cac1c71d7654952204dfb169fb0bda8f5588f8e7a",
+    "verify.py": "3a3f3938f9287604a6ca42ffa43f81ed3d06df34989da70a5440b89c48c6df5a",
+    "refit.py": "71d51113cbb421891331560585ef5a37132a381365bd8ddd82890fcc705a6c69",
+    "batch_qwen.py": "dcafe73bb088c9638e8ae8b5faa18eab790b83ef22a3c6c76f5e2b2a7996a871",
+    "score.py": "1899280d1687878fe511b6583681d8b3eec38f3519ee028ae45dd8f98f606f4b"
+  },
+  "kit": {
+    "agent/task/entry.py": "dc1c1729ef35e424c2320b243b21f98c873c30fd62ceffa97f28d0814948692a",
+    "agent/meta/entry.py": "6c39510c4b158f9be3453e792231608f874cc9c5ad189fe236e69d3f7abc16e2",
+    "agent/shared/protocol.py": "3cfd013df0246cc11d1c1a1f9e6ed41af83f0662697e73349340adec2e336f37",
+    "example/T00.py": "40566f998f43a3ad1d96834867348de8addc1e8b66aca2284c2359ded3e29c58"
+  },
+  "inputs": {
+    "seeds": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "sklearn": "1.7.2",
+    "db": "b30e3d32bf7f5562f26e9e7c29e8803797032c94b1d88604127164d696a71611",
+    "sources": {
+      "training.py": "2560c3c69401921ca9f8281cac1c71d7654952204dfb169fb0bda8f5588f8e7a",
+      "model.py": "0c3ea6415d2ed690bdcb187344c7a5ffa34a9183adc7c1d49c532de85328bf51",
+      "demo.py": "89c1425f5e07b130d5cf836c60ddfd9d3077ae8d40e6a00c6f0f3b881422c153",
+      "public_data.py": "13f141a58957d53fc9f392f3b5d0e9e7270cd224a8e30cb9c2c4cf33c45e0a55"
+    }
+  },
+  "starter": {
+    "qwen.py": "720558e6d2141af8cb44313b9ba82e3e210e2f8f2be2e5d2cfd1e27996c74487",
+    "audit.py": "2520f062fc457e7ad7c24ceee2486cd266a99ed2d4138d31fb77e9e1d1f940e4",
+    "sensitivity.py": "2e22d1103c898b32610c2d4876ba3f5e93cdf9d79c3f218dc4814fd454b5b297",
+    "export.py": "53247e7ba2b3e1ae92fd5f3b5a30f79ac771ee9a25ba05d24b38c173c9643644",
+    "bridge.py": "5609014ff117a8775d8cf9ba42f1038579d740249729636814de16b74c8fbcfc",
+    "run.py": "793cc2ea096a70799505edccefb46ff346bed0785ff72936d424bdaddb7a7c47"
+  }
+}

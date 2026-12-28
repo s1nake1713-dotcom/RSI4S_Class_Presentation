@@ -4,9 +4,22 @@
 
 **[1 月 6 日中期答辩计划](docs/midterm-plan.md)**　查看项目来源、真实实验、下一组对照和进度。可以按兴趣选择任一方向参与。
 
-[参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [配对结果](results/scores.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-## 智能体怎样决定下一次实验？
+## 更严格的验收能选到更好的模型吗？
+
+12 月 28 日，我们把 [Cell-RSI 的决策机制](https://arxiv.org/html/2612.32220v1#S3.SS2)移到 MAT_05，用同一 Qwen3-8B 实跑三种流程和一组无 LLM 对照。两轮共 30 条 LLM 闭环、180 次生成。每行是五个划分的内部留出平均 MSE × 1000，越低越好。
+
+| 预测器 | 原框架 | Cell-RSI 适配 | 改进版 | 同验证器规则 | 固定总量和共掺 |
+|---|---:|---:|---:|---:|---:|
+| 原始输出 | 73.97 | 108.52 | 108.52 | 108.52 | 67.41 |
+| 统一下界后全部重跑 | 72.33 | 69.59 | 67.40 | 67.40 | 67.40 |
+
+第一轮的候选经常因为预测低于物理下界被拒，回退的初始模型却也五次越界。我们在计算任何留出分前给所有组统一施加下界。第二轮改进版相对 Cell-RSI 一胜四平，**五次都只给 Meta 留了一个合法答案**。规则组最后也选了相同的特征。训练开销不同，当前结果无法证明 LLM 优于规则。
+
+[复现方法、成本与反例](experiments/verified/README.md) · [逐次配对表](experiments/verified/paired.csv) · [真实决策](experiments/verified/evidence) · [中期计划](docs/midterm-plan.md)
+
+## 先导实验怎样改变下一次实验的方向？
 
 我们复用了课程 MAT_05 Starter Kit 的 Task、Meta 入口和工具协议，两个角色都由 Qwen3-8B 驱动。原始预测器已知道各层半径和元素浓度。接下来只允许改两次，它们会优先研究哪些结构信息？
 
@@ -60,7 +73,7 @@ python demo.py --seeds 0 --out runs/quick
 |---|---|
 | 如果一开始就用同层共掺，反馈还能带来额外收益吗？ | [特征与模型](model.py)、[实验流程](demo.py) |
 | 反馈会怎样影响下一步选择？ | [双 Agent 流程](experiments/starter/run.py)、[错位检查](experiments/starter/sensitivity.py) |
-| Task 自己复盘能否达到相同水平？ | [双入口适配](experiments/starter/bridge.py)、[对照任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) |
+| 给足选择空间后，Meta 能超过规则吗？ | [双入口适配](experiments/starter/bridge.py)、[对照任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) |
 | 怎么检查数据泄漏、复现性和选择偏差？ | [数据划分](public_data.py)、[结果核对](compare.py) |
 | 想做其他 Bench、独立想法、可视化或答辩演示？ | [独立实验说明](experiments/README.md)、[报告生成器](report.py)、[研究脉络](docs/research.md) |
 

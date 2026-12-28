@@ -1,0 +1,148 @@
+{
+  "frozen": {
+    "seed": 10,
+    "arm": "original",
+    "split": "fa0057a668beaf48dfc0394a1918e4aa5903ff57ffbcef08d186e12ab417fc58",
+    "choice": "overlap+interface",
+    "history": [
+      "base",
+      "overlap",
+      "overlap+interface"
+    ],
+    "evidence": [
+      {
+        "id": "T00",
+        "enabled_features": [],
+        "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。",
+        "oof_mse_x1000": 113.7056246109997
+      },
+      {
+        "id": "T01",
+        "enabled_features": [
+          "overlap"
+        ],
+        "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可优化波段 300 < |x| < 450 的预测误差。",
+        "oof_mse_x1000": 69.62963412597689
+      },
+      {
+        "id": "T02",
+        "enabled_features": [
+          "overlap",
+          "interface"
+        ],
+        "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征，可进一步优化波段 300 < |x| < 450 的预测误差。",
+        "oof_mse_x1000": 66.68980759805339
+      }
+    ],
+    "calls": [
+      {
+        "stage": "T00",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c85ccb95fcf710aeb5d7902030e8f9bd6fbc415a33fc36fb350ba3eb36d4ac45",
+        "reply_sha": "a4847910bbb7e2e2331e6311819c10446e8586dc75ec5e388e7baa134375c600",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 0.87384
+      },
+      {
+        "stage": "M00",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "5163484cee223e1ca34be951179e2473e29fd62fbd4f7e47943061609b81e3e0",
+        "reply_sha": "3a6e900a139809391095f309684659f362c46a22f08d30f890f034cdbb62f62c",
+        "input_tokens": 823,
+        "output_tokens": 111,
+        "complete": true,
+        "seconds": 1.64541
+      },
+      {
+        "stage": "T01",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "08e735295282a2bb18720f40c7c28b8adf239404498c5d304859ceb6a7624452",
+        "reply_sha": "cb788e378aba6a9b67a6543d1fc5644fb3665639cf2b4f8779f093cd3fb1537c",
+        "input_tokens": 737,
+        "output_tokens": 81,
+        "complete": true,
+        "seconds": 0.688615
+      },
+      {
+        "stage": "M01",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "8a334e4eb5245b732cd4bdad724bad7bd96f62b776596cb6c7728ceaca3a22a6",
+        "reply_sha": "adfa6808a1d2f66c6bd0715b8dd98bcc25590e355ab2944a86664f0e291937ae",
+        "input_tokens": 870,
+        "output_tokens": 89,
+        "complete": true,
+        "seconds": 0.806596
+      },
+      {
+        "stage": "T02",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "558978de59b3aea0b60dd51f1c6bd34f00913c02f3841904d4198978cedbf678",
+        "reply_sha": "3ec2bcbf7bef775e5af01e0e221171f40be98ab701f262ffd753b49a4f602bd4",
+        "input_tokens": 794,
+        "output_tokens": 81,
+        "complete": true,
+        "seconds": 0.50173
+      },
+      {
+        "stage": "F",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "e663ce0a4427349cb6739b21b6a177d21673b03237e73e17e2c416f0ed219066",
+        "reply_sha": "6b468361fa65b784d4caa460ec8287642a119267a6a322aa99a2a9432e00977d",
+        "input_tokens": 765,
+        "output_tokens": 86,
+        "complete": true,
+        "seconds": 1.034623
+      }
+    ],
+    "cost": {
+      "fold_evaluations": 3,
+      "logical_fits": 9,
+      "refits": 0,
+      "reviews": 0,
+      "checks": 0,
+      "rejected": 0
+    },
+    "seconds": 29.12
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，以优化波段 300 < |x| < 450 的预测误差。",
+      "basis": "同层两种元素浓度乘积按体积加权的总和与最大值在候选组中具有最高的相关性，可能有助于降低预测误差。"
+    },
+    "T01": {
+      "op": "evaluate",
+      "add": "overlap",
+      "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可优化波段 300 < |x| < 450 的预测误差。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "instruction": "新增界面特征组，研究其对波段 300 < |x| < 450 预测误差的影响。",
+      "basis": "界面特征组与上一轮训练折外残差的相关性较低，可能提供新的预测信息。"
+    },
+    "T02": {
+      "op": "evaluate",
+      "add": "interface",
+      "hypothesis": "新增相邻层两元素交互按界面面积加权的总和与最大值特征，可进一步优化波段 300 < |x| < 450 的预测误差。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "T02",
+      "reason": "T02的折外MSE最低，为66.6898，表明其在波段300 < |x| < 450上的预测误差最小，模型性能最优。"
+    }
+  },
+  "checks": []
+}

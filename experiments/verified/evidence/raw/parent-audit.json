@@ -1,0 +1,37 @@
+{
+  "10": {
+    "pass": false,
+    "n": 457,
+    "order_max_delta": 0.0,
+    "finite": true,
+    "min_prediction": 1.9489980571624796
+  },
+  "11": {
+    "pass": false,
+    "n": 457,
+    "order_max_delta": 0.0,
+    "finite": true,
+    "min_prediction": 1.9545778010746737
+  },
+  "12": {
+    "pass": false,
+    "n": 457,
+    "order_max_delta": 0.0,
+    "finite": true,
+    "min_prediction": 1.9569237009507725
+  },
+  "13": {
+    "pass": false,
+    "n": 457,
+    "order_max_delta": 0.0,
+    "finite": true,
+    "min_prediction": 1.9493047922018731
+  },
+  "14": {
+    "pass": false,
+    "n": 457,
+    "order_max_delta": 0.0,
+    "finite": true,
+    "min_prediction": 1.9740962938434077
+  }
+}

@@ -7,3 +7,5 @@
 *.txt text eol=lf
 # The original snapshot includes byte-level hashes of saved policies.
 /results/** -text whitespace=cr-at-eol
+/experiments/verified/evidence/**/*.json text eol=lf
+/experiments/verified/paired.csv text eol=lf

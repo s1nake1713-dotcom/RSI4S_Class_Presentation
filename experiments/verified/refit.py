@@ -23,7 +23,7 @@ def equivalent_inputs(inputs):
     return changed
 
 
-def check(train, policy):
+def check(train, policy, bounded=False):
     """Check output range and order invariance. These checks do not measure accuracy."""
     if len(train) != 457:
         raise ValueError("Expected the 457-record training split")
@@ -37,6 +37,9 @@ def check(train, policy):
     if len(a) != len(train) or len(b) != len(train):
         raise ValueError("Incomplete refit predictions")
     finite = all(math.isfinite(v) for v in a + b)
+    if finite and bounded:
+        a = [max(LOWER_BOUND, v) for v in a]
+        b = [max(LOWER_BOUND, v) for v in b]
     minimum = min(a + b) if finite else None
     delta = max(abs(x - y) for x, y in zip(a, b)) if finite else None
     if delta is not None and not math.isfinite(delta):

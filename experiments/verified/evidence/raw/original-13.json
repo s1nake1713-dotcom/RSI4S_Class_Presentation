@@ -1,0 +1,148 @@
+{
+  "frozen": {
+    "seed": 13,
+    "arm": "original",
+    "split": "d39c993628397d69eaaefef96bcfb16ddae4a8ea738692dffbf756ef27ec564a",
+    "choice": "overlap+radial",
+    "history": [
+      "base",
+      "overlap",
+      "overlap+radial"
+    ],
+    "evidence": [
+      {
+        "id": "T00",
+        "enabled_features": [],
+        "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。",
+        "oof_mse_x1000": 118.42316518624648
+      },
+      {
+        "id": "T01",
+        "enabled_features": [
+          "overlap"
+        ],
+        "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可提升模型在波段 300 < |x| < 450 上的预测精度。",
+        "oof_mse_x1000": 78.71702600088322
+      },
+      {
+        "id": "T02",
+        "enabled_features": [
+          "overlap",
+          "radial"
+        ],
+        "hypothesis": "新增各元素的相对径向位置均值与离散程度特征，可提升模型在波段 300 < |x| < 450 上的预测精度。",
+        "oof_mse_x1000": 75.25962958370204
+      }
+    ],
+    "calls": [
+      {
+        "stage": "T00",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "c85ccb95fcf710aeb5d7902030e8f9bd6fbc415a33fc36fb350ba3eb36d4ac45",
+        "reply_sha": "8998d9f1f90420ff2c0e1df2cc8849ac6c10becfd1727963473de668fb662e27",
+        "input_tokens": 535,
+        "output_tokens": 71,
+        "complete": true,
+        "seconds": 0.968382
+      },
+      {
+        "stage": "M00",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "8b5f858984f32ba5f6fcfb6d586cd41d62f1a1fa0ee1879d3e555c9017ef59b6",
+        "reply_sha": "38ceb0318bb83b7b037e2d20e647e13f2eda0e09c26170815a21a846d09ded04",
+        "input_tokens": 825,
+        "output_tokens": 116,
+        "complete": true,
+        "seconds": 1.577513
+      },
+      {
+        "stage": "T01",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "28dbb97e61ae0576de67e8c414ef1ef44c0cc23ee1df2a4257b63852a8b4b136",
+        "reply_sha": "c0dc074e8e34d48e9f3244863b4b08369f9c308ff361fff555885c612fb3e2ab",
+        "input_tokens": 741,
+        "output_tokens": 84,
+        "complete": true,
+        "seconds": 0.978922
+      },
+      {
+        "stage": "M01",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "f2cae7b69be730dca15ce7f7642051f5e4fdb6cff62259f694977f1c9c5cc514",
+        "reply_sha": "cfaa8faa487244eb6328b397db97260809cc93327636404451ce3a627cce6cab",
+        "input_tokens": 875,
+        "output_tokens": 118,
+        "complete": true,
+        "seconds": 1.708137
+      },
+      {
+        "stage": "T02",
+        "attempt": 0,
+        "role": "task",
+        "prompt_sha": "9a7118afbfe8704163ebd1f5a8bfea82dfa34aae05c024fea04187d74dc83b31",
+        "reply_sha": "44b2e2a5bb5149b2ccf4fd7b629e18b73d2b94404426c49381f825cfeb30b480",
+        "input_tokens": 809,
+        "output_tokens": 81,
+        "complete": true,
+        "seconds": 1.011721
+      },
+      {
+        "stage": "F",
+        "attempt": 0,
+        "role": "meta",
+        "prompt_sha": "95d4ca0b3d678bda318ceedb994e2b40abdac8394152d95d5a3099dce2511deb",
+        "reply_sha": "2e80f3cabe4747332f4a34ff8e2539a248f4f232611d5fd76b4f7fc4bf0335e5",
+        "input_tokens": 769,
+        "output_tokens": 87,
+        "complete": true,
+        "seconds": 1.264739
+      }
+    ],
+    "cost": {
+      "fold_evaluations": 3,
+      "logical_fits": 9,
+      "refits": 0,
+      "reviews": 0,
+      "checks": 0,
+      "rejected": 0
+    },
+    "seconds": 38.96
+  },
+  "actions": {
+    "T00": {
+      "op": "evaluate",
+      "add": "baseline",
+      "hypothesis": "初始模型在波段 300 < |x| < 450 上的预测误差较高，需通过新增特征进行优化。"
+    },
+    "M00": {
+      "op": "revise_task",
+      "instruction": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，以优化模型在波段 300 < |x| < 450 上的预测误差。",
+      "basis": "同层两种元素浓度乘积按体积加权的总和与最大值与上一轮训练折外残差的相关性最高，可能有助于降低误差。"
+    },
+    "T01": {
+      "op": "evaluate",
+      "add": "overlap",
+      "hypothesis": "新增同层两种元素浓度乘积按体积加权的总和与最大值特征，可提升模型在波段 300 < |x| < 450 上的预测精度。"
+    },
+    "M01": {
+      "op": "revise_task",
+      "instruction": "新增各元素的相对径向位置均值与离散程度特征，以进一步优化模型在波段 300 < |x| < 450 上的预测精度。",
+      "basis": "候选组中 'radial' 的单项特征与上一轮训练折外残差的最大绝对 Spearman 相关系数最高，表明该特征可能对模型优化有较大帮助。"
+    },
+    "T02": {
+      "op": "evaluate",
+      "add": "radial",
+      "hypothesis": "新增各元素的相对径向位置均值与离散程度特征，可提升模型在波段 300 < |x| < 450 上的预测精度。"
+    },
+    "F": {
+      "op": "finish_experiment",
+      "artifact": "T02",
+      "reason": "T02的折外MSE最低，为75.2596，表明其在波段300 < |x| < 450上的预测精度最高，适合用于最终选择。"
+    }
+  },
+  "checks": []
+}

@@ -53,6 +53,7 @@ class Promotion(unittest.TestCase):
         self.enterContext(patch.object(verify.demo, "d0", return_value=[]))
         self.enterContext(patch.object(verify.demo, "split", return_value=([], [], "split-10")))
         self.refit = self.enterContext(patch.object(refit, "check", return_value={"pass": True}))
+        training.save(self.root / "train" / "inputs.json", {"bounded": False})
         self.ver = verify.Verifier(self.root, 10, enhanced=True)
         self.addCleanup(self.ver.pool.shutdown)
         self.panel = {"base": records(100), "loading": records(90), "overlap": records(85),
@@ -155,6 +156,24 @@ class StructuralChecks(unittest.TestCase):
         self.assertEqual(changed["input"]["dopant_specifications"], specs[::-1])
         specs.append([0, 0.05, "Yb"])
         self.assertEqual(refit.equivalent_inputs(self.inputs)["input"]["dopant_specifications"], specs)
+
+    def test_projection_preserves_valid_values_and_rejects_nonfinite(self):
+        v = [1.9, 2.0, 3.0]
+        self.assertEqual(training.project(v, False).tolist(), v)
+        self.assertEqual(training.project(v, True).tolist(), [2., 2., 3.])
+        for value in (float("nan"), float("-inf"), float("inf")):
+            with self.assertRaises(ValueError):
+                training.project([value], True)
+
+    def test_bounded_refit_still_checks_invariance(self):
+        train = [dict(inputs=self.inputs) for _ in range(457)]
+        for changed, expected in [(1.99, True), (2.1, False), (float("-inf"), False)]:
+            outputs = [[{"target": x}] * 457 for x in (1.99, changed)]
+            with self.subTest(changed=changed), patch.object(
+                    refit.demo.model, "fit"), patch.object(
+                    refit.demo.model, "predict", side_effect=outputs):
+                result = refit.check(train, ("overlap",), bounded=True)
+                self.assertEqual(result["pass"], expected)
 
     def test_finite_order_and_physical_bound(self):
         train = [dict(inputs=self.inputs, label="training only") for _ in range(457)]

@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "torch": "2.9.1+cu130",
+  "transformers": "5.22.2",
+  "dtype": "bfloat16",
+  "thinking": false,
+  "do_sample": false,
+  "max_new_tokens": 512,
+  "padding": "left",
+  "max_batch_size": 5,
+  "seconds_basis": "batch_elapsed_divided_by_size"
+}

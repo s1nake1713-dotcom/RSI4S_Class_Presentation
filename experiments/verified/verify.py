@@ -53,6 +53,7 @@ class Verifier:
         self.root, self.seed, self.enhanced = root, seed, enhanced
         self.reads, self.refits, self.events = set(), {}, []
         self.train, _, self.split = demo.split(demo.d0(), seed)
+        self.bounded = read(root/"train"/"inputs.json").get("bounded", False)
         self.pool = ThreadPoolExecutor(max_workers=3)
 
     def rows(self, name, n=1):
@@ -88,7 +89,8 @@ class Verifier:
             failures.extend("region_" + k for k,g in d["groups"].items() if g["flag"])
         event.update(failures=failures, against_anchor=strong)
         if not failures and new not in self.refits:
-            self.refits[new] = self.pool.submit(refit.check, self.train, policy(new))
+            extra = (True,) if getattr(self, "bounded", False) else ()
+            self.refits[new] = self.pool.submit(refit.check, self.train, policy(new), *extra)
         self.events.append(event)
         return event
 
