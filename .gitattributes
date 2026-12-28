@@ -16,3 +16,6 @@
 /experiments/hybrid/evidence/*.json text eol=lf
 /experiments/hybrid/*.csv text eol=lf
 /experiments/hybrid/demo.html text eol=lf
+/experiments/hybrid/planned/evidence/*.json text eol=lf
+/experiments/hybrid/planned/*.csv text eol=lf
+/experiments/hybrid/planned/demo.html text eol=lf

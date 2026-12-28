@@ -2,9 +2,9 @@
 
 2026 年 12 月 28 日更新，2027 年 1 月 6 日中期答辩。未完成的任务仍可按兴趣认领。
 
-[候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-**当前结论**　单独改变候选顺序或字母映射，都会让智能体更换研究提案。直接填特征名仍对顺序敏感。主比较中，乱序填名的平均误差为 68.85，简单残差规则为 62.96。下一步应检验怎样让有实验依据的候选稳定进入比较。
+**中期要展示的能力**　给出目标、特征库、验收规则和两轮实验预算后，系统能自己提出候选、读取训练反馈、修订任务并提交合法配置。主实验混合闭环误差为 62.87，纯 LLM 为 68.71，纯规则为 62.96。相对纯规则只有一胜八平一负。答辩重点是解释每一步如何落实、哪一步确实改变了结果，以及人还负责哪些决定。
 
 ## 希望把哪件科研工作交给智能体
 
@@ -90,19 +90,40 @@
 
 这项对照说明，打乱顺序可以检出模型对呈现方式的依赖，直接填名也未消除这种依赖。现有结果支持把残差规则作为必须比较的强基线。尚未验证模型能在同一条件下稳定超越它。
 
+## 固定最强的一项，留一次机会给自主探索
+
+[主实验预设比较](../experiments/hybrid/protocol.md) · [两批报告](../experiments/hybrid/README.md) · [主实验逐轮证据](../experiments/hybrid/exploration.csv) · [追加诊断](../experiments/hybrid/plan_check.md)
+
+在每轮两个名额里，先保留与当前模型残差关联最强的一项，Task 只能从剩下的乱序菜单选另一项。两者平等接受相同检验。M01 既给出保留的模型，也把下一轮指令传给 Task。首轮通过的模型和反馈决定第二轮的实际输入，最终决定封存后才评分。每批五种提案和两种评议方式全部交叉，十个划分共 100 条路径，每条 110 次等效拟合。
+
+| 需要回答的问题 | 主实验结果 | 证据边界 |
+|---|---|---|
+| 保住最强候选有用吗？ | 混合闭环 62.87，纯 LLM 68.71，五胜四平一负 | 划分 25 同一父模型下，漏掉共掺的路径误差 106.46，保留共掺机会的路径为 70.72 |
+| 第二项交给 LLM 比简单策略好吗？ | 固定规则选模，混合 64.53，随机补位 68.89，直接取前二 62.96 | 对随机补位只有一胜七平两负，均值受划分 25 影响。对前二八平两负 |
+| Meta 改变了什么？ | 混合使用 Meta 后，第二轮有两次改变了提案，均值从 64.53 降到 62.87 | 全部组去重后有 20 次可自由选模，Meta 都同意验证均值最低者。两次改善来自候选变化 |
+| 工具执行成功等于制定了计划吗？ | 原 M00 十次只回“两个机制和依据”。结构化后有两条预测和一条验证指令，混合闭环为 62.54，纯 LLM 为 66.54 | 追加实验中混合首轮六次改变提案，最终只在划分 29 改变配置。仍有假设超出特征定义 |
+
+两批共 275 次真实模型生成，无格式重试或失败。验证侧按需读取哈希核对的训练结果，重复的模型调用在同批相同节点共享。保留[原计划回放](../experiments/hybrid/demo.html)和[修订计划回放](../experiments/hybrid/planned/demo.html)。两个版本里做科研决定的均为真实 Qwen3-8B 调用与确定性验证程序，计划格式的修订由人完成。
+
+### 现场用哪些记录检验框架
+
+1. **从问题到可执行实验。** 用修订版的 25 / HM，逐步检查 Task 和 Meta 的六次交互。观察第一轮分组否决、第二轮在新父模型上重新检验共掺、最终才揭示留出误差。切到 SM 看同一任务漏掉共掺的后果。
+2. **从反馈到具体变化。** 看主实验的 21 / HR 与 HM。父模型与可选特征相同，下一轮指令改变后，第二项由界面变为径向，最终留下总量。指令本身仍相当笼统，不能把这一次结果解释成模型预见了泛化误差。
+3. **让结论经得住反例。** 主实验的 27 和 28 都因径向被拒而保留候补。界面相对总量一次落后 1.78，一次领先 2.71。核对 27 的错误解释，再比较修订版 29 的实际新收益。展示前先说明环境给了哪些工具和约束。
+
 ## 到 1 月 6 日怎么推进
 
 原计划用 10–14 检验“总分与诊断”。本轮改为比较原框架、Cell-RSI、改进版和规则，未完成原定总分复验。旧版计划保留在[历史版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/blob/6a4d6451f8e214f22030213c507fde13b831f6fe/docs/midterm-plan.md)。10–14 已查看，只用于诊断和回放。新的验证须先记录问题、预算、比较方法和失败条件，另用未查看的划分或目标。
 
-**下一项可以检验的改进。** 保持每轮两个实验和原有拟合上限，第一项固定给训练残差信号最强的候选，第二项由 Task 提出互补假设，与规则直接取前两项比较。记录它带来的新增候选、验收、可选范围和最终误差。另行核验验证误差相近时的排序反转。以上是后续设想，本轮未测试。
+**接下来优先复核演示。** 在没有模型服务、没有网络的机器上演练两份回放。对每条改变最终配置的路径核查父模型、提案、拒绝原因及留出误差，标出模型解释中与数字冲突的句子。保留确定性基线。若再做补充实验，优先比较同一批真实检查下，正确的反馈和去掉指令的反馈能否稳定改变下一轮决策。
 
 按兴趣认领，支持多人协作，详见[协作说明](../CONTRIBUTING.md)。以下时间用于汇合结果。
 
 | 时间 | 开放任务 | 验收证据 |
 |---|---|---|
 | 12/29 | [#1 复核来源和下界](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/1) · [#2 复演闭环](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/2) | 课程来源、五次初始检查、一条从指令到结果的记录 |
-| 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) |
-| 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 两轮配对表、成本、失败、未查看数据上的后续方案 |
+| 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) · [混合提案与计划诊断](../experiments/hybrid/README.md) |
+| 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 两批回放与配对表、成本、零重试记录和解释错误清单 |
 | 1/3 | [#6 解释和人工介入](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/6) · [#7 可选的新波段复用](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | 错误解释核验、人工修改清单、同域新目标记录 |
 | 1/5 | [#8 交叉核验](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/8) | 确认每个结论能用脱敏记录复核，保留失败和反例 |
 | 1/6 | 中期答辩 | 展示一条真实闭环、一个失败、修正后的比较和仍不成立的主张 |
