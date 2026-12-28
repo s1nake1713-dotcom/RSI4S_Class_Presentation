@@ -43,3 +43,6 @@
 /experiments/correction/evidence/*.json text eol=lf
 /experiments/correction/*.csv text eol=lf
 /experiments/correction/demo.html text eol=lf
+/experiments/grounding/evidence/*.json text eol=lf
+/experiments/grounding/*.csv text eol=lf
+/experiments/grounding/demo.html text eol=lf
