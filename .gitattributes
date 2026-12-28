@@ -13,3 +13,6 @@
 /experiments/ablation/*.csv text eol=lf
 /experiments/position/evidence/*.json text eol=lf
 /experiments/position/*.csv text eol=lf
+/experiments/hybrid/evidence/*.json text eol=lf
+/experiments/hybrid/*.csv text eol=lf
+/experiments/hybrid/demo.html text eol=lf
