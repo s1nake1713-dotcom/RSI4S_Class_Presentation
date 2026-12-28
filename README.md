@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 把两个候选换个位置，Agent 还会做同一个实验吗？
+
+[正反序与证据引用实验](experiments/grounding/README.md) · [交互回放](experiments/grounding/demo.html) · [15 条配对记录](experiments/grounding/paired.csv) · [逐项预测](experiments/grounding/forecasts.csv)
+
+上轮 9 次选择全部通过验收，但固定选第二项也能做到。这次把同一对材料特征正反各摆一次，常规修订和要求引用实测与阈值各跑一遍。**在 9 条旧错误中，两组都只有 1 条换序后还选同一个特征。** 其余 8 条都跟着第二个位置走。
+
+要求引用后，选中合格项仍是 16/18，选中验证误差较低项从 10/18 变成 8/18。差别全部来自 E14。该例的最终留出误差更低，但引用时写反了改善量的符号，常规组跨次复跑也改过选择。先看 E01 的四个正确数字怎样导向错误判断，再用 E14 检查一次留出改善能支持多强的结论。
+
 ## 把错在哪里直接告诉 Agent，下一次实验会选得更好吗？
 
 [强制纠错的四组实验](experiments/correction/README.md) · [按案例交互回放](experiments/correction/demo.html) · [15 个案例配对表](experiments/correction/paired.csv) · [逐步预报](experiments/correction/forecasts.csv)
