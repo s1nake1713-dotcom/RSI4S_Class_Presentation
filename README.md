@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 换一个波段，记住旧失败能少走弯路吗？
+
+[结果和方法](experiments/memory/README.md) · [下载后离线回放](experiments/memory/demo.html) · [逐项验收](experiments/memory/attempts.csv) · [配对结果](experiments/memory/paired.csv)
+
+让 Meta 自己总结旧波段被拒的实验，再用相同预算预测邻近波段的发光强度。每组 40 项候选中，无记忆被拒 **15** 项，直接给历史表 **10** 项，只给总结 **9** 项，纯规则 **9** 项。七次在基础模型上直接加相邻层交互的失败，带历史的两组都避开了。
+
+**少被拒不保证最后预测更准。** 无记忆组的平均内部留出误差为 57.318，历史表和总结组均为 58.351，纯规则为 58.370。打开 30 号的第二轮，无记忆组试了元素总量并通过，两组带记忆的智能体都试了相邻层交互，未能通过，只能退回父模型。四组都用满预算，没有节省拟合次数。
+
 ## Meta 能纠正自己的判断，并让 Task 改变实验吗？
 
 [三批对照与复现](experiments/feedback/README.md) · [反转预测](experiments/feedback/demo.html) · [复核初稿](experiments/feedback/revision/demo.html) · [检验建议](experiments/feedback/action/demo.html)
