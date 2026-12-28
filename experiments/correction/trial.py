@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from functools import partial
 import json
+from math import isfinite
 import os
 from pathlib import Path
 from queue import Queue
@@ -20,6 +21,16 @@ from experiments.starter.audit import sources
 from experiments.verified import training as tr
 from .design import measurements, path
 from .policy import ARMS, HERE, SOURCE, identifier, models, source_cases
+
+
+base_validate = run.validate_action
+
+
+def validate_action(out, data, api):
+    base_validate(out, data, api)
+    if api["name"] in ("initial_plan","forecast_pair"):
+        if not all(isfinite(float(out[k])) for k in ("d1","d2")):
+            raise ValueError("Expected finite decimal changes")
 
 
 def definition(args):
@@ -202,4 +213,5 @@ if __name__ == "__main__":
     cli.add_argument("--out", type=Path)
     cli.add_argument("--workers", type=int, default=8)
     args = cli.parse_args()
+    run.validate_action = validate_action
     (run_batch if args.command == "run" else score)(args, source_cases())

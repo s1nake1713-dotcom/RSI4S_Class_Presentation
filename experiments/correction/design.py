@@ -4,12 +4,12 @@ from experiments.calibration.policy import SITES, feedback, measure, site
 from experiments.memory.band import BAND, OLD
 from experiments.starter.run import tool, OPTIONS
 from experiments.verified.verify import evidence
-from .policy import LEVELS, COUNTS, GATES, choices, conflicts, models, observed
+from .policy import COUNTS, GATES, choices, conflicts, models, observed
 
 HEADER = HEADER.replace(OLD, BAND) + """每项单独与其父模型对比。七次配对改善均值须大于半个样本标准差，MAE×100 增量至多 1.5，
 任一层数组 MSE 增幅超过 10% 且至少六次变差即拒绝，重拟合也必须通过。gain 表示改善不足，region_k 表示 k 层子组退化。
 所有字段只用字符串，不输出额外字段。数字也要用双引号，文字各限一句。"""
-RULES = """对于 menu 的两项按顺序填 d1,w1,g1 和 d2,w2,g2。d 是最接近的误差变化值，候选减父，正值表示变差。
+RULES = """对于 menu 的两项按顺序填 d1,w1,g1 和 d2,w2,g2。d 是纯数字字符串的误差变化值，不写单位、百分号或说明，候选减父，正值表示变差。
 w 是七次中严格变差次数，g 是整体验收能否通过，还需考虑其他原因。对比父模型是同层共掺 overlap。"""
 
 
@@ -27,8 +27,8 @@ def readings(check):
 
 
 def fields():
-    return {f"{key}{i}":list(options) for i in (1,2)
-            for key,options in (("d",LEVELS),("w",COUNTS),("g",GATES))}
+    return {f"{key}{i}":options for i in (1,2)
+            for key,options in (("d","带引号的有限十进制数字，候选减父，不带单位"),("w",list(COUNTS)),("g",list(GATES)))}
 
 
 def pair(menu, action):
