@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 让 Agent 预报具体数字，再给它看偏差，它会改判吗？
+
+[数值预测和独立核验的四组消融](experiments/calibration/README.md) · [六步离线回放](experiments/calibration/demo.html) · [逐项预测和偏差](experiments/calibration/forecasts.csv) · [按划分比较](experiments/calibration/paired.csv)
+
+32 号划分里，Agent 预测新增界面特征会让两层颗粒组误差上升 42.91%，七次都变差。实验只上升 0.58%，三次变差。独立 Verifier 把差距算出来交给它，Agent 却仍把预测评为“全对”。
+
+我们分别开关数值预测和核验反馈，运行了 40 条真实闭环。数值组更常猜对拒绝，却漏掉了更多能通过的实验。开启核验后，两个数值组的实际提案和最终选模在十个划分上完全相同，均只找回四个机会中的一个。分类组多找回两个，但其中一次在收到反馈前就已改选。**目前没有证据表明模型能稳定利用偏差修正假设。**
+
 ## 复试前先判断失败条件变没变，能选得更准吗？
 
 [三组结果与案例](experiments/forecast/README.md) · [六步离线回放](experiments/forecast/demo.html) · [逐项预测与修正](experiments/forecast/forecasts.csv) · [按划分比较](experiments/forecast/paired.csv)
