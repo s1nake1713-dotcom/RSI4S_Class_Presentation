@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 分开预测以后，Agent 能分辨两个新实验吗？
+
+[预测与排序消融报告](experiments/ranking/README.md) · [交互回放](experiments/ranking/demo.html) · [逐项预报](experiments/ranking/forecasts.csv) · [180 条路径](experiments/ranking/paths.csv)
+
+交换两个候选的位置后，模型对同一特征的数值预报完全稳定。继续追查却发现，**120 项新预报中的 11 个数字，逐项都与归档实验的实测值相同。** 即便分开调用、每次只给一个候选，它对不同的材料特征仍报出同一套数字。
+
+9 条旧错误正反各一次，LLM 排序下，联合与独立预测都选中 16/18 个合格实验。按登记预报选能达到 18/18，但 18 次全部依靠固定特征顺序破平局。只把这个顺序倒过来，事后复算就只剩 14/18。回放里可从 E01 的预报对照表追到最后的实验选择。
+
 ## 把两个候选换个位置，Agent 还会做同一个实验吗？
 
 [正反序与证据引用实验](experiments/grounding/README.md) · [交互回放](experiments/grounding/demo.html) · [15 条配对记录](experiments/grounding/paired.csv) · [逐项预测](experiments/grounding/forecasts.csv)
