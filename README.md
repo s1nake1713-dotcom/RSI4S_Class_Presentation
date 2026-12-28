@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 记准失败原因后，Agent 能找回值得重做的实验吗？
+
+[核验与复试的四组消融](experiments/retest/README.md) · [六步离线回放](experiments/retest/demo.html) · [逐条核对记忆](experiments/retest/recall.csv) · [逐划分结果](experiments/retest/paired.csv)
+
+上一轮被保留的三次成功复试都是规则自动选的。这次固定项避开旧失败，复试只能由 Task 自己提出。我们分别开关事实核验与复试权限，重新运行 40 条完整路径。
+
+核验后，Meta 在 20 条旧记录中答错的拒绝原因从 **9 条降到 2 条**。新波段有 4 条旧失败能通过，允许复试时，读原文的 Agent 找到 3 条、保留 2 条，读核验版的 Agent 找到 2 条、保留 1 条。核验提高了原因复述的准确度，仍没有证据说明它更会挑选复试机会。回放中的 35 和 39 号展示了复试通过后，留出误差向相反方向变化的两个例子。
+
 ## 换一个波段，记住旧失败能少走弯路吗？
 
 [结果和方法](experiments/memory/README.md) · [下载后离线回放](experiments/memory/demo.html) · [逐项验收](experiments/memory/attempts.csv) · [配对结果](experiments/memory/paired.csv)

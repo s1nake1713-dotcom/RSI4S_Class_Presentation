@@ -2,7 +2,7 @@
 
 2026 年 12 月 28 日更新，2027 年 1 月 6 日中期答辩。未完成的任务仍可按兴趣认领。
 
-[换波段检验失败经验](../experiments/memory/README.md) · [自我复核与建议对照](../experiments/feedback/README.md) · [完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[核验与复试消融](../experiments/retest/README.md) · [换波段检验失败经验](../experiments/memory/README.md) · [自我复核与建议对照](../experiments/feedback/README.md) · [完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
 **中期要展示的能力**　给出目标、特征库、验收规则和两轮实验预算后，系统能自己提出候选、读取训练反馈、修订任务并提交合法配置。在 20–29 的主实验中，混合闭环误差为 62.87，纯 LLM 为 68.71，纯规则为 62.96。相对纯规则只有一胜八平一负。答辩重点是解释每一步如何落实、哪一步确实改变了结果，以及人还负责哪些决定。
 
@@ -144,11 +144,28 @@
 
 **最后用 35 号检验能否直接屏蔽旧失败。** 同层共掺上加径向特征曾经被拒，换了波段后通过并保留。复试的 16 条旧失败中有 4 条在新波段合格。另有 4 份总结误报 MAE 超限。人仍负责确定任务、验收标准和候选空间。系统已能独立整理旧经验、提出并复核实验、按证据回退，经验本身仍需核验。不能据此宣称已能自主选题或已超过简单规则。
 
+## 核验之后，Agent 会主动复试吗？
+
+[机制消融](../experiments/retest/README.md) · [六步回放](../experiments/retest/demo.html) · [逐条核对旧失败](../experiments/retest/recall.csv) · [全程配对](../experiments/retest/paired.csv)
+
+上一轮三个被保留的旧失败全部由规则安排，无法说明模型会主动复试。为此，每轮把固定名额给旧波段未被拒的最强项，第二个名额由 Task 决定。四组使用同一目标和十份旧经验，每条七次全新在线决策、110 次等效拟合。每次核验只重建事实段，适用范围与复试计划沿用原文。
+
+| 条件 | 旧原因答错 | 主动复试 → 通过 → 保留 | 被拒候选 | 内部留出 MSE × 1000 |
+|---|---:|---:|---:|---:|
+| 原文，禁止复试 | 9/20 | 0 → 0 → 0 | 6/40 | 59.350 |
+| 原文，允许复试 | 9/20 | 11 → 3 → 2 | 12/40 | 59.991 |
+| 核验，禁止复试 | 2/20 | 0 → 0 → 0 | 6/40 | 59.844 |
+| 核验，允许复试 | 2/20 | 9 → 2 → 1 | 11/40 | 59.629 |
+
+**答辩可以按三个问题检查。** 第一，程序核对过的事实，Meta 能复述正确吗？看 38 号，事实段正确，模型仍把子组退化误判为 MAE 超限。第二，取消强制复试后，Agent 还能发现有价值的候选吗？看 35 号，Task 主动选了径向分布，核验允许组比核验禁止组的留出误差低 2.35。第三，训练验收通过就值得采用吗？看 39 号，原文组额外复试并保留径向分布，留出误差反而高了 3.62。
+
+允许复试的两组中，核验组少找回一个有效机会，最终配置九次相同。核验后开放复试相对禁止复试，平均留出误差降低 0.215，三胜六平一负，同时多拒五个候选。四组均未超过固定总量加同层共掺的 58.386。该波段在上轮已查看，本轮只用于分析机制。系统能读回证据并自主选择复试，仍需验证它会不会识别哪些失败条件在新任务里已经改变。
+
 ## 到 1 月 6 日怎么推进
 
 原计划用 10–14 检验“总分与诊断”。本轮改为比较原框架、Cell-RSI、改进版和规则，未完成原定总分复验。旧版计划保留在[历史版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/blob/6a4d6451f8e214f22030213c507fde13b831f6fe/docs/midterm-plan.md)。10–14 已查看，只用于诊断和回放。新的验证须先记录问题、预算、比较方法和失败条件，另用未查看的划分或目标。
 
-**接下来优先复核演示。** 在没有模型服务和网络的机器上，按“同一任务内纠错、跨波段带入经验、复试旧失败”的顺序演练。核对两条改变最终配置的路径，复查 30、35、37、39 号的 MAE 误述。保留确定性基线。后续实验可以给每条经验附上可核对的拒绝字段和数字，检验能否纠正误述，同时保留有效复试。
+**接下来优先复核演示。** 在没有模型服务和网络的机器上，先复演一次完整提案和验收，再切换到复试消融的 35、38、39 号，分别展示一次真实收益、一次误解和一次训练与留出结论冲突。保留固定方案对照，以及同一批记录上两个机制的单独比较。
 
 按兴趣认领，支持多人协作，详见[协作说明](../CONTRIBUTING.md)。以下时间用于汇合结果。
 
@@ -157,7 +174,7 @@
 | 12/29 | [#1 复核来源和下界](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/1) · [#2 复演闭环](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/2) | 课程来源、五次初始检查、一条从指令到结果的记录 |
 | 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) · [混合提案与计划诊断](../experiments/hybrid/README.md) |
 | 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 核验各批回放、成本、建议批划分 34 的一次重试及解释错误清单 |
-| 已完成 | [#7 新波段复用](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | [四组 40 条完整路径、拒绝与复试、额外归纳成本](../experiments/memory/README.md) |
+| 已完成 | [#7 新波段复用和机制消融](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | [原始记忆对照](../experiments/memory/README.md) · [核验与复试四组消融](../experiments/retest/README.md) |
 | 1/3 | [#6 解释和人工介入](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/6) | 错误解释核验、人工修改清单、区分记忆与重新训练 |
 | 1/5 | [#8 交叉核验](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/8) | 确认每个结论能用脱敏记录复核，保留失败和反例 |
 | 1/6 | 中期答辩 | 展示一条真实闭环、一个失败、修正后的比较和仍不成立的主张 |
