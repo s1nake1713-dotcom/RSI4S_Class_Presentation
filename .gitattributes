@@ -9,3 +9,5 @@
 /results/** -text whitespace=cr-at-eol
 /experiments/verified/evidence/**/*.json text eol=lf
 /experiments/verified/paired.csv text eol=lf
+/experiments/ablation/evidence/*.json text eol=lf
+/experiments/ablation/*.csv text eol=lf

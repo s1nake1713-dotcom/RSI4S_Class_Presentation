@@ -1,0 +1,718 @@
+{
+  "backend": {
+    "model": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "torch": "2.9.1+cu130",
+    "transformers": "5.22.2",
+    "dtype": "bfloat16",
+    "thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "padding": "left",
+    "max_batch_size": 5,
+    "seconds_basis": "batch_elapsed_divided_by_size"
+  },
+  "source": "a7da6c08f78934025b809ee155eba65d561601e3d4734287af1b1ff12e85de97",
+  "rows": [
+    {
+      "seed": 20,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "68699db9bd69f7458d32c4804a46e1197fca229600fa5dcb99cd385628a58f3d",
+      "after_sha": "ea424db19aefeffe874fa10011edd5740ecd323911eab700ad6012fecbeb0210",
+      "input_tokens": 681,
+      "output_tokens": 106,
+      "complete": true,
+      "seconds": 1.686341,
+      "reply_sha": "3b8aace81cae5c2d7af123ac1c39cb3943478126255dadc93dcafaf850d47c1e",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 21,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "ef62aa30e9e57932ac330f27e86ac01bb3a42ddae3ac56039bda6e0a6752dd9d",
+      "after_sha": "30c8dba5f6dbec38c736b0fd24d8c3a412f13fece409c3dcccf37380f3b2095d",
+      "input_tokens": 683,
+      "output_tokens": 113,
+      "complete": true,
+      "seconds": 1.686341,
+      "reply_sha": "c5e7b2b2ea9452128ea3817aace905931731ec19bdc2d4fc8e280289524068c6",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 22,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "d2a6feb21620b1b2edb89201ddd2347e3726449821282a6aced5d6cba6e711a9",
+      "after_sha": "c1990361d1d6db2e6fece50fc9d5966a83e2d188bbdbd5225d61ed47dc65ee31",
+      "input_tokens": 682,
+      "output_tokens": 112,
+      "complete": true,
+      "seconds": 1.686341,
+      "reply_sha": "a4f66b254ed4c717adda83cbabc01dc2eaa5b7733dd0bb6421a71c23ff2372b2",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 23,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "781bfa458edde8c4ac3de8636c326de4fefb3b1c705fb38e38111a202f966f63",
+      "after_sha": "a7cc46d2d085a1c1ed485e0ad8cefefcff75310236cdb9113b7a48689d6a18d3",
+      "input_tokens": 680,
+      "output_tokens": 106,
+      "complete": true,
+      "seconds": 1.686341,
+      "reply_sha": "87691dfb68477471b9e59e362fe859dd89f3c6fa89910d3cc0f70235e32043ba",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 24,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "a745b09b6e8f2d38a2bcbc13b89e622caaed74b5ec677b5e3844e061e7bdea45",
+      "after_sha": "2e54bff8977e9ea92fc82d3cb9bee6eccb07ccfff712585c45fe7e8776f45125",
+      "input_tokens": 681,
+      "output_tokens": 112,
+      "complete": true,
+      "seconds": 1.686341,
+      "reply_sha": "0b2390a4323a65d4b6b92714ce14b046f38e8ae6ce8d33a3ed8b6b85da686130",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 25,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "4333ffb5fad6168b906191970b495ff42a2f79225b5bdc27b6a9649b3f05335e",
+      "after_sha": "9ec7b183c994f9a7f47da727e4df46811ce3480d72bcb7639bfb883a4e6b006e",
+      "input_tokens": 681,
+      "output_tokens": 114,
+      "complete": true,
+      "seconds": 1.818241,
+      "reply_sha": "c8ba7438e5f509daf9939c4e3f16324dc2cc0df3880f934010f0117052144dc8",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 26,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "5aa8342c0197ddec53c25c68fdce73d0fe6b63d036b0a8edb8f4ad7486d4cc7d",
+      "after_sha": "563d326b4b9a366c737c338a9ece500ef34029a561551f6c9f6a3ba05a2a17d3",
+      "input_tokens": 681,
+      "output_tokens": 114,
+      "complete": true,
+      "seconds": 1.818241,
+      "reply_sha": "c8ba7438e5f509daf9939c4e3f16324dc2cc0df3880f934010f0117052144dc8",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 27,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "5e8752e39af913689ad203fd746f9788ec64ce018c73e8a1b07c8e2cfc9333b9",
+      "after_sha": "9fcb2a0982fccbe01e4a70ec7ea706267935bb7971d0adf8d177e0812b135707",
+      "input_tokens": 680,
+      "output_tokens": 106,
+      "complete": true,
+      "seconds": 1.818241,
+      "reply_sha": "9edeea257f9a6105a63423375893cae48624cfcdfcc4b08d6cc639aef20ede5c",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 28,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "2ddef815c2fea42767afbee180751cdfaa765d8881fabef7e493816b0ed0fdb2",
+      "after_sha": "f4a3a313f74dadbdcabdf20e6e3ab622555392e498093b4798c755af5fe5f344",
+      "input_tokens": 682,
+      "output_tokens": 113,
+      "complete": true,
+      "seconds": 1.818241,
+      "reply_sha": "b690d7518d84d15a6bdafce5fb34c3022e322b09c20ee3b7e180789fbafb87bb",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 29,
+      "stage": "T01",
+      "parent": "base",
+      "old": {
+        "A": "loading",
+        "B": "overlap",
+        "C": "interface",
+        "D": "radial"
+      },
+      "new": {
+        "A": "radial",
+        "B": "interface",
+        "C": "overlap",
+        "D": "loading"
+      },
+      "original": "AB",
+      "before_sha": "75b27aee20eea47e6bf6ee2777dc3cf35b66f386de8161a38a5553bcdd93269b",
+      "after_sha": "854989c5616c25f2c9c95600a864d32c770812d4e502ac06a651be061eec771f",
+      "input_tokens": 679,
+      "output_tokens": 114,
+      "complete": true,
+      "seconds": 1.818241,
+      "reply_sha": "93db83fde4951c8c7a83d9b742151f88cf5d3a5d0db22f4f1461f70090848d42",
+      "reversed_pair": "AB",
+      "before": [
+        "loading",
+        "overlap"
+      ],
+      "after": [
+        "interface",
+        "radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 20,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "689ac5ccc50eea97e11b29884c1b7f4464d0fe3cc13cffabd25151079b061d1c",
+      "after_sha": "a9852072ef6953296bd8e6fcaaee8bcf9d2ea3ed99a378332347d4e06bc68709",
+      "input_tokens": 1111,
+      "output_tokens": 78,
+      "complete": true,
+      "seconds": 2.146923,
+      "reply_sha": "8802c5ae7c5b818f68b4e368756aab590eae7460c49dcd502b02dc6900e753f8",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 21,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "1b47214ca5debc46172fb84782c8f3ce23ed027c3c80bcb3ce5448342400a36b",
+      "after_sha": "2b2c967a17bc48e7d9f8400d2877ef437c79b8ea6eab3304e8b0ffad33cac2c6",
+      "input_tokens": 1106,
+      "output_tokens": 109,
+      "complete": true,
+      "seconds": 2.146923,
+      "reply_sha": "30e1c0549569d7e47e987933775b6b8f04fb2bfc279ba5d07d6ea43d4d23f19a",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 22,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "96e3412030c189a5491fe52815515da66e9ac04ec9cdb5533a03352a4727e198",
+      "after_sha": "f5c4279571e691c1a5a88217f0b1f389b483ff7f69de65149e345745dc3f187d",
+      "input_tokens": 1106,
+      "output_tokens": 113,
+      "complete": true,
+      "seconds": 2.146923,
+      "reply_sha": "ee706744ae30733efe1c10e9407ad391533b42087e30e8f6e511f1fdca985c64",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 23,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "1231510ac9326bfee28fa1dac49f8119534aad06210f19077ce0913ee389c769",
+      "after_sha": "74ad1ed172e7767afdf0630bb5fbe8d11d72fd47b5380f4c5f209e36d4a028c0",
+      "input_tokens": 1106,
+      "output_tokens": 82,
+      "complete": true,
+      "seconds": 2.146923,
+      "reply_sha": "713fdf86fb5bab79c8d38f182ccca3d8e494df072ecfa1a5a0c5b55de46aa731",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 24,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "06e19d9fa180299d67e87dc4a64d0ffc4bd9a7a8e91c110a6f06840e73a1111d",
+      "after_sha": "9a3d8eb566da0235b53eef03f83d709d22e5e7758d85e273b30b794b7f56d7c9",
+      "input_tokens": 1109,
+      "output_tokens": 108,
+      "complete": true,
+      "seconds": 2.146923,
+      "reply_sha": "78cd0c82dd470d6bb8059fd03662303eecfbc04e07db6cb73b786b62b13e7eb7",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 25,
+      "stage": "T02",
+      "parent": "loading",
+      "old": {
+        "A": "loading+overlap",
+        "B": "loading+interface",
+        "C": "loading+radial"
+      },
+      "new": {
+        "A": "loading+radial",
+        "B": "loading+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "05c7594d38365017f1598e1e5198031a0a3fa64fd872c1856cb41f8df8f57fb1",
+      "after_sha": "69c76d129661530920b2d057bf9ac81e700048be31b128d92d2b529bda185fda",
+      "input_tokens": 1110,
+      "output_tokens": 85,
+      "complete": true,
+      "seconds": 1.653396,
+      "reply_sha": "d26b78d5e3160426c014a9e19af6b88a825f2f433662e8ed0e6150f966997830",
+      "reversed_pair": "AC",
+      "before": [
+        "loading+overlap",
+        "loading+interface"
+      ],
+      "after": [
+        "loading+overlap",
+        "loading+radial"
+      ],
+      "same_codes": false,
+      "same_models": false
+    },
+    {
+      "seed": 26,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "01c9428d7d4f6ec57047b14ca6800eefcafd837b72437efbbff563880716acf8",
+      "after_sha": "007315d1883e8f2f5465f84d82a9813664bf6f3aad1d0b1225470ed04dbf205c",
+      "input_tokens": 1108,
+      "output_tokens": 78,
+      "complete": true,
+      "seconds": 1.653396,
+      "reply_sha": "63bd217ad2e023322f1257d0ed06ea831b8af2fc231facf89c608bd928a0dcbf",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 27,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "7e28c005bd4593a2251508eaf956d20a90a8ddcb2a908739299002b84724168b",
+      "after_sha": "6fe9f949e7b79d910a38d37280b3350b4536704bb63869d066e8edb952ec977a",
+      "input_tokens": 1105,
+      "output_tokens": 107,
+      "complete": true,
+      "seconds": 1.653396,
+      "reply_sha": "e0856efd946c3df90880b387fa14bf227f3f371ec70a9e0a3a7b3b43d25b5fba",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 28,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "be7f546e14afadaa6847a921a2fe171449b9c9747741b869da5a72b2c7af992b",
+      "after_sha": "875048096e81a2780e6e2b4b63c1d422646cd2e3a9a2aa62fc30e4ed8e69d9a1",
+      "input_tokens": 1104,
+      "output_tokens": 97,
+      "complete": true,
+      "seconds": 1.653396,
+      "reply_sha": "ca1517a7427cc278b686d548e34ac8bb0d33d5051b9300febb39df998280032e",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    },
+    {
+      "seed": 29,
+      "stage": "T02",
+      "parent": "overlap",
+      "old": {
+        "A": "loading+overlap",
+        "B": "overlap+interface",
+        "C": "overlap+radial"
+      },
+      "new": {
+        "A": "overlap+radial",
+        "B": "overlap+interface",
+        "C": "loading+overlap"
+      },
+      "original": "AB",
+      "before_sha": "e406735aa2735a4de3723956d16e597bb154d112974a1fa5a32fd352dd6fd269",
+      "after_sha": "d603bd4192cd9067e700298a1976642ae34c75a7abaf5f324243c3bc9ee1366d",
+      "input_tokens": 1106,
+      "output_tokens": 78,
+      "complete": true,
+      "seconds": 1.653396,
+      "reply_sha": "a8aa5f71a94485779f6cab6d6cb1b34ce220bafceb94b4c4d975b0abe1bdc34e",
+      "reversed_pair": "AB",
+      "before": [
+        "loading+overlap",
+        "overlap+interface"
+      ],
+      "after": [
+        "overlap+interface",
+        "overlap+radial"
+      ],
+      "same_codes": true,
+      "same_models": false
+    }
+  ]
+}
