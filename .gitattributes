@@ -49,3 +49,6 @@
 /experiments/ranking/evidence/*.json text eol=lf
 /experiments/ranking/*.csv text eol=lf
 /experiments/ranking/demo.html text eol=lf
+/experiments/exposure/evidence/*.json text eol=lf
+/experiments/exposure/*.csv text eol=lf
+/experiments/exposure/demo.html text eol=lf
