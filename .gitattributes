@@ -28,3 +28,6 @@
 /experiments/feedback/action/evidence/*.json text eol=lf
 /experiments/feedback/action/*.csv text eol=lf
 /experiments/feedback/action/demo.html text eol=lf
+/experiments/memory/evidence/*.json text eol=lf
+/experiments/memory/*.csv text eol=lf
+/experiments/memory/demo.html text eol=lf
