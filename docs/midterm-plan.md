@@ -2,9 +2,9 @@
 
 2026 年 12 月 28 日更新，2027 年 1 月 6 日中期答辩。未完成的任务仍可按兴趣认领。
 
-[完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
+[自我复核与建议对照](../experiments/feedback/README.md) · [完整流程演示](../experiments/hybrid/planned/demo.html) · [混合提案与两批结果](../experiments/hybrid/README.md) · [候选顺序与代号](../experiments/position/README.md) · [提案与选模消融](../experiments/ablation/README.md) · [三框架复跑与方法](../experiments/verified/README.md) · [逐划分对照表](../experiments/verified/paired.csv) · [两轮决策记录](../experiments/verified/evidence) · [认领任务](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
-**中期要展示的能力**　给出目标、特征库、验收规则和两轮实验预算后，系统能自己提出候选、读取训练反馈、修订任务并提交合法配置。主实验混合闭环误差为 62.87，纯 LLM 为 68.71，纯规则为 62.96。相对纯规则只有一胜八平一负。答辩重点是解释每一步如何落实、哪一步确实改变了结果，以及人还负责哪些决定。
+**中期要展示的能力**　给出目标、特征库、验收规则和两轮实验预算后，系统能自己提出候选、读取训练反馈、修订任务并提交合法配置。在 20–29 的主实验中，混合闭环误差为 62.87，纯 LLM 为 68.71，纯规则为 62.96。相对纯规则只有一胜八平一负。答辩重点是解释每一步如何落实、哪一步确实改变了结果，以及人还负责哪些决定。
 
 ## 希望把哪件科研工作交给智能体
 
@@ -111,11 +111,27 @@
 2. **从反馈到具体变化。** 看主实验的 21 / HR 与 HM。父模型与可选特征相同，下一轮指令改变后，第二项由界面变为径向，最终留下总量。指令本身仍相当笼统，不能把这一次结果解释成模型预见了泛化误差。
 3. **让结论经得住反例。** 主实验的 27 和 28 都因径向被拒而保留候补。界面相对总量一次落后 1.78，一次领先 2.71。核对 27 的错误解释，再比较修订版 29 的实际新收益。展示前先说明环境给了哪些工具和约束。
 
+## 新划分 30–39 · 一条研究建议怎样影响后续实验
+
+[三批数据和复现](../experiments/feedback/README.md) · [核对预测](../experiments/feedback/demo.html) · [自我复核](../experiments/feedback/revision/demo.html) · [具体建议](../experiments/feedback/action/demo.html)
+
+过往的评议只见分数，无法直接核对 Task 事前的判断。现在我们让 Task 在实验前登记误差方向，验证器返回实测，Meta 先评议再复核，Task 收到经过检查的反馈后实际做下一次实验。三批 140 条路径，398 次真实生成。以下三件事各有独立证据。
+
+| 检查对象 | 现场可复核的现象 | 结论边界 |
+|---|---|---|
+| 初判是否依据预测 | 只反转预测，保留分数。原始评议 20 次都回答反驳，知道实测方向后 2/10 组正反都对 | 常量回答也能在 20 道题里答对一半 |
+| 模型能否改正自己的初稿 | 同一批初稿下，逐项重审正反都对 8/10，普通重审为 5/10。划分 30 可见模型把下降误读为上升后改正 | 程序提供实测方向，两组重审下一轮指令逐字相同，留出均为 61.328 |
+| 改变建议能否改变最终提交 | 建议具体特征后 8/10 采纳，其中 2 次原本就会选，6 次确实换了提案，10 次最终配置均未改变 | 六次改选都在同一种菜单顺序下，四次候选被拒，两次合格但验证误差较高 |
+
+新划分上的纯规则基线为 60.221，纯 LLM 为 60.486，上一版混合闭环为 61.321。两轮全程的研究工作可以在指定范围内完成，现有证据支持改进判断核对流程，尚未显示更低的材料预测误差。
+
+**答辩优先展示同一批内部的对照。** 先用 25 / HM 看完整过程，再用复核批 30 看同一份初稿如何被纠正。建议批 30 展示改变实验却得到相同最终配置的原因。三批使用相同开发划分，但分别重新生成，每批都应从自己的首轮预测读起。
+
 ## 到 1 月 6 日怎么推进
 
 原计划用 10–14 检验“总分与诊断”。本轮改为比较原框架、Cell-RSI、改进版和规则，未完成原定总分复验。旧版计划保留在[历史版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/blob/6a4d6451f8e214f22030213c507fde13b831f6fe/docs/midterm-plan.md)。10–14 已查看，只用于诊断和回放。新的验证须先记录问题、预算、比较方法和失败条件，另用未查看的划分或目标。
 
-**接下来优先复核演示。** 在没有模型服务、没有网络的机器上演练两份回放。对每条改变最终配置的路径核查父模型、提案、拒绝原因及留出误差，标出模型解释中与数字冲突的句子。保留确定性基线。若再做补充实验，优先比较同一批真实检查下，正确的反馈和去掉指令的反馈能否稳定改变下一轮决策。
+**接下来优先复核演示。** 在没有模型服务、没有网络的机器上演练两份回放。对每条改变最终配置的路径核查父模型、提案、拒绝原因及留出误差，标出模型解释中与数字冲突的句子。保留确定性基线。去掉上轮记录和屏蔽评议的对照已完成。下一步值得检查的是，当固定项确实有被否决的风险时，智能体能否提前挑出有效的备选。
 
 按兴趣认领，支持多人协作，详见[协作说明](../CONTRIBUTING.md)。以下时间用于汇合结果。
 
@@ -123,7 +139,7 @@
 |---|---|---|
 | 12/29 | [#1 复核来源和下界](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/1) · [#2 复演闭环](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/2) | 课程来源、五次初始检查、一条从指令到结果的记录 |
 | 已完成 | [#3 判断与强制选择](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/3) · [#4 等预算对照](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/4) | [十划分、六组消融、顺序检查与失败分析](../experiments/ablation/README.md) · [独立随机化与填名对照](../experiments/position/README.md) · [混合提案与计划诊断](../experiments/hybrid/README.md) |
-| 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 两批回放与配对表、成本、零重试记录和解释错误清单 |
+| 12/31 | [#5 独立复算与冻结](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/5) | 核验各批回放、成本、建议批划分 34 的一次重试及解释错误清单 |
 | 1/3 | [#6 解释和人工介入](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/6) · [#7 可选的新波段复用](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/7) | 错误解释核验、人工修改清单、同域新目标记录 |
 | 1/5 | [#8 交叉核验](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues/8) | 确认每个结论能用脱敏记录复核，保留失败和反例 |
 | 1/6 | 中期答辩 | 展示一条真实闭环、一个失败、修正后的比较和仍不成立的主张 |

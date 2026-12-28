@@ -19,3 +19,12 @@
 /experiments/hybrid/planned/evidence/*.json text eol=lf
 /experiments/hybrid/planned/*.csv text eol=lf
 /experiments/hybrid/planned/demo.html text eol=lf
+/experiments/feedback/evidence/*.json text eol=lf
+/experiments/feedback/*.csv text eol=lf
+/experiments/feedback/demo.html text eol=lf
+/experiments/feedback/revision/evidence/*.json text eol=lf
+/experiments/feedback/revision/*.csv text eol=lf
+/experiments/feedback/revision/demo.html text eol=lf
+/experiments/feedback/action/evidence/*.json text eol=lf
+/experiments/feedback/action/*.csv text eol=lf
+/experiments/feedback/action/demo.html text eol=lf

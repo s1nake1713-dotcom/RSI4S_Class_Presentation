@@ -6,6 +6,16 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## Meta 能纠正自己的判断，并让 Task 改变实验吗？
+
+[三批对照与复现](experiments/feedback/README.md) · [反转预测](experiments/feedback/demo.html) · [复核初稿](experiments/feedback/revision/demo.html) · [检验建议](experiments/feedback/action/demo.html)
+
+在 MAT_05 的新开发划分 30–39 上，Task 先登记一项特征能否降低验证误差。我们保留真实分数，只把预测反过来再问一次。原始 Meta 对 20 道题全部回答“反驳”。
+
+追加实验让 Meta 看到同一份初稿和实测方向。普通重审有 5/10 个划分正反两题都答对，要求先分别写出“当时预测什么”和“实际发生什么”后达到 **8/10**。两种重审的下一轮指令却逐字相同。进一步让 Meta 从可做的实验中点名建议一项，Task 改选了 **6/10** 次，最终配置改变 **0/10** 次。三次实验分别检验了判断、行动和最终收益。
+
+**现场演示**　下载第二个回放文件，选择划分 30。观察模型如何把误差从 112.61 到 110.22 误读成上升，又如何在逐项复核中纠正。打开第三个回放，查看替换建议后哪些实验真的发生了变化。各批独立生成，全部页面可单独离线打开。
+
 ## 每轮只能试两项，怎样让智能体用好这两个名额？
 
 **[下载后离线逐步演示](experiments/hybrid/planned/demo.html)** · [主实验回放](experiments/hybrid/demo.html) · [两批完整结果与复现](experiments/hybrid/README.md) · [每个候选的去向](experiments/hybrid/exploration.csv)
