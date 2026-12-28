@@ -1,0 +1,478 @@
+<style>
+#ucd-panel {
+  container: ucd / inline-size;
+  color: #142f2c;
+  background: #fff;
+  border: 1px solid #dfe6e3;
+  border-radius: 18px;
+  font: 14px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  --ucd-accent: #007b68;
+  --ucd-line: #dfe6e3;
+  --ucd-muted: #536e69;
+  --ucd-yb: #008776;
+  --ucd-nd: #e5a13a;
+  --ucd-er: #546eab;
+  --ucd-rest: #dceae6;
+}
+#ucd-panel *, #ucd-panel *::before { box-sizing: border-box; }
+#ucd-panel .ucd-card { min-width: 0; margin: 0; padding: 20px 22px; border: 0; }
+#ucd-panel .ucd-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#ucd-panel .ucd-title { margin: 0; color: inherit; font: 700 19px/1.4 system-ui, "Microsoft YaHei", sans-serif; }
+#ucd-panel .ucd-note { margin: 3px 0 0; font-size: 12px; color: var(--ucd-muted); }
+#ucd-panel .ucd-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+#ucd-panel button {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  width: auto; min-height: 34px; margin: 0; padding: 6px 12px; white-space: nowrap;
+  background: #fff; color: #164d45; border: 1px solid #cfded9; border-radius: 8px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: none;
+}
+#ucd-panel button:enabled:hover { border-color: var(--ucd-accent); background: #eef9f5; }
+#ucd-panel button:disabled { opacity: .48; cursor: default; }
+#ucd-panel button:focus-visible, #ucd-panel input:focus-visible, #ucd-panel select:focus-visible { outline: 2px solid #008776; outline-offset: 2px; }
+#ucd-panel .ucd-primary { color: #fff; background: var(--ucd-accent); border-color: var(--ucd-accent); }
+#ucd-panel .ucd-primary:enabled:hover { background: #005f50; }
+#ucd-panel .ucd-work { display: grid; grid-template-columns: 29% minmax(0, 1fr); gap: 24px; margin: 18px 0 16px; }
+#ucd-panel .ucd-view {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 6px;
+  padding: 12px 14px; margin: 0; border-radius: 12px; background: #f5f9f7;
+}
+#ucd-panel .ucd-meta { color: #346359; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+#ucd-panel .ucd-chart {
+  display: grid; place-items: center; min-height: 172px; margin: auto 0;
+  background: radial-gradient(#d9e7e3 .85px, transparent 1px) center / 13px 13px;
+}
+#ucd-panel .ucd-chart svg { display: block; width: 100%; height: 182px; max-height: none; }
+#ucd-panel .ucd-key { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px 12px; font-size: 12px; }
+#ucd-panel .ucd-key span::before, #ucd-panel .ucd-dot::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px;
+  vertical-align: 1px; border-radius: 50%; background: var(--ucd-color);
+}
+#ucd-panel .ucd-yb { --ucd-color: var(--ucd-yb); }
+#ucd-panel .ucd-nd { --ucd-color: var(--ucd-nd); }
+#ucd-panel .ucd-er { --ucd-color: var(--ucd-er); }
+#ucd-panel .ucd-rest { --ucd-color: #c6dcd5; }
+#ucd-panel .ucd-editor { min-width: 0; }
+#ucd-panel .ucd-editor strong, #ucd-panel .ucd-view strong { font-size: 14px; font-weight: 650; color: inherit; }
+#ucd-panel .ucd-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 9px 0 5px; background: none; }
+#ucd-panel .ucd-table th, #ucd-panel .ucd-table td {
+  border: 0; padding: 5px 6px; color: inherit; text-align: center;
+  background: none; white-space: nowrap; font-size: 13px; font-weight: 550; vertical-align: middle;
+}
+#ucd-panel .ucd-table th:first-child { width: 13%; text-align: left; }
+#ucd-panel .ucd-table thead th { padding-bottom: 8px; color: var(--ucd-muted); font-size: 12px; }
+#ucd-panel .ucd-table tbody tr { border-top: 1px solid #edf1ef; background: none; }
+#ucd-panel .ucd-table tbody tr:focus-within { background: #f0faf6; }
+#ucd-panel .ucd-table input {
+  appearance: textfield; display: block; min-width: 0; width: 100%; height: 36px;
+  border: 1px solid var(--ucd-line); border-radius: 7px; padding: 0 4px; margin: 0;
+  color: #142f2c; background: #fff; font: inherit; font-size: 14px; text-align: center; box-shadow: none;
+}
+#ucd-panel input::-webkit-inner-spin-button, #ucd-panel input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+#ucd-panel input[aria-invalid="true"] { border-color: #bd6b14; background: #fff6e6; }
+#ucd-panel .ucd-error { color: #9a4b05; font-size: 13px; font-weight: 600; margin-top: 6px; }
+#ucd-panel .ucd-error:empty { display: none; }
+#ucd-panel .ucd-result { padding-top: 15px; border-top: 1px solid var(--ucd-line); gap: 16px; }
+#ucd-panel .ucd-scores { display: flex; align-items: center; gap: clamp(14px, 3.3cqw, 40px); }
+#ucd-panel .ucd-scores div { min-width: 0; color: var(--ucd-muted); font-size: 12px; }
+#ucd-panel .ucd-scores b { display: block; font-size: 24px; line-height: 1.4; font-weight: 650; color: #142f2c; overflow-wrap: anywhere; }
+#ucd-panel #ucd-now { color: var(--ucd-accent); }
+#ucd-panel #ucd-delta[data-ucd-sign="up"] { color: var(--ucd-accent); }
+#ucd-panel #ucd-delta[data-ucd-sign="down"] { color: #a2600d; }
+#ucd-panel .ucd-search-row { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--ucd-line); }
+#ucd-panel #ucd-range {
+  width: auto; min-height: 34px; border: 1px solid #cfded9; border-radius: 8px;
+  padding: 5px 8px; background: #fff; color: inherit; font: inherit; font-size: 13px;
+}
+#ucd-panel #ucd-choices:not(:empty) { margin-top: 12px; color: var(--ucd-muted); font-size: 13px; }
+#ucd-panel .ucd-ranks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 8px; }
+#ucd-panel .ucd-option {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px;
+  padding: 10px 12px; background: #f5f9f7; border-radius: 9px; overflow-wrap: anywhere;
+}
+#ucd-panel .ucd-option b { color: #142f2c; }
+#ucd-panel .ucd-option button { grid-column: 2; grid-row: 1 / 3; }
+@container ucd (max-width: 840px) {
+  #ucd-panel .ucd-ranks { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  #ucd-panel .ucd-option { padding: 7px 10px; }
+}
+@container ucd (max-width: 775px) {
+  #ucd-panel .ucd-card { padding: 15px; }
+  #ucd-panel .ucd-work { gap: 14px; grid-template-columns: 31% minmax(0, 1fr); }
+  #ucd-panel .ucd-scores { justify-content: space-between; width: 100%; }
+  #ucd-panel .ucd-table th, #ucd-panel .ucd-table td { padding-inline: 3px; }
+}
+@container ucd (max-width: 620px) {
+  #ucd-panel .ucd-work { grid-template-columns: minmax(0, 1fr); }
+  #ucd-panel .ucd-chart { min-height: 128px; }
+  #ucd-panel .ucd-chart svg { height: 140px; }
+  #ucd-panel .ucd-view { padding: 10px 13px; }
+  #ucd-panel .ucd-actions { width: 100%; }
+  #ucd-panel .ucd-actions button { flex: 1; min-height: 38px; padding: 6px 8px; }
+  #ucd-panel .ucd-editor .ucd-actions { width: auto; }
+  #ucd-panel .ucd-table input { font-size: 16px; height: 40px; }
+  #ucd-panel .ucd-scores b { font-size: clamp(16px, 5cqw, 23px); }
+  #ucd-panel .ucd-table thead th { font-size: 11px; }
+}
+@container ucd (max-width: 370px) {
+  #ucd-panel .ucd-card { padding: 12px 9px; }
+  #ucd-panel .ucd-dot::before { display: none; }
+  #ucd-panel .ucd-table th, #ucd-panel .ucd-table td { padding-inline: 2px; }
+  #ucd-panel .ucd-actions button { font-size: 12px; padding-inline: 5px; }
+  #ucd-panel .ucd-scores { gap: 6px; }
+}
+</style>
+<div id="ucd-panel" role="region" aria-labelledby="ucd-title">
+  <fieldset class="ucd-card" disabled>
+    <div class="ucd-row">
+      <div>
+        <h3 class="ucd-title" id="ucd-title">颗粒配方试算</h3>
+        <p class="ucd-note">从合成示例开始，修改参数即可查看模型预测。</p>
+      </div>
+      <div class="ucd-actions" role="group" aria-label="载入合成配方">
+        <button type="button" id="ucd-split">三层分掺</button>
+        <button type="button" id="ucd-mixed">双层共掺</button>
+      </div>
+    </div>
+    <div class="ucd-work">
+      <figure class="ucd-view">
+        <div class="ucd-row">
+          <strong>颗粒截面</strong><span id="ucd-meta" class="ucd-meta"></span>
+        </div>
+        <div class="ucd-chart" id="ucd-chart"></div>
+        <figcaption>
+          <div class="ucd-key">
+            <span class="ucd-yb">Yb</span><span class="ucd-nd">Nd</span>
+            <span class="ucd-er">Er</span><span class="ucd-rest">其余</span>
+          </div>
+          <p class="ucd-note" style="text-align:center">环宽表示相对厚度，扇区表示占比。</p>
+        </figcaption>
+      </figure>
+      <div class="ucd-editor">
+        <div class="ucd-row">
+          <strong>逐层设置</strong>
+          <div class="ucd-actions">
+            <button type="button" id="ucd-remove">− 减去外层</button>
+            <button type="button" id="ucd-add">＋ 增加外层</button>
+          </div>
+        </div>
+        <table class="ucd-table" aria-label="从内到外的各层外半径和元素占比">
+          <thead><tr>
+            <th scope="col">层位</th><th scope="col">外半径</th>
+            <th scope="col" class="ucd-dot ucd-yb">Yb (%)</th>
+            <th scope="col" class="ucd-dot ucd-nd">Nd (%)</th>
+            <th scope="col" class="ucd-dot ucd-er">Er (%)</th>
+          </tr></thead>
+          <tbody id="ucd-layers"></tbody>
+        </table>
+        <p class="ucd-note" id="ucd-rules">可设 1–5 层。外半径须为正且逐层递增，每层三种元素的占比之和不能超过 100%。</p>
+        <div class="ucd-error" id="ucd-error" role="alert"></div>
+      </div>
+    </div>
+    <div class="ucd-row ucd-result">
+      <div class="ucd-scores" aria-live="polite" aria-atomic="true">
+        <div>预测 log₁₀(100 + I)<b id="ucd-now">—</b></div>
+        <div>方案 A<b id="ucd-a">—</b></div>
+        <div>当前 − A<b id="ucd-delta">—</b></div>
+      </div>
+      <div class="ucd-actions">
+        <button type="button" id="ucd-save" class="ucd-primary">保存为 A</button>
+        <button type="button" id="ucd-restore" disabled>恢复 A</button>
+        <button type="button" id="ucd-export">导出配方</button>
+      </div>
+    </div>
+    <div class="ucd-row ucd-search-row">
+      <div>
+        <strong>单项调整</strong>
+        <p class="ucd-note">固定层数和半径，每次只改一层的一种元素，步长为 1 个百分点。结果仅为模型估计。</p>
+      </div>
+      <div class="ucd-actions">
+        <label for="ucd-range">浮动范围</label>
+        <select id="ucd-range">
+          <option value="5">±5 个百分点</option>
+          <option value="10" selected>±10 个百分点</option>
+          <option value="15">±15 个百分点</option>
+        </select>
+        <button type="button" class="ucd-primary" id="ucd-search">筛选配方</button>
+      </div>
+    </div>
+    <div id="ucd-choices" aria-live="polite"></div>
+  </fieldset>
+</div>
+<script>
+(() => {
+  "use strict";
+  const ucdGet = ucdId => document.getElementById("ucd-" + ucdId);
+  const ucdTable = ucdGet("layers");
+  const ucdPresets = {
+    split: [[20, 25, 0, 3], [30, 18, 35, 0], [36, 0, 0, 0]],
+    mixed: [[16, 35, 12, 5], [24, 10, 0, 0]]
+  };
+  const ucdName = ucdIndex => ucdIndex ? "壳 " + ucdIndex : "核";
+  const ucdChoices = ucdGet("choices");
+  const ucdLimit = 100 + 100 * Number.EPSILON;
+  let ucdPredict, ucdCurrent, ucdSaved, ucdBand;
+
+  function ucdAppend(ucdValues) {
+    const ucdRow = ucdTable.insertRow();
+    const ucdLabel = ucdName(ucdRow.sectionRowIndex);
+    const ucdHead = document.createElement("th");
+    ucdHead.scope = "row";
+    ucdHead.textContent = ucdLabel;
+    ucdRow.append(ucdHead);
+    ucdValues.forEach((ucdValue, ucdCol) => {
+      const ucdInput = document.createElement("input");
+      ucdInput.type = "number";
+      ucdInput.inputMode = "decimal";
+      ucdInput.required = true;
+      ucdInput.min = "0";
+      if (ucdCol) ucdInput.max = "100";
+      ucdInput.step = "any";
+      ucdInput.value = ucdValue;
+      ucdInput.setAttribute("aria-label", ucdLabel + " " + ["外半径", "Yb (%)", "Nd (%)", "Er (%)"][ucdCol]);
+      ucdInput.setAttribute("aria-describedby", "ucd-rules ucd-error");
+      ucdRow.insertCell().append(ucdInput);
+    });
+  }
+
+  function ucdLoad(ucdRows) {
+    ucdTable.replaceChildren();
+    ucdRows.forEach(ucdAppend);
+    ucdUpdate();
+  }
+
+  function ucdRead() {
+    let ucdPrev = 0;
+    let ucdError = "";
+    const ucdCells = Array.from(ucdTable.rows, (ucdRow, ucdIndex) => {
+      const ucdInputs = [...ucdRow.querySelectorAll("input")];
+      ucdInputs.forEach(ucdInput => ucdInput.removeAttribute("aria-invalid"));
+      const ucdFlag = (ucdFields, ucdMessage) => {
+        ucdFields.forEach(ucdInput => ucdInput.setAttribute("aria-invalid", "true"));
+        if (!ucdError) ucdError = ucdName(ucdIndex) + " · " + ucdMessage;
+      };
+      const ucdValues = ucdInputs.map(ucdInput => ucdInput.valueAsNumber);
+      const [ucdR, ucdYb, ucdNd, ucdEr] = ucdValues;
+      if (!Number.isFinite(ucdR) || ucdR <= 0) {
+        ucdFlag([ucdInputs[0]], "请输入大于 0 的外半径。");
+      } else if (ucdR <= ucdPrev) {
+        ucdFlag([ucdInputs[0]], "外半径必须大于上一层的 " + ucdPrev + "。");
+      }
+      ucdPrev = ucdR;
+      const ucdInvalid = ucdInputs.slice(1).filter(ucdInput => !ucdInput.validity.valid);
+      if (ucdInvalid.length) {
+        ucdFlag(ucdInvalid, "请填写 0 到 100 之间的百分比，无掺杂时填 0。");
+      } else if (ucdYb + ucdNd + ucdEr > ucdLimit) {
+        ucdFlag(ucdInputs.slice(1), "三种元素的占比之和超过了 100%。");
+      }
+      return ucdValues;
+    });
+    ucdGet("error").textContent = ucdError;
+    return ucdError ? null : ucdCells;
+  }
+
+  // A stroked circle spans each layer's actual radial interval.
+  function ucdDraw(ucdCells) {
+    const ucdChart = ucdGet("chart");
+    if (!ucdCells) {
+      ucdGet("meta").textContent = "";
+      ucdChart.textContent = "请先修正参数";
+      return;
+    }
+    const ucdMax = ucdCells[ucdCells.length - 1][0];
+    const ucdSummary = ucdCells.length + " 层 · 外半径 " + ucdMax;
+    ucdGet("meta").textContent = ucdSummary;
+    let ucdInside = 0;
+    let ucdRings = "";
+    ucdCells.forEach(([ucdRadius, ...ucdParts], ucdIndex) => {
+      const ucdOutside = (ucdRadius / ucdMax) * 86;
+      const ucdMid = (ucdInside + ucdOutside) / 2;
+      const ucdTrack = '<circle r="' + ucdMid + '" stroke-width="' + (ucdOutside - ucdInside) + '"';
+      ucdRings += '<g><title>' + ucdName(ucdIndex) + ' · 外半径 ' + ucdRadius + '</title>';
+      ucdRings += ucdTrack + ' stroke="var(--ucd-rest)"/>';
+      let ucdOffset = 0;
+      ["yb", "nd", "er"].forEach((ucdKey, ucdCol) => {
+        const ucdShare = ucdParts[ucdCol];
+        if (ucdShare) {
+          ucdRings += ucdTrack + ' stroke="var(--ucd-' + ucdKey + ')" pathLength="100"' +
+            ' stroke-dasharray="' + ucdShare + ' 100" stroke-dashoffset="-' + ucdOffset + '"/>';
+          ucdOffset += ucdShare;
+        }
+      });
+      ucdRings += '</g>';
+      ucdInside = ucdOutside;
+    });
+    ucdCells.forEach(([ucdRadius]) => {
+      ucdRings += '<circle r="' + (ucdRadius / ucdMax) * 86 + '" stroke="#fff" stroke-width="1.8"/>';
+    });
+    ucdChart.innerHTML = '<svg viewBox="-92 -92 184 184" role="img" aria-label="' + ucdSummary +
+      '，各层占比见表格"><g transform="rotate(-90)" fill="none">' + ucdRings + '</g></svg>';
+  }
+
+  function ucdSigned(ucdValue) {
+    const ucdRounded = Number(ucdValue.toFixed(4));
+    return (ucdRounded > 0 ? "+" : "") + ucdRounded.toFixed(4);
+  }
+
+  function ucdScores() {
+    ucdGet("search").disabled = !ucdCurrent;
+    ucdGet("save").disabled = ucdGet("export").disabled = !ucdCurrent;
+    ucdGet("save").textContent = ucdSaved ? "更新 A" : "保存为 A";
+    ucdGet("restore").disabled = !ucdSaved;
+    ucdGet("now").textContent = ucdCurrent ? ucdCurrent.prediction.toFixed(4) : "—";
+    ucdGet("a").textContent = ucdSaved ? ucdSaved.prediction.toFixed(4) : "—";
+    const ucdDelta = ucdGet("delta");
+    ucdDelta.textContent = "—";
+    ucdDelta.removeAttribute("data-ucd-sign");
+    if (ucdCurrent && ucdSaved) {
+      const ucdDiff = Number((ucdCurrent.prediction - ucdSaved.prediction).toFixed(4));
+      ucdDelta.textContent = ucdSigned(ucdDiff);
+      if (ucdDiff) ucdDelta.dataset.ucdSign = ucdDiff > 0 ? "up" : "down";
+    }
+  }
+
+  function ucdAsLayers(ucdCells) {
+    return ucdCells.map(([ucdR, ucdYb, ucdNd, ucdEr]) => ({
+      radius: ucdR, Yb: ucdYb / 100, Nd: ucdNd / 100, Er: ucdEr / 100
+    }));
+  }
+
+  function ucdUpdate() {
+    ucdChoices.replaceChildren();
+    ucdGet("remove").disabled = ucdTable.rows.length <= 1;
+    ucdGet("add").disabled = ucdTable.rows.length >= 5;
+    const ucdCells = ucdRead();
+    ucdDraw(ucdCells);
+    ucdCurrent = null;
+    if (ucdCells) {
+      const ucdLayers = ucdAsLayers(ucdCells);
+      try {
+        const ucdValue = ucdPredict(ucdLayers);
+        if (Number.isFinite(ucdValue)) {
+          ucdCurrent = {cells: ucdCells, layers: ucdLayers, prediction: ucdValue};
+        } else {
+          ucdGet("error").textContent = "模型未返回有效数值，请调整参数或重新训练。";
+        }
+      } catch (ucdFailure) {
+        ucdGet("error").textContent = "预测失败，请检查参数或重新训练。";
+      }
+    }
+    ucdScores();
+  }
+
+  ucdGet("range").onchange = () => ucdChoices.replaceChildren();
+  ucdGet("search").onclick = () => {
+    const ucdBase = ucdCurrent;
+    if (!ucdBase) return;
+    const ucdRange = Number(ucdGet("range").value);
+    const ucdResults = [];
+    let ucdCount = 0;
+    ucdBase.cells.forEach((ucdRow, ucdIndex) => {
+      ["Yb", "Nd", "Er"].forEach((ucdElement, ucdCol) => {
+        const ucdFrom = ucdRow[ucdCol + 1];
+        for (let ucdStep = -ucdRange; ucdStep <= ucdRange; ucdStep++) {
+          if (ucdStep === 0) continue;
+          const ucdTo = Number((ucdFrom + ucdStep).toPrecision(15));
+          if (ucdTo < 0 || ucdTo > 100) continue;
+          const ucdCells = ucdBase.cells.slice();
+          const ucdChanged = ucdRow.slice();
+          ucdChanged[ucdCol + 1] = ucdTo;
+          if (ucdChanged[1] + ucdChanged[2] + ucdChanged[3] > ucdLimit) continue;
+          ucdCells[ucdIndex] = ucdChanged;
+          ucdCount++;
+          let ucdScore;
+          try {
+            ucdScore = ucdPredict(ucdAsLayers(ucdCells));
+          } catch (ucdFailure) {
+            continue;
+          }
+          if (!Number.isFinite(ucdScore)) continue;
+          const ucdTitle = ucdName(ucdIndex) + " " + ucdElement + " " + ucdFrom + "% → " + ucdTo + "%";
+          ucdResults.push({ucdCells, ucdTitle, ucdScore, ucdStep});
+        }
+      });
+    });
+    ucdResults.sort((ucdA, ucdB) => ucdB.ucdScore - ucdA.ucdScore || Math.abs(ucdA.ucdStep) - Math.abs(ucdB.ucdStep));
+    ucdChoices.textContent = "已筛选 " + ucdCount + " 个配方 · 本次基准 " + ucdBase.prediction.toFixed(4);
+    const ucdFailures = ucdCount - ucdResults.length;
+    if (ucdFailures) ucdChoices.append(" · " + ucdFailures + " 个预测失败");
+    if (!ucdResults.length) return;
+    ucdChoices.append(" · 试用时将本次基准保存为 A，覆盖原 A。");
+    const ucdList = document.createElement("div");
+    ucdList.className = "ucd-ranks";
+    ucdResults.slice(0, 3).forEach(({ucdCells, ucdTitle, ucdScore}, ucdIndex) => {
+      const ucdOption = document.createElement("div");
+      ucdOption.className = "ucd-option";
+      const ucdLabel = document.createElement("b");
+      ucdLabel.textContent = (ucdIndex + 1) + ". " + ucdTitle;
+      const ucdPrediction = document.createElement("span");
+      ucdPrediction.textContent = "预测 " + ucdScore.toFixed(4) + "（" + ucdSigned(ucdScore - ucdBase.prediction) + "）";
+      const ucdTry = document.createElement("button");
+      ucdTry.type = "button";
+      ucdTry.textContent = "试用";
+      ucdTry.setAttribute("aria-label", "保存本次基准为 A 并试用 " + ucdTitle);
+      ucdTry.onclick = () => {
+        ucdSaved = ucdBase;
+        ucdLoad(ucdCells);
+      };
+      ucdOption.append(ucdLabel, ucdPrediction, ucdTry);
+      ucdList.append(ucdOption);
+    });
+    ucdChoices.append(ucdList);
+    ucdChoices.scrollIntoView({block:"nearest"});
+  };
+
+  ucdTable.addEventListener("input", ucdUpdate);
+  ucdGet("split").onclick = () => ucdLoad(ucdPresets.split);
+  ucdGet("mixed").onclick = () => ucdLoad(ucdPresets.mixed);
+  ucdGet("add").onclick = () => {
+    if (ucdTable.rows.length >= 5) return;
+    const ucdLast = ucdTable.lastElementChild.querySelector("input").valueAsNumber;
+    const ucdNext = Number.isFinite(ucdLast) && ucdLast > 0 ? ucdLast + 6 : 6;
+    ucdAppend([Number(ucdNext.toPrecision(12)), 0, 0, 0]);
+    ucdUpdate();
+  };
+  ucdGet("remove").onclick = () => {
+    if (ucdTable.rows.length <= 1) return;
+    ucdTable.deleteRow(-1);
+    ucdUpdate();
+  };
+  ucdGet("save").onclick = () => {
+    if (ucdCurrent) ucdSaved = ucdCurrent;
+    ucdScores();
+  };
+  ucdGet("restore").onclick = () => {
+    if (ucdSaved) ucdLoad(ucdSaved.cells);
+  };
+  ucdGet("export").onclick = () => {
+    if (!ucdCurrent) return;
+    const ucdRecipe = {
+      target: "log10(100 + I)",
+      band: ucdBand,
+      concentration_unit: "fraction",
+      layers: ucdCurrent.layers,
+      prediction: ucdCurrent.prediction
+    };
+    if (ucdSaved) {
+      ucdRecipe.referenceA = {layers: ucdSaved.layers, prediction: ucdSaved.prediction};
+      ucdRecipe.delta = ucdCurrent.prediction - ucdSaved.prediction;
+    }
+    const ucdBlob = new Blob([JSON.stringify(ucdRecipe, null, 2)], {type: "application/json"});
+    const ucdLink = document.createElement("a");
+    ucdLink.href = URL.createObjectURL(ucdBlob);
+    ucdLink.download = "MAT_05-recipe.json";
+    ucdLink.click();
+    setTimeout(() => URL.revokeObjectURL(ucdLink.href), 1000);
+  };
+
+  window.initDesigner = function (ucdPredictor, ucdWavelengths = [300, 450]) {
+    ucdBand = ucdWavelengths.slice();
+    ucdGet("range").value = "10";
+    ucdPredict = ucdPredictor;
+    ucdSaved = null;
+    ucdGet("panel").querySelector("fieldset").disabled = false;
+    ucdLoad(ucdPresets.split);
+  };
+})();
+</script>

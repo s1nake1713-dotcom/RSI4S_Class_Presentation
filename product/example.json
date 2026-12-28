@@ -1,0 +1,129 @@
+{
+  "band": [
+    300,
+    450
+  ],
+  "mode": "qwen",
+  "rounds": 2,
+  "best": {
+    "name": "元素总量 + 同层共掺 + 径向分布 + 邻层界面",
+    "policy": [
+      "loading",
+      "overlap",
+      "radial",
+      "interface"
+    ],
+    "weights": {
+      "gbr_d5": 0.3,
+      "hgb": 0.0,
+      "gbr_d3": 0.7
+    },
+    "score": 63.979331044982715,
+    "kept": true,
+    "origin": "剩余候选",
+    "reason": "还剩一次实验机会，继续在当前最优方案上试邻层界面。检查相邻的壳层里，不同元素隔着界面的分布。",
+    "signals": [
+      {
+        "id": "interface",
+        "name": "邻层界面",
+        "signal": 0.09529
+      }
+    ]
+  },
+  "trials": [
+    {
+      "name": "T00 起始模型",
+      "policy": [],
+      "weights": {
+        "gbr_d5": 0.45,
+        "hgb": 0.35,
+        "gbr_d3": 0.2
+      },
+      "score": 117.23985597704751,
+      "kept": true,
+      "origin": "T00",
+      "reason": "用分层半径和掺杂浓度建立参考值。",
+      "signals": []
+    },
+    {
+      "name": "元素总量 + 同层共掺",
+      "policy": [
+        "loading",
+        "overlap"
+      ],
+      "weights": {
+        "gbr_d5": 0.5,
+        "hgb": 0.2,
+        "gbr_d3": 0.3
+      },
+      "score": 69.63279192962344,
+      "kept": true,
+      "origin": "预设起点",
+      "reason": "加入各元素在颗粒中的总量和同层两种元素的共存程度，并重配三种预测器的权重。",
+      "signals": []
+    },
+    {
+      "name": "元素总量 + 同层共掺 + 径向分布",
+      "policy": [
+        "loading",
+        "overlap",
+        "radial"
+      ],
+      "weights": {
+        "gbr_d5": 0.6,
+        "hgb": 0.0,
+        "gbr_d3": 0.4
+      },
+      "score": 64.9322298394323,
+      "kept": true,
+      "origin": "Qwen3-1.7B",
+      "reason": "Qwen3-1.7B 选择先试径向分布。检查元素更靠近核心还是外壳，以及分布有多分散。",
+      "signals": [
+        {
+          "id": "interface",
+          "name": "邻层界面",
+          "signal": 0.06348
+        },
+        {
+          "id": "radial",
+          "name": "径向分布",
+          "signal": 0.10997
+        }
+      ]
+    },
+    {
+      "name": "元素总量 + 同层共掺 + 径向分布 + 邻层界面",
+      "policy": [
+        "loading",
+        "overlap",
+        "radial",
+        "interface"
+      ],
+      "weights": {
+        "gbr_d5": 0.3,
+        "hgb": 0.0,
+        "gbr_d3": 0.7
+      },
+      "score": 63.979331044982715,
+      "kept": true,
+      "origin": "剩余候选",
+      "reason": "还剩一次实验机会，继续在当前最优方案上试邻层界面。检查相邻的壳层里，不同元素隔着界面的分布。",
+      "signals": [
+        {
+          "id": "interface",
+          "name": "邻层界面",
+          "signal": 0.09529
+        }
+      ]
+    }
+  ],
+  "elapsed": 28.7,
+  "before": {
+    "mse": 113.21019587493585,
+    "mae": 0.2655399463793559
+  },
+  "after": {
+    "mse": 71.84892812047282,
+    "mae": 0.2016465655030348
+  }
+}

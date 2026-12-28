@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光谱工坊 · MAT_05 上转换纳米颗粒</title>
+<style>
+:root{--ink:#142f2c;--muted:#536e69;--line:#dae5e1;--accent:#007b68;--light:#e1f4ed}
+*{box-sizing:border-box}
+body{background:#f3f6f4;margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(23px,3vw,34px);line-height:1.3;letter-spacing:-.03em}h2{font-size:20px;margin-bottom:6px}
+button,select,input,.btn{color:inherit;font:inherit}
+button,.btn{cursor:pointer}
+.wrap{max-width:1110px;margin:auto;width:94%}
+.top{background:#103933;color:white}.top .wrap,.row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.top .wrap{padding:15px 0}.brand{display:flex;align-items:center;font-weight:750;gap:11px;font-size:19px}
+.brand small,.mono{font:600 12px ui-monospace,monospace;letter-spacing:1px}
+.brand small{padding-left:14px;border-left:1px solid #60817c;color:#a7d8cb}
+#badge{color:#c8ebe2;font-size:13px}.dot{display:inline-block;border-radius:50%;width:8px;height:8px;background:#6be5b9;margin-right:7px}
+.intro{padding:27px 0 15px}.muted,.intro p,footer{color:var(--muted);font-size:14px}.intro p{margin-top:6px}
+.btn,.field{display:inline-block;border:1px solid #cbdcd6;border-radius:9px;background:white;padding:9px 15px;font-weight:600;font-size:14px;text-decoration:none;min-height:42px}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn.primary:hover:not(:disabled){background:#006053;color:white}
+button:disabled{cursor:default;opacity:.48}button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d5a540;outline-offset:3px}
+#tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+#tabs button{background:transparent;font-weight:650;padding:13px 2px;color:var(--muted);border:0;border-bottom:3px solid transparent}
+#tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:15px;min-width:0}
+#form{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:16px;align-items:end;margin:24px 0 12px}
+#form label{display:block;color:var(--muted);font-size:13px;font-weight:600;min-width:0}
+.field{display:block;width:100%;margin-top:6px;color:var(--ink);padding:8px 10px}
+.range{display:flex;gap:9px;align-items:baseline}
+#preset{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#preset button{font-size:13px;min-height:34px;padding:5px 13px}
+#preset [aria-pressed=true]{background:var(--light);color:var(--accent);border-color:#75bfac}
+.box{display:grid;gap:16px;grid-template-columns:1.2fr 1fr}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.stats>div{border-left:1px solid var(--line);padding-left:20px}.stats>div:first-child{border:0;padding:0}
+.big{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.03em;line-height:1.4}
+.green{color:#007561}.notice{background:#e4f4ee;color:#125346;border-radius:10px;padding:12px 15px;font-size:14px}
+.warn{color:#954816;background:#fff0dd}.actions{display:flex;flex-wrap:wrap;gap:9px}
+#stream{margin-top:14px;list-style:none;padding:0;display:grid;gap:9px}
+#stream li{display:flex;align-items:baseline;gap:12px;font-size:14px}
+#stream li b{flex:none;width:52px;text-align:right;color:var(--accent)}
+.experiment{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.experiment:last-child{border:0;padding-bottom:0}
+.counter{background:var(--light);color:var(--accent);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.experiment p{margin:4px 0}.score{font-size:19px;text-align:right}.pill{color:var(--accent);background:#e4f4ee;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.track{background:#edf2ef;height:7px;border-radius:5px;overflow:hidden;margin:9px 0}.bar{display:block;background:#529e92;height:100%;border-radius:inherit}
+#chart{width:100%;max-width:420px;display:block;margin:8px auto 0}
+#detail{max-height:475px;overflow:auto}
+#detail table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+#detail th,#detail td{padding:8px 6px;white-space:nowrap;border-bottom:1px solid #e9efec}
+#detail th{background:#f4f8f6;position:sticky;top:0}
+#detail tr:hover{background:#e4f4ee}
+#context{display:flex;gap:16px;align-items:center;margin:0 0 15px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+#context strong{font-size:16px;color:var(--ink)}
+#alert{margin:12px 0}footer{padding:17px 0 32px;line-height:1.8;font-size:13px}
+@media(max-width:800px){#form{grid-template-columns:1fr 1fr}.box{grid-template-columns:1fr;gap:0}.intro{padding-top:18px}.panel{padding:18px}.stats>div{padding-left:12px}.experiment{gap:8px}}
+@media(max-width:540px){.brand{font-size:17px}.brand small{font-size:10px;padding-left:8px}#badge{font-size:12px}#form{grid-template-columns:1fr;gap:12px}.stats{gap:8px}.stats>div{padding-left:8px}.stats .muted{font-size:12px}.panel{padding:15px}.experiment{grid-template-columns:24px 1fr}.counter{width:23px;height:23px}.score{grid-column:2;text-align:left;font-size:16px}.score br{display:none}#tabs{gap:17px}.intro p{font-size:13px}#context{gap:6px 12px}.actions .btn{padding:8px 10px}#detail table{font-size:12px}#detail th,#detail td{padding:8px 3px}}
+@media(min-width:950px) and (max-height:850px){
+.top .wrap{padding:9px 0}.intro{padding:14px 0 4px}h1{font-size:27px}
+#tabs{margin-bottom:10px}#tabs button{padding:8px 2px}#context{margin-bottom:9px}
+#design #ucd-panel .ucd-card{padding:13px 20px}
+#design #ucd-panel .ucd-work{margin-block:10px}
+#design #ucd-panel .ucd-chart svg{max-height:150px}
+}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#84e2c8" stroke-width="2.4"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4" fill="#84e2c8"/><path d="M16 16L31 8" stroke="#103933" stroke-width="5"/><path d="M16 16L31 8" stroke="#f7c576"/></svg>光谱工坊<small>MAT_05</small></div>
+<div id="badge"><i class="dot"></i><span id="mode"></span></div></div></header>
+<main class="wrap">
+<section class="intro row"><div><h1>上转换纳米颗粒发光预测</h1><p id="sub"></p></div><div id="save" class="actions" hidden><a class="btn primary" href="offline" download>保存离线工作台 ↓</a></div></section>
+<nav id="tabs" aria-label="工作区">
+<button data-to="lab">智能实验</button><button data-to="design" disabled>配方试算</button><button data-to="check" disabled>预测与交付</button></nav>
+<div id="alert" role="alert" class="notice warn" hidden></div>
+<section id="lab">
+<div class="panel" id="controls">
+<h2>给智能体一项预测任务</h2><p class="muted">选择目标波段。智能体将自动训练模型、尝试材料特征，交付可交互的预测器。</p>
+<div id="preset"><button class="btn" data-low="300" aria-pressed="true">300–450 · 课程原题</button><button class="btn" data-low="450">450–600</button><button class="btn" data-low="600">600–750</button></div>
+<form id="form">
+<label>波段上下界 · 不含端点<span class="range"><input id="lo" aria-label="下界" required class="field" type="number" min="250" max="975" value="300">–<input id="hi" aria-label="上界" required class="field" type="number" min="275" max="1000" value="450"></span></label>
+<label>下一项实验由谁选择<select class="field" id="planner"><option value="qwen">Qwen3-1.7B</option><option value="signal">残差策略</option></select></label>
+<label>训练预算<select class="field" id="rounds"><option value="2">4 版 · 完整探索</option><option value="1">3 版 · 快速试跑</option></select></label>
+<button class="btn primary" id="go">启动任务 →</button>
+</form>
+<p class="muted">每项任务都从公开的 557 条样本开始。457 条用于训练和选择模型，100 条用于检查最终预测。</p>
+</div>
+<div class="panel" id="progress" hidden><h2 id="status" role="status">正在启动</h2><ol id="stream"></ol></div>
+<div class="panel" id="path" hidden>
+<div class="row"><h2>智能体做了哪些实验？</h2><span class="muted" id="runtime"></span></div>
+<p class="muted">每次用同样的三折验证比较，误差越低越好。下一次从当前最优方案继续。</p>
+<p class="notice" style="margin-top:16px" id="outcome"></p><div id="steps"></div>
+<div class="row" style="margin-top:22px"><button class="btn primary" data-to="design">试算自己的配方 →</button><button class="btn" data-to="check">查看留出预测</button></div>
+</div>
+</section>
+<section id="design" hidden><div id="context"></div>
+<!--DESIGNER-->
+</section>
+<section id="check" hidden>
+<div class="panel"><div class="stats" id="stats"></div><div class="row"><p class="muted">100 条公开数据内部留出 · MSE × 1000，越低越好</p><div class="actions"><button class="btn" id="csv">预测表 CSV ↓</button><button class="btn" id="code">训练代码 PY ↓</button><button class="btn" id="report">任务报告 MD ↓</button></div></div></div>
+<div class="box"><div class="panel"><h2>标签值与预测</h2><p class="muted">每个点代表一颗粒子，越靠近斜线预测越准。</p><div id="plot"></div></div>
+<div class="panel"><div class="row"><h2>逐条检查</h2><select id="sort" aria-label="排序" class="field" style="margin:0;width:auto"><option value="err">误差从大到小</option><option value="idx">按样本序号</option></select></div><div id="detail"></div></div></div>
+</section>
+<footer>目标为 log₁₀(100 + I)，I 是所选波段内的光谱强度总和。配方试算采用输入占比近似实际掺杂浓度。公开样本覆盖 1–4 层，五层配方属于外推。预测用于筛选待测方案，需另行实测确认。</footer>
+</main><script>/*PREDICT*/</script>
+<script id="payload" type="application/json">/*DELIVERY*/null</script><script>
+const $=id=>document.getElementById(id), fixed=(n,d=2)=>n.toFixed(d)
+const initial=JSON.parse($('payload').textContent), offline=!!initial, qwen=/*QWEN*/false
+let result=null, timer=null
+const tabs=Array.from(document.querySelectorAll('#tabs button'))
+function show(name){
+ for(let t of tabs){
+  const active=t.dataset.to===name
+  t.setAttribute('aria-pressed',active);$(t.dataset.to).hidden=!active
+ }
+ scrollTo(0,0)
+}
+document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>show(b.dataset.to))
+function alertText(t){$('alert').hidden=!t;$('alert').textContent=t}
+function setBusy(busy){
+ for(let el of document.querySelectorAll('#controls button,#controls input,#controls select'))el.disabled=busy
+ $('go').textContent=busy?'任务进行中…':'启动任务 →'
+}
+function band(r){return r.band.join('–')+(r.band[0]===300&&r.band[1]===450?' · MAT_05 原题':' · 自选波段')}
+function change(r){
+ if(!r.before.mse)return '—'
+ const x=(1-r.after.mse/r.before.mse)*100
+ return (x>=0?'降低 ':'升高 ')+fixed(Math.abs(x),1)+'%'
+}
+function table(){
+ const data=result.cases.slice()
+ if($('sort').value==='err')data.sort((a,b)=>Math.abs(b.y-b.pred)-Math.abs(a.y-a.pred))
+ $('detail').innerHTML='<table><thead><tr><th>序号</th><th>层数</th><th>真值</th><th>预测</th><th>绝对误差</th></tr></thead><tbody>'+data.map(c=>
+  '<tr><td>'+c.i+'</td><td>'+c.layers+'</td><td>'+fixed(c.y,3)+'</td><td>'+fixed(c.pred,3)+'</td><td>'+fixed(Math.abs(c.pred-c.y),3)+'</td></tr>').join('')+'</tbody></table>'
+}
+$('sort').onchange=table
+function plot(data){
+ const vals=data.flatMap(c=>[c.y,c.pred])
+ const lo=Math.floor(Math.min(...vals)*5)/5, hi=Math.max(lo+.2,Math.ceil(Math.max(...vals)*5)/5)
+ const x=v=>51+(v-lo)/(hi-lo)*308,y=v=>331-(v-lo)/(hi-lo)*308
+ let g='<svg id="chart" viewBox="0 0 390 385" role="img" aria-label="留出样本真值与预测的散点图"><g fill="#536e69" font-size="12" text-anchor="middle">'
+ for(let i=0;i<=4;i++){
+   let t=lo+(hi-lo)*i/4
+   g+='<path d="M51 '+y(t)+'H359 M'+x(t)+' 23V331" fill="none" stroke="#dce7e4"/><text x="'+x(t)+'" y="352">'+fixed(t,2)+'</text><text x="32" y="'+(y(t)+4)+'">'+fixed(t,2)+'</text>'
+ }
+ g+='<text x="205" y="378">真值</text><text x="27" y="12">预测</text></g><path stroke="#d88f26" stroke-dasharray="5 4" stroke-width="2" d="M51 331L359 23"/>'
+ for(const c of data)g+='<circle cx="'+x(c.y)+'" cy="'+y(c.pred)+'" r="4.5" fill="#007b68" fill-opacity=".66" stroke="white" stroke-width=".6"><title>#'+c.i+' · 真值 '+fixed(c.y,3)+' · 预测 '+fixed(c.pred,3)+'</title></circle>'
+ $('plot').innerHTML=g+'</svg>'
+}
+function deliver(r,open=false){
+ result=r;setBusy(false)
+ $('progress').hidden=true;$('path').hidden=false
+ tabs.forEach(t=>t.disabled=false)
+ $('save').hidden=offline
+ $('sub').textContent=band(r)+'　·　'+(offline?'已内置训练好的模型，可断网试算。':'本次训练已完成。保存离线工作台即可带走这一版模型。')
+ $('runtime').textContent=r.trials.length+' 版模型 · '+fixed(r.elapsed,1)+' 秒'
+ $('outcome').textContent='最终采用「'+r.best.name+'」。100 条内部留出样本的误差从 '+fixed(r.before.mse)+' 变为 '+fixed(r.after.mse)+'，'+change(r)+'。'
+ if (!offline) {
+  $('lo').value=r.band[0];$('hi').value=r.band[1];$('rounds').value=r.rounds;$('planner').value=r.mode
+  updatePreset()
+ }
+ const max=Math.max(...r.trials.map(t=>t.score))||1
+ $('steps').innerHTML=r.trials.map((t,i)=>{
+  let best=t.name===r.best.name
+  let info=t.signals.map(s=>s.name+' '+fixed(s.signal,3)).join('　')
+  return '<div class="experiment"><span class="counter">'+(i+1)+'</span><div><strong>'+t.name+'</strong><p class="muted">'+t.reason+'</p>'+
+    (info?'<div class="muted">候选与剩余误差的最大绝对相关　'+info+'</div>':'')+
+    '<div class="track"><span class="bar" style="width:'+100*t.score/max+'%;background:'+(best?'#007b68':'#afd1c7')+'"></span></div></div>'+
+    '<div class="score"><b>'+fixed(t.score)+'</b> <br><span class="pill">'+(best?'最终采用':!i?'参考值':t.kept?'当轮保留':'未采用')+'</span></div></div>'
+ }).join('')
+ $('context').innerHTML='<strong>'+r.band.join('–')+' 波段</strong><span>'+r.best.name+'</span><span>留出误差 '+fixed(r.after.mse)+'</span>'
+ $('stats').innerHTML=[['T00 起点',fixed(r.before.mse)],['交付模型',fixed(r.after.mse)],['误差变化',change(r)]].map(([k,v],i)=>'<div><span class="muted">'+k+'</span><b class="big '+(i&&r.after.mse<r.before.mse?'green':'')+'">'+v+'</b></div>').join('')
+ plot(r.cases);table();initDesigner(makePredictor(r.model),r.band)
+ if(open)show('design')
+ else if(!offline)$('path').scrollIntoView({block:'nearest'})
+}
+function download(name,body,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('csv').onclick=()=>download('MAT_05-predictions.csv','\ufeffindex,layers,target,T00,prediction,abs_error\r\n'+result.cases.map(c=>[c.i,c.layers,c.y,c.base,c.pred,Math.abs(c.y-c.pred)].join(',')).join('\r\n'),'text/csv;charset=utf-8')
+$('code').onclick=()=>download('solution.py',result.source,'text/plain;charset=utf-8')
+$('report').onclick=()=>{
+ const r=result
+ const lines=['# 发光强度预测 · '+band(r),'','预测目标为 log10(100 + I)，I 为所选波段内的强度之和。','',
+  '在公开 D0 的 457 条样本上用三折验证选择方案。100 条内部留出只参与最后的结果检查。','',
+  '## 训练记录','',...r.trials.map((t,i)=>(i+1)+'. '+t.name+'，验证 MSE × 1000 为 '+fixed(t.score)+'。'+t.reason),'',
+  '## 交付结果','','采用 '+r.best.name+'。内部留出 MSE × 1000 从 '+fixed(r.before.mse)+' 变为 '+fixed(r.after.mse)+'，'+change(r)+'。最终 MAE 为 '+fixed(r.after.mae,4)+'。','',
+  '这份结果来自公开数据内部划分。新配方的预测供后续实测筛选。']
+ download('MAT_05-report.md',lines.join('\n'),'text/markdown;charset=utf-8')
+}
+async function api(route,options){
+ const res=await fetch(route,options)
+ if(!res.ok){const body=await res.json().catch(()=>({}));throw Error(body.error||'连接失败，请确认服务已启动。')}
+ return res.json()
+}
+async function poll(){
+ try{
+  const s=await api('state')
+  if(s.status==='idle')return
+  if(s.status==='error'){$('sub').textContent='这次运行未完成，可调整设置后重新启动。';throw Error(s.error)}
+  if(s.status==='done'){deliver(await api('result'));return}
+  setBusy(true);$('progress').hidden=false
+  $('status').textContent=s.events.at(-1)?.title||'正在准备运行环境…'
+  $('stream').replaceChildren(...s.events.map(e=>{
+   let li=document.createElement('li'),b=document.createElement('b'),d=document.createElement('span')
+   b.textContent=e.elapsed+' s';d.textContent=e.detail;li.append(b,d);return li
+  }))
+  timer=setTimeout(poll,800)
+ }catch(e){setBusy(false);$('progress').hidden=true;alertText(e.message+' 可刷新页面重新连接。')}
+}
+function updatePreset(){
+ for(const b of document.querySelectorAll('[data-low]'))b.setAttribute('aria-pressed',Number(b.dataset.low)===+$('lo').value&&+$('hi').value===+$('lo').value+150)
+}
+$('lo').oninput=$('hi').oninput=updatePreset
+for(const b of document.querySelectorAll('[data-low]'))b.onclick=()=>{$('lo').value=b.dataset.low;$('hi').value=Number(b.dataset.low)+150;updatePreset()}
+$('form').onsubmit=async e=>{
+ e.preventDefault();clearTimeout(timer)
+ let config={band:[+$('lo').value,+$('hi').value],rounds:+$('rounds').value,mode:$('planner').value}
+ if(config.band[1]-config.band[0]<25){alertText('波段宽度至少为 25。');return}
+ alertText('');setBusy(true)
+ try{
+  await api('run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)})
+  $('path').hidden=$('save').hidden=true
+  tabs.slice(1).forEach(t=>t.disabled=true)
+  $('sub').textContent='实验进行中。完成后可下载预测器并试算新配方。'
+  $('progress').hidden=false;$('progress').scrollIntoView({block:'nearest'})
+  await poll()
+ }catch(e){alertText(e.message);setBusy(false)}
+}
+$('controls').hidden=offline
+$('mode').textContent=offline?'离线试算':'在线训练'
+if(offline){deliver(initial,true)}
+else{
+ if(!qwen){$('planner').firstElementChild.disabled=true;$('planner').value='signal'}
+ $('sub').textContent='从结构和掺杂比例出发，筛选值得下一步实测的颗粒配方。'
+ show('lab');poll()
+}
+</script></body></html>
