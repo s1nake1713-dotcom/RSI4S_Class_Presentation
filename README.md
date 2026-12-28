@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 复试前先判断失败条件变没变，能选得更准吗？
+
+[三组结果与案例](experiments/forecast/README.md) · [六步离线回放](experiments/forecast/demo.html) · [逐项预测与修正](experiments/forecast/forecasts.csv) · [按划分比较](experiments/forecast/paired.csv)
+
+换了发光波段，过去没用的特征可能重新有用。我们让 Meta 在 Task 选实验前先预测旧拒绝条件是否仍在，做完实验再对照结果修正假设。三组重新跑完 30 条完整路径，**直接允许复试、先预测再修正、随机选第二项都找回了 4 个有效机会中的 2 个**。预测组和随机组同为 7 次复试通过 2 次，直接组为 9 次通过 2 次。
+
+值得追查的是模型怎样判断变化。真正消失的 5 个旧条件，它只认出 1 个。7 次实际复试里，6 次至少判错一项，事后只认出了 2 次。看回放的 35 号可核对条件如何改变，32 号可追踪一次纠错和一次误判。
+
 ## 记准失败原因后，Agent 能找回值得重做的实验吗？
 
 [核验与复试的四组消融](experiments/retest/README.md) · [六步离线回放](experiments/retest/demo.html) · [逐条核对记忆](experiments/retest/recall.csv) · [逐划分结果](experiments/retest/paired.csv)
