@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "tool": "robust",
+  "config": "task.v1.json",
+  "score": 0.04087542012261693,
+  "feedback": "选模集各体系 RMSE（Ah）为 NCA 0.0473、NCM 0.0511、NCM_NCA 0.0501，单颗电芯最高 MAE 为 0.1035 Ah。",
+  "elapsed": 0.3814,
+  "training_seconds": 0.3591,
+  "calls": 1
+}

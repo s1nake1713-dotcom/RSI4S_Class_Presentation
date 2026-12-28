@@ -1,0 +1,8 @@
+{
+  "task": "ENV_05",
+  "tool": "base",
+  "params": {},
+  "budget": {
+    "evaluations": 1
+  }
+}

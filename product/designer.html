@@ -466,6 +466,15 @@
     setTimeout(() => URL.revokeObjectURL(ucdLink.href), 1000);
   };
 
+  window.applyAgentRecipe = function (original, layers) {
+    // The agent varies concentrations in whole percentage points.
+    const cells = rows => rows.map(({radius, Yb, Nd, Er}) =>
+      [radius, ...[Yb, Nd, Er].map(value => Math.round(100 * value))]);
+    ucdLoad(cells(original));
+    ucdSaved = ucdCurrent;
+    ucdLoad(cells(layers));
+  };
+
   window.initDesigner = function (ucdPredictor, ucdWavelengths = [300, 450]) {
     ucdBand = ucdWavelengths.slice();
     ucdGet("range").value = "10";

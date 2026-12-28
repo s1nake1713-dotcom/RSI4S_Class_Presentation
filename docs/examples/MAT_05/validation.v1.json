@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "tool": "overlap_radial",
+  "config": "task.v1.json",
+  "score": 65.88034426196477,
+  "feedback": "三折验证残差与各组特征的最大绝对 Spearman 相关系数为元素总量 0.0822、同层共掺 0.1609、邻层界面 0.0821、径向分布 0.0612。其中与残差关联最强的是同层共掺。",
+  "elapsed": 12.2576,
+  "training_seconds": 12.234,
+  "calls": 1
+}

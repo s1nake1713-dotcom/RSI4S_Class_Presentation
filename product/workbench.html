@@ -171,6 +171,12 @@ function deliver(r,open=false){
  $('context').innerHTML='<strong>'+r.band.join('–')+' 波段</strong><span>'+r.best.name+'</span><span>留出误差 '+fixed(r.after.mse)+'</span>'
  $('stats').innerHTML=[['T00 起点',fixed(r.before.mse)],['交付模型',fixed(r.after.mse)],['误差变化',change(r)]].map(([k,v],i)=>'<div><span class="muted">'+k+'</span><b class="big '+(i&&r.after.mse<r.before.mse?'green':'')+'">'+v+'</b></div>').join('')
  plot(r.cases);table();initDesigner(makePredictor(r.model),r.band)
+ if(r.recipe){
+  applyAgentRecipe(r.recipe.original,r.recipe.layers)
+  const note=document.createElement('span')
+  note.textContent='初始方案 A 为原配方。'+r.recipe.change
+  $('context').append(note)
+ }
  if(open)show('design')
  else if(!offline)$('path').scrollIntoView({block:'nearest'})
 }

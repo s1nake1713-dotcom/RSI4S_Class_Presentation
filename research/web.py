@@ -1,0 +1,122 @@
+"""Private multi-task console. The original materials app lives at studio/."""
+import argparse
+from http.server import ThreadingHTTPServer
+import json
+import mimetypes
+from pathlib import Path
+from threading import Lock, Thread
+from urllib.parse import unquote, urlsplit
+import secrets
+import sys
+import traceback
+
+from product import web as studio
+from public_data import ROOT
+from .runner import available, console, run
+
+LOCK = Lock()
+job = dict(status="idle", events=[], error="", result=None, folder=None)
+
+
+def execute(request, out):
+    def publish(event):
+        with LOCK:
+            job["events"].append(event)
+    try:
+        result = run(request, out, "qwen" if available() else "rule", publish)
+        with LOCK:
+            job.update(status="done", result=result)
+    except Exception as exc:
+        traceback.print_exc()
+        if isinstance(exc, FileNotFoundError):
+            msg = "任务数据尚未准备好。请按接入文档准备对应任务的公开数据。"
+        elif isinstance(exc, ValueError):
+            msg = str(exc)
+        else:
+            msg = "本轮未完成，请检查服务日志或重新发起任务。"
+        with LOCK:
+            job.update(status="error", error=msg)
+
+
+class Handler(studio.Handler):
+    def legacy(self):
+        if self.path.startswith(studio.prefix + "studio/"):
+            self.path = studio.prefix + self.path[len(studio.prefix + "studio/"):]
+            return True
+        return False
+
+    def do_GET(self):
+        if self.legacy():
+            return super().do_GET()
+        if not self.path.startswith(studio.prefix):
+            return self.send_error(404)
+        route = self.path[len(studio.prefix):]
+        if not route:
+            return self.reply(console(), "text/html")
+        with LOCK:
+            result, out = job["result"], job["folder"]
+            state = dict(status=job["status"], events=list(job["events"]), error=job["error"])
+        if route == "state":
+            return self.reply(state)
+        if not result:
+            return self.send_error(404)
+        if route == "result":
+            return self.reply(result)
+        if route == "bundle":
+            file = out.with_suffix(".zip")
+            name = result["task"]["id"] + "-research.zip"
+        elif route.startswith("files/") and unquote(route[6:]) in result["files"]:
+            file = out / unquote(route[6:])
+            name = file.name
+        else:
+            return self.send_error(404)
+        data = file.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mimetypes.guess_type(name)[0] or "application/octet-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Length", str(len(data)))
+        if not name.endswith(".html"):
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        if self.legacy():
+            return super().do_POST()
+        if self.path != studio.prefix + "run":
+            return self.send_error(404)
+        if self.headers.get("Origin") and urlsplit(self.headers["Origin"]).netloc != self.headers["Host"]:
+            return self.send_error(403)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= 8192 or self.headers.get_content_type() != "application/json":
+                raise ValueError
+            request = json.loads(self.rfile.read(length))["request"]
+            if not isinstance(request, str) or not 1 <= len(request.strip()) <= 600:
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            return self.reply({"error": "请用 1 到 600 个字符描述研究任务。"}, code=400)
+        out = ROOT / "runs" / secrets.token_hex(8)
+        with LOCK:
+            if job["status"] == "running":
+                return self.reply({"error": "已有任务正在执行。"}, code=409)
+            job.update(status="running", events=[], error="", result=None, folder=out)
+        Thread(target=execute, args=(request, out), daemon=True).start()
+        self.reply({"status": "running"}, code=202)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--port", type=int, default=8765)
+    cli.add_argument("--stdio", action="store_true")
+    args = cli.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        print(f"http://127.0.0.1:{server.server_port}{studio.prefix}", flush=True)
+        if args.stdio:
+            def stop():
+                while sys.stdin.buffer.read(1):
+                    pass
+                server.shutdown()
+            Thread(target=stop, daemon=True).start()
+        server.serve_forever()

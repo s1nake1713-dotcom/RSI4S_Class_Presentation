@@ -1,0 +1,18 @@
+{
+  "task": "MAT_05",
+  "tool": "overlap_radial",
+  "params": {
+    "band": [
+      300,
+      450
+    ],
+    "limit": 10,
+    "element": "Er",
+    "layer": "outer",
+    "direction": "max",
+    "preset": "split"
+  },
+  "budget": {
+    "evaluations": 1
+  }
+}
