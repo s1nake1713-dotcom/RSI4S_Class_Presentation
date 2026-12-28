@@ -6,6 +6,14 @@
 
 [参与项目](CONTRIBUTING.md) · [复现实验](docs/reproduction.md) · [研究问题](docs/research.md) · [三框架配对结果](experiments/verified/paired.csv) · [讨论区](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/issues)
 
+## 隐藏旧实测以后，Agent 会给不同候选不同的预期吗？
+
+[四种历史信息消融](experiments/exposure/README.md) · [逐例交互回放](experiments/exposure/demo.html) · [240 项预报](experiments/exposure/forecasts.csv) · [360 条实验路径](experiments/exposure/paths.csv)
+
+只给方向、只给假设或不给历史，模型都不再整套复用归档实验的 11 个数字。但在这三组的 **180 项预报中，模型把全局误差变化一律填成了 −1.2**。它还预报所有候选都会因 MAE 增量过大被拒，实测没有一项触发这条规则。
+
+在 9 条旧错误上，假设记忆让模型在两项都合格时 14/14 次选中验证误差较低的方案。只有一项合格时，它只选对 2/4，完整历史是 3/4。打开回放，对照 E01 和 E03，就能看到“能给合格方案排序”和“能预先排除失败实验”的差别。
+
 ## 分开预测以后，Agent 能分辨两个新实验吗？
 
 [预测与排序消融报告](experiments/ranking/README.md) · [交互回放](experiments/ranking/demo.html) · [逐项预报](experiments/ranking/forecasts.csv) · [180 条路径](experiments/ranking/paths.csv)
