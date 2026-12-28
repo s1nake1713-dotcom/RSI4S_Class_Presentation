@@ -46,7 +46,13 @@ def path(c, arm, panel, ask):
 
     def call(stage, name, instruction, inputs, **kwargs):
         role = "Task" if stage.startswith("T") else "Meta"
-        return ask(stage, HEADER+f"你是 {role} Agent。"+instruction+"\n{inputs}",
+        rules = []
+        for k, values in kwargs.items():
+            if isinstance(values,list):
+                rules.append(f'{k} 必须填 "{values[0]}"' if len(values)==1 else
+                             f'{k} 从以下字符串中原样选一个：'+"、".join(values))
+        message = HEADER+f"你是 {role} Agent。"+instruction+"\n{inputs}\n"+"\n".join(rules)
+        return ask(stage, message,
                    inputs, tool(name, instruction.split("。")[0], **kwargs))
 
     menu, focus = c["menu"], c["focus"]
@@ -93,11 +99,14 @@ revision 必须说明这次实测推翻或支持了什么，给出对下一候�
     enforce = arm.startswith("A1")
     options = {m:choices(focus,draft[m],enforce) for m in menu}
     invalid = {m:conflicts(focus,draft[m]) for m in menu if conflicts(focus,draft[m])}
-    packet = dict(setup, draft=draft, options=options, rationale=rethink["reason"])
+    packet = dict(focus=focus, unit=unit,
+                  one=dict(draft=draft[menu[0]], options=options[menu[0]]),
+                  two=dict(draft=draft[menu[1]], options=options[menu[1]]),
+                  rationale=rethink["reason"])
     if enforce and invalid:
-        packet["violations"] = invalid
+        packet["violations"] = {k:invalid[m] for k,m in zip(("one","two"),menu) if m in invalid}
     signoff = call("M01", "register_pair",
-                   """正式登记两项数值预报。在 options 中分别选择一份，one 对应 menu 第一项，two 对应第二项。
+                   """正式登记两项数值预报。one 和 two 各从自己对应的 options 复制一个键名。请勿填写实验名或数字。
 若 violations 非空，原预报违反算术或验收约束，必须在列出的修正中选。此时尚未测量两项实验。""",
                    packet, one=list(options[menu[0]]), two=list(options[menu[1]]), reason="说明登记依据")
     final = {m:options[m][signoff[key]] for m,key in zip(menu, ("one","two"), strict=True)}
