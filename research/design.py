@@ -51,7 +51,10 @@ def lookup(instruction):
     return "\n".join(notes)
 
 
-def diagnostic(info, feedback):
+def diagnostic(info, feedback, classification=False):
+    if classification:
+        return (f"{info}\n基准验证结果：{feedback}\n选一个具体英文特征名，提出一个比较各类别特征均值的问题。"
+                "只输出一句疑问句，不写代码，不报告结果。")
     return (f"{info}\n基准验证结果：{feedback}\n"
             "选择一个具体特征，明确写出英文列名，问它与 y 的相关性如何。"
             "只输出一句中文疑问句，不要给结论、代码或预测。")
@@ -68,7 +71,7 @@ def methods(code):
     return list(dict.fromkeys(n for n in names if not n.endswith("Error")))
 
 
-def program_prompt(info, history, instruction, analysis):
+def program_prompt(info, history, instruction, analysis, classification=False):
     if analysis:
         contract = (
             "寻找与预测有关的线索。只用 numpy 计算所要求的统计量，所有计算限制在 5 行内，不做显著性检验。"
@@ -87,6 +90,18 @@ def program_prompt(info, history, instruction, analysis):
             "Do not split or evaluate. Use one CPU, random_state=42 where applicable, "
             "within 25 seconds and 2 GiB. No pandas, xgboost or lightgbm installed."
         )
+    if classification:
+        if analysis:
+            contract += "y 是类别编号。返回以 str(int(c)) 为键、该类别统计量为值的字典，不对类别编号求相关。"
+        else:
+            contract = (
+                "Write one sklearn classifier for tabular data. Choose its algorithm and parameters. "
+                "Use a new classifier class if the experiment requires different methods. "
+                "Implement def predict(X, y, Q): fit only on X and y, return model.predict(Q), "
+                "a 1D array of class IDs in the same encoding as y, NOT probabilities. "
+                "Q has the same columns as X. No train/test split. Use one CPU, random_state=42 "
+                "when supported. 25 seconds, 2 GiB, sklearn and numpy only."
+            )
     return (f"{info}\n{history}\n本次实验要求：{instruction}\n{contract}\n"
             "X 是二维只读 numpy 数组，y 是一维只读 numpy 数组。仅提供 numpy、scipy 和 sklearn 1.7。"
             "只完成函数体，所有导入放在函数内部。禁止读写文件、网络、外部程序。"
@@ -106,8 +121,10 @@ def unpack(text, function):
     return idea or f"运行生成的 {function} 函数。", source
 
 
-def review_prompt(info, history, previous, can_stop, can_check):
+def review_prompt(info, history, previous, can_stop, can_check, classification=False):
     modes = "NEXT 后写新的 sklearn 回归器类名和具体修改理由，紧扣最近的结果"
+    if classification:
+        modes = "NEXT 后选择新的 sklearn 分类器类名和具体修改理由，紧扣最近的结果"
     if can_check:
         modes += "，或 CHECK 指出还需用 numpy 对训练数据核查什么"
     if can_stop:
@@ -130,3 +147,23 @@ def action(reply, can_stop, can_check):
     if command == "CHECK" and not can_check:
         return "NEXT", "诊断次数已用完，请结合已有结果改进代码。" + detail
     return command, detail or "根据诊断修改实验，给出不同的实现。"
+
+def repair_prompt(info, failed, analysis, kind):
+    prior = failed["code"][:1800]
+    contract = ("只用 numpy 分析 X,y，返回小字典。" if analysis else
+                "X 和 Q 同列，y 一维。只在 X,y 拟合，返回 Q 的一维预测。"
+                + ("分类任务返回类别编号。" if kind == "classification" else "回归任务返回实数。"))
+    return (f"{info}\n上一次程序没有完成。实验目标：{failed['instruction'][:350]}\n"
+            f"程序原文：\n{prior}\n实际诊断：{failed['feedback']}\n"
+            "你是程序修复员。对照诊断纠正原程序；如遇重复，请实质改变算法或特征。"
+            "保留用户的硬性要求。只能用 numpy、scipy、sklearn，不要读写文件。"
+            "只写完整函数体，含必要的导入，使用少量合法参数，不给示例或注释。" + contract)
+
+
+def import_hint(error):
+    match = re.search(r"NameError: name '([A-Za-z0-9_]+)' is not defined", error)
+    if match:
+        cls = api_index().get(match[1])
+        if cls is not None:
+            return f"from {'.'.join(cls.__module__.split('.')[:2])} import {cls.__name__}"
+    return ""

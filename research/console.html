@@ -53,11 +53,11 @@ nav a:hover{color:var(--teal);text-decoration:underline}
 #mode.offline{color:var(--muted)}
 #mode.offline:before{background:var(--muted)}
 main{padding:30px 0 40px}
-#start{max-width:940px;margin:clamp(5px,5vh,70px) auto 0}
+#start{max-width:940px;margin:clamp(4px,2vh,24px) auto 0}
 #failureLog{max-width:940px;margin:0 auto 18px}
 #failureLog summary{font-weight:600;color:var(--teal)}
 #failureLog #log{margin-top:10px}
-#intro{position:relative;margin-bottom:25px}
+#intro{position:relative;margin-bottom:20px}
 #intro p{margin-top:9px;color:var(--muted)}
 .orbits{position:absolute;right:0;bottom:-22px;width:29%;height:auto;pointer-events:none}
 .surface,.example{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
@@ -73,7 +73,7 @@ textarea{
 textarea:focus{outline:none}
 textarea::placeholder{color:#687e86}
 #ask{padding:10px 20px;min-width:136px;font-size:16px}
-#start h2{font-size:16px;margin:31px 0 13px}
+#start h2{font-size:16px;margin:23px 0 11px}
 #examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:16px}
 .example{text-align:left;display:flex;flex-direction:column;gap:12px;transition:border-color .16s,box-shadow .16s}
 .example:hover,.example[aria-pressed=true]{border-color:#389889;box-shadow:0 3px 15px #1b665509}
@@ -84,7 +84,7 @@ textarea::placeholder{color:#687e86}
 .example svg{color:#688186}
 .example:hover svg{color:var(--teal)}
 .example .prompt{color:#415e66;font-size:15px}
-#guide{margin:32px 0 0;padding-top:21px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px}
+#guide{margin:22px 0 0;padding-top:17px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px}
 #guide p{flex:1;display:flex;align-items:center;gap:11px}
 .tag{font-size:13px;font-weight:700;flex:none}
 #error{background:var(--sand);color:var(--warm);padding:15px 18px;border-radius:12px;max-width:940px;margin:15px auto}
@@ -146,6 +146,8 @@ td:first-child,th:first-child{text-align:left}
 #stream li:before{position:absolute;content:"";width:8px;height:8px;border-radius:50%;background:#90a5aa;top:17px;left:1px}
 #stream li:not(:last-child):after{position:absolute;content:"";width:1px;top:30px;bottom:-11px;background:var(--line);left:4px}
 #stream li.task:before{background:var(--teal)}
+#stream li.planner:before{background:#bd712a}
+.tag.planner{color:var(--warm);background:var(--sand)}
 #stream li.review:before{background:var(--violet)}
 #stream li .row{gap:5px 10px}
 #stream .tag{font-size:12px;padding:2px 6px}
@@ -211,9 +213,83 @@ td:first-child,th:first-child{text-align:left}
 #modes button{padding:6px 14px;color:var(--muted);font-size:15px;font-weight:650;border-radius:8px}
 #modes button[aria-pressed=true]{color:var(--teal);background:white;box-shadow:0 1px 4px #103b4026}
 #availability{margin-top:10px}
+#compose.dragging{border-color:var(--teal);background:#f1fbf7;box-shadow:0 0 0 4px #00726318}
+#uploadArea{border-top:1px solid var(--line);padding-top:12px;margin-bottom:14px}
+#uploadActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:14px}
+#chooseFile{padding:6px 12px;font-size:14px;min-height:37px;color:var(--teal);background:#f3faf8;border-color:#bcdad2}
+#chooseFile:hover:not(:disabled){background:var(--pale);border-color:var(--teal)}
+#fileName{font-weight:650;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uploadStatus{flex:1 1 150px}
+#uploadStatus.ready{color:var(--teal)}
+#uploadStatus.invalid{color:#a13b20}
+#removeFile{margin-left:auto;min-height:36px;color:var(--muted);font-weight:600}
+#removeFile:hover{color:#a13b20;text-decoration:underline}
+#tablePreview{margin-top:12px;background:#f3f7f7;border-radius:12px;padding:13px 16px}
+#tableFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+#tableFields label,#columnDetails summary{font-size:14px;font-weight:650}
+#tableFields select{display:block;width:100%;margin-top:5px;border:1px solid #bcd0d0;background:white;
+  border-radius:8px;padding:7px 10px;min-height:40px;font:inherit;font-size:15px;font-weight:400;color:var(--ink)}
+#tableFields select:invalid{border-color:#b85033}
+#groupHelp{display:block;margin-top:8px}
+#columnDetails{margin-top:5px}
+#columnDetails summary{width:fit-content;color:var(--teal)}
+#columnDetails>div{max-height:210px;overflow:auto;background:white;margin-top:8px;border-radius:8px}
+#columnDetails th{position:sticky;top:0;background:#e3edeb}
+#columnDetails td:first-child{white-space:normal}
+#completion{font-weight:650;font-size:15px;color:var(--muted)}
+#completion.allDone{color:var(--teal)}
+#completion.needsReview,#status.needsReview{color:var(--warm)}
+#auditPanels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:18px 32px;margin-top:14px}
+#auditPanels>section{min-width:0}
+#auditPanels .row{gap:6px 10px}
+#auditPanels h3{font-size:16px}
+#auditPanels ol,#auditPanels ul{padding:0;list-style:none;margin-top:8px}
+#auditPanels li{border-top:1px solid var(--line);font-size:15px}
+.auditLine{display:flex;align-items:baseline;gap:10px;padding:10px 0}
+.auditLine b{flex:1;font-weight:600}
+.auditLine .mono{color:var(--muted);font-size:13px}
+.auditLine .tag{font-size:12px}
+.auditLine .partial{background:var(--sand);color:var(--warm)}
+.auditLine .pending,.auditLine .unverified{background:#edf2f3;color:var(--muted)}
+.auditLine .failed{background:#fff0eb;color:#a13b20}
+#workflowSteps summary{list-style:none}
+#workflowSteps summary::-webkit-details-marker{display:none}
+#workflowSteps summary:hover,#workflowSteps details[open] summary b{color:var(--teal)}
+#workflowSteps summary:after{content:"";align-self:center;width:7px;height:7px;flex:none;border:solid #608181;
+  border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-3px 4px 0 2px}
+#workflowSteps details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+#workflowSteps code{color:var(--teal);margin-bottom:6px;display:block}
+#workflowSteps .info{padding:0 10px 12px 26px}
+#requirements .auditLine{padding-bottom:5px}
+#requirements .proof{padding-bottom:12px}
+#reviewFilter{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--muted);font-size:14px}
+#reviewOnly{margin:0;width:16px;height:16px;accent-color:var(--teal)}
+.proof a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.proof a:hover{color:var(--ink)}
+.proof,.info p{white-space:pre-wrap;color:var(--muted);font-size:14px}
+.info p+.proof{margin-top:5px}
+.proof b{font-weight:600;color:var(--ink);margin-right:8px}
+#checks{border-top:1px solid var(--line);margin-top:10px;padding:9px 0 0 20px;font-size:14px}
+#checks li+li{margin-top:4px}
+@media(max-width:600px){
+  #uploadActions{gap:6px 10px}
+  #chooseFile,#removeFile{min-height:40px}
+  #uploadStatus{order:1;flex-basis:100%;font-size:13px}
+  #fileName{max-width:none;flex:1;min-width:0}
+  #tablePreview{padding:12px}
+  #tableFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #tableFields label:first-child{grid-column:1/-1}
+  #tableFields select{font-size:16px;padding:7px 3px}
+  #groupHelp{font-size:13px}
+  .auditLine{gap:7px}
+  #workflowSteps .info{padding-left:22px}
+  #audit>.row{gap:4px}
+}
 #live{position:relative;overflow:hidden;padding:16px 20px;background:#103b40;color:white;border-radius:14px}
 #live .mono{color:#9deed5}
 #live time{font:600 20px var(--mono)}
+#livePlan{flex-basis:100%;border-top:1px solid #466569;padding-top:10px;font-size:14px;color:#d7f0e9}
+#livePlan b{color:#9deed5;margin-right:12px}
 #live:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:24%;background:#76e6c2;animation:sweep 3s ease-in-out alternate infinite}
 @keyframes sweep{to{transform:translateX(317%)}}
 @media(prefers-reduced-motion:reduce){#live:after{animation:none;width:100%}}
@@ -328,6 +404,41 @@ td:first-child,th:first-child{text-align:left}
     </header>
     <form id="compose" class="surface">
       <textarea id="brief" rows="3" aria-label="研究问题" aria-describedby="hint" required placeholder="写下研究对象、想达到的目标和限制条件…"></textarea>
+      <div id="uploadArea" hidden>
+        <input type="file" id="uploadFile" accept=".csv,.xlsx" hidden>
+        <div id="uploadActions">
+          <button type="button" class="btn" id="chooseFile" aria-describedby="uploadStatus">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13V2M5.5 6.5L10 2l4.5 4.5M3 12v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
+            </svg>
+            <span id="chooseLabel">上传表格</span>
+          </button>
+          <bdi id="fileName" hidden></bdi>
+          <span class="muted" id="uploadStatus" role="status" aria-live="polite">CSV / XLSX · 最大 8 MiB · 选取或拖入后发送至工作台预览，请先脱敏</span>
+          <button type="button" id="removeFile" hidden>移除表格</button>
+        </div>
+        <div id="tablePreview" hidden>
+          <div id="tableFields">
+            <label>目标列<select id="target"></select></label>
+            <label>预测类型<select id="kind">
+              <option value="auto">自动判断</option>
+              <option value="regression">回归（数值）</option>
+              <option value="classification">分类（类别）</option>
+            </select></label>
+            <label>分组列<select id="group" aria-describedby="groupHelp"></select></label>
+          </div>
+          <small id="groupHelp">同一对象有多行时，建议按对象编号分组。未指定列且问题中没有分组要求时，按行划分。</small>
+          <details id="columnDetails">
+            <summary>查看列类型与缺失值</summary>
+            <div tabindex="0" aria-label="各列的类型与缺失数">
+              <table>
+                <thead><tr><th>列名</th><th>类型</th><th>缺失数</th></tr></thead>
+                <tbody id="columnList"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
       <div class="row">
         <div class="actions" id="modes" role="group" aria-label="研究模式" hidden>
           <button type="button" id="autonomous" aria-pressed="true">自主编程</button>
@@ -343,9 +454,11 @@ td:first-child,th:first-child{text-align:left}
       </div>
     </form>
     <p class="muted" id="availability" hidden>当前仅支持固定流程。自主编程需要在线语言模型和已启用的 Python 隔离环境。</p>
-    <h2>点击示例，填入研究问题</h2>
+    <h2 id="exampleTitle">点击示例，填入研究问题</h2>
     <div id="examples"></div>
     <aside id="guide" class="muted" aria-label="智能体分工">
+      <p id="plannerGuide" hidden><span class="tag planner">Planner</span>拆解问题，安排研究步骤。</p>
+      <svg id="plannerArrow" hidden width="24" height="20" viewBox="0 0 24 20" stroke="#73938e" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 10H22M16 4L22 10L16 16"/></svg>
       <p><span class="tag">Task Agent</span><span id="taskGuide">提出方案，调用工具训练并验证模型。</span></p>
       <svg width="24" height="20" viewBox="0 0 24 20" stroke="#73938e" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 10H22M16 4L22 10L16 16"/></svg>
       <p><span class="tag meta">Meta Agent</span><span id="metaGuide">检查验证结果，决定下一轮改动。</span></p>
@@ -369,6 +482,7 @@ td:first-child,th:first-child{text-align:left}
     <section class="row" id="live" hidden aria-label="运行进度">
       <div class="actions"><b id="activeActor"></b><code class="mono" id="lastTool"></code></div>
       <div class="actions">已用时 <time id="clock"></time></div>
+      <p id="livePlan" hidden><b>研究计划</b><span id="liveSteps"></span></p>
     </section>
     <section id="summary" class="surface" hidden>
       <div id="answer">
@@ -384,6 +498,28 @@ td:first-child,th:first-child{text-align:left}
           <div><small id="chosen"></small><strong id="final"></strong></div>
         </div>
         <div id="cost"></div>
+      </div>
+    </section>
+    <section class="surface" id="audit" hidden aria-labelledby="auditTitle">
+      <div class="row">
+        <h2 id="auditTitle">研究规划与验收</h2>
+        <span id="completion"></span>
+      </div>
+      <div id="auditPanels">
+        <section id="flowPanel">
+          <div class="row"><h3>工作流</h3><small id="flowCount"></small></div>
+          <ol id="workflowSteps"></ol>
+        </section>
+        <section id="requirementsPanel">
+          <div class="row">
+            <h3>逐项核验</h3>
+            <label id="reviewFilter" hidden>
+              <input id="reviewOnly" type="checkbox" aria-controls="requirements">
+              <span id="requirementCount"></span>
+            </label>
+          </div>
+          <ul id="requirements"></ul>
+        </section>
       </div>
     </section>
     <section class="surface" id="notebook" hidden aria-labelledby="bookTitle">
@@ -417,6 +553,7 @@ td:first-child,th:first-child{text-align:left}
           <div id="response">
             <div class="row"><b id="responseTitle"></b><span id="delta"></span></div>
             <div id="feedback" tabindex="0"></div>
+            <ul id="checks" hidden aria-label="本步核验记录"></ul>
           </div>
         </article>
       </div>
@@ -497,6 +634,124 @@ function seconds(x) { return num(x, 4) + ' 秒' }
 function fileURL(name) {
   return offline ? './' + name.split('/').map(encodeURIComponent).join('/') : 'files/' + encodeURIComponent(name)
 }
+const fileInput = $('uploadFile'), uploadHint = $('uploadStatus').textContent
+const defaultPrompt = brief.placeholder, exampleTitle = $('exampleTitle').textContent
+let upload, previewRequest
+function clearUpload() {
+  previewRequest?.abort()
+  previewRequest = upload = null
+  fileInput.value = ''
+  $('compose').classList.remove('dragging')
+  $('removeFile').hidden = $('fileName').hidden = $('tablePreview').hidden = true
+  $('chooseFile').disabled = $('ask').disabled = false
+  put('fileName', '')
+  put('chooseLabel', '上传表格')
+  put('exampleTitle', exampleTitle)
+  put('uploadStatus', uploadHint)
+  $('uploadStatus').className = 'muted'
+  $('columnDetails').open = false
+  $('columnList').replaceChildren()
+  $('target').replaceChildren()
+  $('group').replaceChildren()
+  $('group').setCustomValidity('')
+  $('kind').value = 'auto'
+  brief.placeholder = defaultPrompt
+}
+function validateColumns() {
+  const same = $('group').value && $('group').value === $('target').value
+  $('group').setCustomValidity(same ? '请选用不同的目标列和分组列。' : '')
+  if (same) $('group').reportValidity()
+}
+function displayColumns({rows, columns}) {
+  if (!Number.isInteger(rows) || !Array.isArray(columns) || !columns.length) {
+    throw Error('未能读取表格结构，请检查首行列名与数据。')
+  }
+  const options = () => columns.map(c => new Option(c.name, c.name))
+  $('target').replaceChildren(new Option('从研究问题推断', ''), ...options())
+  $('group').replaceChildren(new Option('按需求判断', ''), ...options())
+  $('columnList').replaceChildren(...columns.map(c => {
+    const row = el('tr')
+    const kind = c.kind === 'numeric' ? '数值' : c.kind === 'categorical' ? '类别' : c.kind
+    row.append(el('td', c.name), el('td', kind), el('td', c.missing))
+    return row
+  }))
+  put('uploadStatus', '已读取 ' + rows.toLocaleString('zh-CN') + ' 行 · ' + columns.length + ' 列')
+  $('uploadStatus').className = 'ready'
+  $('tablePreview').hidden = false
+  brief.placeholder = '例如：根据温度和压力预测产率，比较不同模型的误差。'
+}
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result.split(',')[1])
+    reader.onerror = () => reject(Error('无法读取文件，请重新选择。'))
+    reader.readAsDataURL(file)
+  })
+}
+async function previewTable(files) {
+  if (mode !== 'autonomous' || !files.length || $('start').hidden) return
+  const [file] = files, count = files.length
+  clearUpload()
+  const controller = new AbortController()
+  previewRequest = controller
+  $('ask').disabled = $('chooseFile').disabled = true
+  $('removeFile').hidden = $('fileName').hidden = false
+  put('fileName', file.name)
+  put('chooseLabel', '更换表格')
+  put('exampleTitle', '点击示例将移除表格，改用内置数据')
+  put('uploadStatus', '正在读取表格…')
+  try {
+    if (count !== 1) throw Error('请每次选择一个表格。')
+    if (!/\.(csv|xlsx)$/i.test(file.name)) throw Error('请选择 CSV 或 XLSX 格式的表格。')
+    if (!file.size) throw Error('文件为空，请更换表格。')
+    if (file.size > 8 * 1024 * 1024) throw Error('文件超过 8 MiB，请减小后再上传。')
+    const data = await readFile(file)
+    if (controller.signal.aborted) return
+    const payload = {name:file.name, data}
+    const info = await post('preview', payload, controller.signal)
+    if (controller.signal.aborted) return
+    if (info.error) throw Error(info.error)
+    displayColumns(info)
+    upload = payload
+    $('ask').disabled = false
+  } catch (err) {
+    if (controller.signal.aborted) return
+    put('uploadStatus', err instanceof TypeError || err instanceof SyntaxError
+      ? '预览失败，请检查工作台连接后重试。' : err.message)
+    $('uploadStatus').className = 'invalid'
+  } finally {
+    if (previewRequest === controller) {
+      previewRequest = null
+      $('chooseFile').disabled = false
+    }
+  }
+}
+function prepareUpload() {
+  $('chooseFile').onclick = () => fileInput.click()
+  fileInput.onchange = () => previewTable(fileInput.files)
+  $('removeFile').onclick = () => {
+    clearUpload()
+    $('chooseFile').focus()
+  }
+  $('group').onchange = $('target').onchange = validateColumns
+  const form = $('compose')
+  form.ondragover = e => {
+    if (!e.dataTransfer.types.includes('Files')) return
+    e.preventDefault()
+    const enabled = mode === 'autonomous'
+    e.dataTransfer.dropEffect = enabled ? 'copy' : 'none'
+    form.classList.toggle('dragging', enabled)
+  }
+  form.ondragleave = e => {
+    if (!form.contains(e.relatedTarget)) form.classList.remove('dragging')
+  }
+  form.ondrop = e => {
+    if (!e.dataTransfer.files.length) return
+    e.preventDefault()
+    form.classList.remove('dragging')
+    previewTable(e.dataTransfer.files)
+  }
+}
 function refreshExamples() {
   brief.setCustomValidity('')
   for (const b of $('examples').children) b.setAttribute('aria-pressed', b.value === brief.value.trim())
@@ -504,13 +759,16 @@ function refreshExamples() {
 function setMode(next) {
   mode = boot.autonomous ? next : 'workflow'
   const auto = mode === 'autonomous'
+  $('uploadArea').hidden = $('plannerGuide').hidden = !auto
+  $('plannerArrow').toggleAttribute('hidden', !auto)
+  if (!auto) clearUpload()
   $('autonomous').setAttribute('aria-pressed', auto)
   $('workflow').setAttribute('aria-pressed', !auto)
-  put('hint', auto ? '说明目标和限制。智能体会分析数据、编写并运行 Python，再根据结果调整实验。'
+  put('hint', auto ? '上传表格或选择下方示例。智能体会规划步骤、编写并运行 Python，逐项核验你的要求。'
     : boot.qwen ? '智能体会匹配任务，在预设工具中选择方案，比较两版模型。'
     : '未启用语言模型。请在问题开头写上任务编号，点击示例可自动填入。')
-  put('taskGuide', auto ? '分析数据，提出假设并运行 Python 实验。' : '提出方案，调用工具训练并验证模型。')
-  put('metaGuide', auto ? '检查错误和验证指标，决定如何调整或何时停止。' : '检查验证结果，决定下一轮改动。')
+  put('taskGuide', auto ? '编写代码，验证模型。' : '提出方案，调用工具训练并验证模型。')
+  put('metaGuide', auto ? '复核结果，调整实验。' : '检查验证结果，决定下一轮改动。')
 }
 function prepareForm() {
   put('mode', boot.qwen ? 'Qwen 在线' : '规则模式')
@@ -519,6 +777,7 @@ function prepareForm() {
   $('shortcut').hidden = !!boot.autonomous
   $('autonomous').onclick = () => setMode('autonomous')
   $('workflow').onclick = () => setMode('workflow')
+  if (boot.autonomous) prepareUpload()
   setMode(mode)
   for (const task of boot.registry) {
     const b = el('button', null, 'example')
@@ -530,6 +789,7 @@ function prepareForm() {
     header.append(name, $('arrow').content.cloneNode(true))
     b.append(header, el('span', b.value, 'prompt'))
     b.onclick = () => {
+      clearUpload()
       brief.value = b.value
       refreshExamples()
       brief.focus()
@@ -559,7 +819,7 @@ function showForm() {
   $('research').hidden = true
   $('start').hidden = false
   $('back').hidden = !result
-  $('ask').disabled = false
+  $('ask').disabled = Boolean(previewRequest || (!$('removeFile').hidden && !upload))
   refreshExamples()
 }
 function showMode(auto) {
@@ -573,6 +833,7 @@ function showMode(auto) {
 function begin(request, runningMode, elapsed = 0) {
   showMode(runningMode === 'autonomous')
   $('live').hidden = false
+  $('livePlan').hidden = true
   put('activeActor', '准备任务')
   put('lastTool', '')
   const started = performance.now() - elapsed * 1000
@@ -591,22 +852,30 @@ function begin(request, runningMode, elapsed = 0) {
   put('code', '')
   $('start').hidden = true
   $('research').hidden = false
-  for (const id of ['exports','summary','notebook','recipe','process','archive']) $(id).hidden = true
+  for (const id of ['exports','summary','audit','notebook','recipe','process','archive']) $(id).hidden = true
   $('stream').replaceChildren()
   put('count', '等待第一步')
   $('title').focus({preventScroll:true})
   window.scrollTo(0, 0)
+}
+function actorName(actor) {
+  if (actor === 'Task' || actor === 'Meta') return actor + ' Agent'
+  return actor === 'Planner' ? 'Planner' : '系统'
 }
 function events(list, live) {
   const stream = $('stream')
   const follow = stream.scrollHeight - stream.clientHeight - stream.scrollTop < 50
   if (!live) stream.replaceChildren()
   for (const event of list.slice(stream.childElementCount)) {
-    const task = event.actor === 'Task', meta = event.actor === 'Meta'
-    const row = el('li', null, task ? 'task' : meta ? 'review' : '')
+    const task = event.actor === 'Task', meta = event.actor === 'Meta', planner = event.actor === 'Planner'
+    if (live && planner && event.tool === 'plan' && event.detail) {
+      put('liveSteps', event.detail)
+      $('livePlan').hidden = false
+    }
+    const row = el('li', null, task ? 'task' : meta ? 'review' : planner ? 'planner' : '')
     const header = el('div', null, 'row'), who = el('div', null, 'actions')
-    who.append(el('span', task ? 'Task Agent' : meta ? 'Meta Agent' : '系统',
-      task ? 'tag' : meta ? 'tag meta' : 'tag system'))
+    who.append(el('span', actorName(event.actor),
+      task ? 'tag' : meta ? 'tag meta' : planner ? 'tag planner' : 'tag system'))
     if (event.tool) who.append(el('code', '调用 ' + event.tool, 'mono'))
     header.append(who, el('small', seconds(event.elapsed)))
     row.append(header, el('b', event.title))
@@ -618,13 +887,16 @@ function events(list, live) {
   put('count', list.length + ' 步' + (live ? ' · ' + seconds(last.elapsed) : ''))
   if (live) {
     put('title', last.title)
-    put('activeActor', last.actor === 'Task' ? 'Task Agent' : last.actor === 'Meta' ? 'Meta Agent' : '系统')
+    put('activeActor', actorName(last.actor))
     put('lastTool', last.tool ? '最近调用 · ' + last.tool : '')
     if (follow) stream.scrollTop = stream.scrollHeight
   } else stream.scrollTop = 0
 }
 function constraints(p) {
   const values = []
+  if (p.target) values.push('目标列 ' + p.target)
+  if (p.kind) values.push(p.kind === 'classification' ? '分类' : p.kind === 'regression' ? '回归' : '自动判断')
+  if (p.target) values.push(p.group ? '分组列 ' + p.group : '按行划分')
   if (p.band) values.push('波段 ' + p.band.join('–'))
   if (p.direction) values.push(p.direction === 'max' ? '提高发光强度' : '降低发光强度')
   if (p.limit != null) values.push('单项最多 ' + p.limit + ' 个百分点')
@@ -633,6 +905,76 @@ function constraints(p) {
   if (p.preset) values.push(p.preset === 'mixed' ? '混掺配方' : '分掺配方')
   $('params').replaceChildren(...values.map(v => el('span', v)))
   $('params').hidden = !values.length
+}
+function audit(r) {
+  const flow = r.workflow || [], checks = r.requirements || []
+  $('audit').hidden = !flow.length && !checks.length && !r.completion
+  if ($('audit').hidden) return
+  const done = list => list.filter(item => item.status === 'done').length
+  const unresolved = done(checks) < checks.length || done(flow) < flow.length
+  if (unresolved) {
+    put('status', '运行结束')
+    $('status').className = 'needsReview'
+  }
+  put('completion', r.completion)
+  $('completion').className = unresolved ? 'needsReview' : 'allDone'
+  $('completion').hidden = !r.completion
+  $('flowPanel').hidden = !flow.length
+  $('requirementsPanel').hidden = !checks.length
+  put('flowCount', done(flow) + ' / ' + flow.length + ' 步完成')
+  const outstanding = checks.length - done(checks)
+  $('reviewFilter').hidden = !outstanding || outstanding === checks.length
+  put('requirementCount', '只看需复核的 ' + outstanding + ' 项')
+  $('reviewOnly').checked = false
+  $('reviewOnly').onchange = () => {
+    const only = $('reviewOnly').checked
+    checks.forEach((item, i) => {
+      $('requirements').children[i].hidden = only && item.status === 'done'
+    })
+  }
+  function badge(status, requirement) {
+    const labels = {done:requirement ? '已核实' : '已完成', partial:'部分完成',
+      pending:'待执行', unverified:'待核实', failed:requirement ? '未达成' : '失败'}
+    const key = Object.hasOwn(labels, status) ? status : 'unverified'
+    return el('span', labels[key], 'tag ' + key)
+  }
+  function evidence(text) {
+    const proof = el('p', null, 'proof')
+    proof.append(el('b', '证据'))
+    const content = text || '暂无可核验的记录。'
+    // Only link plain filenames that are present in this run's exported files.
+    for (const part of content.split(/(\b[\w-]+\.(?:csv|json|py)\b)/g)) {
+      if (/^[\w-]+\.(?:csv|json|py)$/.test(part) && r.files.includes(part)) {
+        const link = el('a', part)
+        link.href = fileURL(part)
+        link.download = part
+        link.title = '下载 ' + part
+        proof.append(link)
+      } else if (part) proof.append(el('span', part))
+    }
+    return proof
+  }
+  $('workflowSteps').replaceChildren(...flow.map((item, index) => {
+    const row = el('li'), details = el('details'), header = el('summary', null, 'auditLine')
+    header.append(el('span', item.id || String(index + 1).padStart(2, '0'), 'mono'),
+      el('b', item.title), badge(item.status, false))
+    const info = el('div', null, 'info')
+    const source = item.origin === 'Planner' ? 'Planner 规划' : item.origin === 'request' ? '用户要求'
+      : item.origin === 'runtime' ? '系统补充' : ''
+    if (item.tool) info.append(el('code', [item.tool, source].filter(Boolean).join(' · '), 'mono'))
+    if (item.detail) info.append(el('p', item.detail))
+    info.append(evidence(item.evidence))
+    details.open = item.status !== 'done' || (index === 0 && !unresolved)
+    details.append(header, info)
+    row.append(details)
+    return row
+  }))
+  $('requirements').replaceChildren(...checks.map(item => {
+    const row = el('li'), line = el('div', null, 'auditLine')
+    line.append(el('b', item.text), badge(item.status, true))
+    row.append(line, evidence(item.evidence))
+    return row
+  }))
 }
 function versions(r) {
   $('versions').replaceChildren()
@@ -666,7 +1008,7 @@ function notebook(r) {
   if (!entries.some(e => e.version === base.version)) {
     entries.unshift({...base, kind:'baseline', actor:'Task', status:'ok', hypothesis:r.task.tools[base.tool]})
   }
-  const stages = {baseline:'基线验证', analysis:'数据分析', experiment:'模型实验', decision:'下一步决定'}
+  const stages = {baseline:'基线验证', analysis:'数据分析', experiment:'模型实验', repair:'局部修复', decision:'下一步决定'}
   const actions = {CHECK:'追加数据分析', NEXT:'调整下轮实验', STOP:'结束探索'}
   const stage = e => actions[e.action] || stages[e.kind] || '实验步骤'
   const chosen = e => e.status === 'ok' && e.version === winner
@@ -730,7 +1072,10 @@ function notebook(r) {
         }
       }
     }
-    $('response').hidden = !failed && !e.feedback && !valid(e)
+    const checks = e.checks || []
+    $('checks').hidden = !checks.length
+    $('checks').replaceChildren(...checks.map(check => el('li', check)))
+    $('response').hidden = !failed && !e.feedback && !valid(e) && !checks.length
     $('response').className = failed ? 'failed' : ''
     put('responseTitle', failed ? '未通过' : valid(e) ? '开发验证 · ' + num(e.score, 7)
       : e.kind === 'decision' ? '决策依据与反馈' : '运行反馈')
@@ -853,6 +1198,7 @@ function deliver(r) {
   $('live').hidden = true
   showMode(r.autonomous)
   result = r
+  clearUpload()
   message('')
   $('start').hidden = true
   $('research').hidden = false
@@ -879,11 +1225,16 @@ function deliver(r) {
   $('profile').hidden = !r.profile
   put('profile', r.profile)
   $('plan').replaceChildren(...r.plan.map(t => el('li', t)))
+  audit(r)
   versions(r)
   notebook(r)
   events(r.events, false)
   files(r)
   window.scrollTo(0, 0)
+}
+function post(path, payload, signal) {
+  return api(path, {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload), signal})
 }
 async function api(path, options) {
   const response = await fetch(path, {cache:'no-store', ...options})
@@ -938,6 +1289,7 @@ async function poll(id, retries = 0) {
 }
 async function submit(e) {
   e.preventDefault()
+  if ($('ask').disabled) return
   const request = brief.value.trim()
   if (!request) {
     brief.setCustomValidity('请先写下研究问题，或点击下方示例。')
@@ -949,7 +1301,11 @@ async function submit(e) {
   $('ask').disabled = true
   begin(request, mode)
   try {
-    await api('run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({request, mode})})
+    const payload = {request, mode}
+    if (mode === 'autonomous' && upload) {
+      payload.upload = {...upload, target:$('target').value, kind:$('kind').value, group:$('group').value}
+    }
+    await post('run', payload)
     result = null
     await poll(id)
   } catch (e) {

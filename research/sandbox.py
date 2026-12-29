@@ -21,6 +21,10 @@ import numpy as np
 class SandboxError(RuntimeError):
     """Short diagnostic suitable for a model's next revision."""
 
+    def __init__(self, message, calls=()):
+        super().__init__(message)
+        self.calls = calls
+
 
 _MAX_OUTPUT = 256 * 1024
 _MAX_INPUT = 64 * 1024 * 1024
@@ -66,32 +70,95 @@ def convert(v):
         return v.item()
     raise TypeError("return a JSON value")
 
+# Only the small probe uses a profiler. Observe real sklearn frames, including
+# pipeline steps and aliases, without rewriting source or wrapping estimators.
+def trace(frame, event, result):
+    if event not in ("call", "return") or len(calls) >= 40:
+        return
+    method = frame.f_code.co_name
+    if method not in METHODS:
+        return
+    if event == "call":
+        if not str(frame.f_globals.get("__name__")).startswith("sklearn."):
+            return
+        obj = frame.f_locals.get("self")
+        if not isinstance(obj, BaseEstimator) or not type(obj).__module__.startswith("sklearn."):
+            return
+        caller = frame.f_back
+        if method == "__init__":
+            # Ignore defaults created during imports, super() and internal trees.
+            if caller.f_code.co_name in ("make_pipeline", "make_union", "make_column_transformer"):
+                caller = caller.f_back
+            if caller.f_code.co_filename != "<model>":
+                return
+        elif type(obj) not in seen:
+            # Some estimators (e.g. LabelEncoder) inherit object.__init__.
+            while caller.f_code.co_name in ("wrapper", "wrapped"):
+                caller = caller.f_back
+            if caller.f_code.co_filename != "<model>":
+                return
+        while caller and caller.f_code.co_filename != "<model>":
+            caller = caller.f_back
+        if caller:
+            weighted = frame.f_locals.get("sample_weight") is not None
+            pending[frame] = obj, caller.f_lineno, weighted
+    elif frame in pending:
+        obj, line, weighted = pending.pop(frame)
+        # A profile return can also be an exception unwinding through a frame.
+        if not dis.opname[frame.f_code.co_code[frame.f_lasti]].startswith("RETURN"):
+            return
+        seen.add(type(obj))
+        params = {}
+        for key, v in obj.get_params(deep=False).items():
+            if isinstance(v, np.generic):
+                v = v.item()
+            if (v is None or type(v) is bool or type(v) is str and len(v) <= 96
+                    or type(v) is int and v.bit_length() <= 64
+                    or type(v) is float and np.isfinite(v)):
+                params[key] = v
+        row = dict(name=type(obj).__name__, method=method, line=line,
+                   params=params, sample_weight=weighted)
+        if row not in calls:
+            calls.append(row)
+
+extra = {}
 try:
     op, code, shapes = json.loads(sys.stdin.buffer.readline())
     args = [np.frombuffer(sys.stdin.buffer.read(8 * int(np.prod(s))), dtype=np.float64)
             .reshape(s) for s in shapes]
     scope = {"np": np, "__name__": "model"}
+    if op == "probe":
+        import dis
+        from sklearn.base import BaseEstimator
+        calls, seen, pending = [], set(), {}
+        extra["calls"] = calls
+        METHODS = frozenset(sys.argv[3].split(","))
+        sys.setprofile(trace)
     exec(compile(code, "<model>", "exec"), scope)
-    if not callable(scope.get(op)):
-        raise ValueError("define " + op)
-    value = scope[op](*args)
-    if op == "predict":
+    fn = "predict" if op == "probe" else op
+    if not callable(scope.get(fn)):
+        raise ValueError("define " + fn)
+    value = scope[fn](*args)
+    if op == "probe":
+        sys.setprofile(None)
+    if fn == "predict":
         value = np.asarray(value)
         if value.shape != (len(args[-1]),) or value.dtype.kind not in "iuf":
             raise ValueError("predict must return one number per row, shape (%d,)" % len(args[-1]))
         value = value.astype(float).tolist()
-    raw = json.dumps({"value": value}, default=convert, allow_nan=False,
+    raw = json.dumps({"value": value, **extra}, default=convert, allow_nan=False,
                      ensure_ascii=False, separators=(",", ":")).encode()
     if len(raw) > int(sys.argv[2]):
         raise ValueError("result too large")
 except BaseException as e:
+    sys.setprofile(None)
     tb, line = e.__traceback__, getattr(e, "lineno", None)
     while tb:
         if tb.tb_frame.f_code.co_filename == "<model>":
             line = tb.tb_lineno
         tb = tb.tb_next
     msg = ("line %s: " % line if line else "") + type(e).__name__ + ": " + str(e)[:320]
-    raw = json.dumps({"error": msg}).encode()
+    raw = json.dumps({"error": msg, **extra}).encode()
 os.write(1, raw)
 os._exit(0)
 """
@@ -133,7 +200,7 @@ def _command(seconds, cap):
             bind(src, "/runtime/lib/" + name)
 
     cmd.extend(("--remount-ro", "/", "--", "/runtime/bin/python", "-I", "-S", "-B",
-                "-c", _GUEST, str(math.ceil(seconds)), str(cap)))
+                "-c", _GUEST, str(math.ceil(seconds)), str(cap), ",".join(_METHODS)))
     return cmd
 
 
@@ -155,6 +222,34 @@ def _invoke(data, seconds, cap):
     return raw
 
 
+_METHODS = ("__init__", "fit", "partial_fit", "fit_transform", "transform",
+            "inverse_transform", "fit_predict", "predict", "predict_proba", "decision_function")
+
+
+def _validated_calls(calls):
+    """Bound untrusted telemetry just like untrusted predictions."""
+    if not isinstance(calls, list) or len(calls) > 40:
+        raise ValueError
+    for row in calls:
+        if (not isinstance(row, dict)
+                or row.keys() != {"name", "line", "method", "params", "sample_weight"}
+                or not isinstance(row["name"], str) or not row["name"].isidentifier()
+                or len(row["name"]) > 96 or row["method"] not in _METHODS
+                or type(row["line"]) is not int or not 1 <= row["line"] <= 65536
+                or type(row["sample_weight"]) is not bool
+                or not isinstance(row["params"], dict) or len(row["params"]) > 64):
+            raise ValueError
+        for key, value in row["params"].items():
+            if (not key.isidentifier() or len(key) > 96
+                    or type(value) not in (str, float, int, bool, type(None))
+                    or type(value) is str and len(value) > 96
+                    or type(value) is int and value.bit_length() > 64
+                    or type(value) is float and not math.isfinite(value)):
+                raise ValueError
+    json.dumps(calls, ensure_ascii=False).encode("utf-8")
+    return calls
+
+
 def _run(op, code, arrays, timeout):
     try:
         if not isinstance(code, str) or len(code) > 65536 or not 0 < timeout <= 300:
@@ -163,7 +258,7 @@ def _run(op, code, arrays, timeout):
         X, y = matrices[:2]
         if X.ndim != 2 or y.shape != (len(X),):
             raise SandboxError("expected X[n,d], y[n]")
-        if op == "predict":
+        if op != "analyze":
             Q = matrices[2]
             if Q.ndim != 2 or Q.shape[1] != X.shape[1]:
                 raise SandboxError("expected Q[m,d]")
@@ -171,14 +266,15 @@ def _run(op, code, arrays, timeout):
             raise SandboxError("input too large")
         header = json.dumps([op, code, [a.shape for a in matrices]]).encode() + b"\n"
         data = header + b"".join(a.tobytes() for a in matrices)
-        raw = _invoke(data, timeout, _MAX_OUTPUT if op == "predict" else 8192)
+        raw = _invoke(data, timeout, 8192 if op == "analyze" else _MAX_OUTPUT)
         result = json.loads(raw.decode("utf-8"))
         if type(result) is not dict:
             raise ValueError
+        calls = _validated_calls(result["calls"]) if op == "probe" else []
         if isinstance(result.get("error"), str):
             msg = " ".join(result["error"].split())
             msg = re.sub(r"(?:[A-Za-z]:)?[/\\][^\s'\"<>]+", "<path>", msg)
-            raise SandboxError(msg[:320])
+            raise SandboxError(msg[:320].encode("utf-8", "replace").decode(), calls)
         value = result["value"]
         # Validate even if the guest bypassed its own serializer.
         json.dumps(value, allow_nan=False, ensure_ascii=False).encode("utf-8")
@@ -190,7 +286,7 @@ def _run(op, code, arrays, timeout):
         values = np.asarray(value, dtype=np.float64)
         if not np.isfinite(values).all():
             raise SandboxError("predictions must be finite")
-        return values
+        return (values, calls) if op == "probe" else values
     except subprocess.TimeoutExpired:
         raise SandboxError("sandbox timeout") from None
     except OSError:
@@ -205,3 +301,8 @@ def predict(code: str, X: np.ndarray, y: np.ndarray, Q: np.ndarray, timeout=25) 
 
 def analyze(code: str, X: np.ndarray, y: np.ndarray, timeout=15):
     return _run("analyze", code, (X, y), timeout)
+
+
+def probe(code: str, X: np.ndarray, y: np.ndarray, Q: np.ndarray, timeout=12):
+    """Run predict on a small training sample, returning values and call summaries."""
+    return _run("probe", code, (X, y, Q), timeout)

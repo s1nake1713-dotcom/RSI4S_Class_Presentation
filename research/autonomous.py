@@ -5,9 +5,9 @@ import json
 import math
 import time
 
-from . import design, lab_data, sandbox
+from . import design, lab_data, sandbox, probe, workflow, acceptance
 from .registry import route
-from .runner import analyze, write
+from .runner import write
 
 MAX_EXPERIMENTS = 3
 MAX_ATTEMPTS = 5
@@ -33,6 +33,10 @@ class Notebook:
     def __init__(self, lab, spec, params, out, log, model):
         self.lab, self.spec, self.params = lab, spec, params
         self.out, self.log, self.model = out, log, model
+        self.kind = getattr(lab, "kind", "regression")
+        self.repairs = 0
+        self.focus_done = False
+        self.request = getattr(model, "request", "")
         self.entries = []
         self.versions = []
         self.sources = set()
@@ -100,22 +104,28 @@ class Notebook:
         self.record(item, start)
         return base
 
-    def execute(self, info, instruction, analysis):
+    def execute(self, info, instruction, analysis, failed=None):
         start = time.monotonic()
         fn = "analyze" if analysis else "predict"
         item = self.entry("analysis" if analysis else "experiment", instruction)
+        item.update(function=fn, checks=[], calls=[])
+        if failed:
+            item.update(kind="repair", parent=failed["index"])
         previous = next((e for e in reversed(self.entries) if e["code"] and e["kind"] == item["kind"]), None)
         history = self.history()
         if (previous and previous["status"] == "error" and "重复" not in previous["feedback"]
                 and len(previous["code"]) < 850 and "完全相同" not in previous["feedback"]):
             history += "\n上一次的代码（请修改，不得原样重复）：\n" + previous["code"]
-        used = [m for e in self.entries if e["kind"] == "experiment" for m in design.methods(e["code"])]
-        if used and not analysis:
+        used = [m for e in self.entries if e.get("function") == "predict" and e["version"] for m in design.methods(e["code"])]
+        if used and not analysis and not failed:
             instruction += " 已用过 " + "、".join(dict.fromkeys(used)) + "。请变更算法或实质修改参数，避免重复。"
-        prompt = design.program_prompt(info, history, instruction, analysis)
+        prompt = design.program_prompt(info, history, instruction, analysis, self.kind == "classification")
+        if failed:
+            prompt = design.repair_prompt(info, failed, analysis, self.kind)
+            item["checks"].append(f"局部修复第 {failed['index']} 步，保留已有成功版本。")
         item["instruction"] = instruction
         if not analysis:
-            requested = getattr(self.model, "request", "")
+            requested = self.request
             specified = design.lookup(requested) if not used else ""
             reference = specified or design.lookup(instruction.split(" 已用过 ")[0])
             if reference:
@@ -130,15 +140,24 @@ class Notebook:
                                "\n尽量使用默认参数。只设置必要的 1 到 3 个参数。")
             if specified:
                 prompt += "\n用户指定了首轮方法，优先满足以下原始要求。\n" + requested
-        self.log("Task", "write", "正在编写分析程序" if analysis else "正在设计回归实验并写代码", instruction)
+        title = "正在编写分析程序" if analysis else "正在设计预测实验并写代码"
+        self.log("Task", "repair" if failed else "write", "正在局部纠错" if failed else title, instruction)
         signature = "analyze(X, y)" if analysis else "predict(X, y, Q)"
         prefix = chr(96)*3 + f"python\ndef {signature}:\n    import numpy as np\n"
         if analysis:
-            focus = design.focus(self.lab.columns, instruction)
-            if focus is not None:
-                field = self.lab.columns[focus]
-                prefix += f"    x = X[:, {focus}]  # {field}\n"
-                prompt += f"\n已为你提取 x = X[:, {focus}]，即 {field}。请仅研究 x 和 y 的关系，用简短的 numpy 计算。"
+            question = failed["instruction"] if failed else instruction
+            focus_task = workflow.analysis_task(self.lab, question, self.kind) if not self.focus_done else None
+            if focus_task:
+                focus, prompt = focus_task
+                item["checks"].append("聚焦 " + self.lab.columns[focus])
+                prefix += f"    x = X[:, {focus}]\n"
+                if failed:
+                    prompt += "\nPrevious error: " + failed["feedback"][:300]
+        elif failed:
+            addition = design.import_hint(failed["feedback"])
+            if addition:
+                item["checks"].append("接口检索补充了导入语句 " + addition)
+                prefix += "    " + addition + "\n"
         answer = self.model.generate("Task", prompt, limit=360 if analysis else 480, prefix=prefix)
         idea, code = design.unpack(answer, fn)
         if idea.startswith("运行生成的"):
@@ -158,12 +177,34 @@ class Notebook:
             if key(code) in self.sources:
                 raise ValueError("程序重复，未再次计分。请实现不同的特征、算法或参数。")
             self.sources.add(key(code))
+            if not analysis:
+                self.log("Task", "probe", "小样本试跑 " + path.name, "核对调用的接口、参数和返回值。")
+                report = probe.check(code, self.lab.X, self.lab.y, self.kind)
+                item["checks"].extend(report["checks"])
+                item["calls"] = report["calls"]
+                if not report["ok"]:
+                    raise ValueError(report["message"])
+                if not used:
+                    missing = acceptance.missing_first(self.request, item["calls"])
+                    if missing:
+                        raise ValueError("首轮要求尚未实现。请补上 " + "、".join(missing))
+                for missed in acceptance.missing_first(instruction, item["calls"]):
+                    item["checks"].append(f"本次设想中的 {missed} 未在预检中观察到，不能据此解释分数。")
+                if acceptance.requested_count(self.request) > 1 and used:
+                    pending = set(acceptance.estimators(item["calls"]))
+                    seen = {m for e in self.entries if e.get("version") for m in acceptance.estimators(e.get("calls", []))}
+                    if pending and pending <= seen and len(seen) < acceptance.requested_count(self.request):
+                        raise ValueError("用户要求比较不同模型。更换算法，不能再用 " + "、".join(sorted(seen)))
+                self.log("Task", "probe", "小样本预检通过", report["message"])
             self.log("Task", fn, "在隔离环境运行 " + path.name, idea)
             mark = time.monotonic()
             if analysis:
                 stats = sandbox.analyze(code, self.lab.X, self.lab.y)
                 if not isinstance(stats, dict) or not stats:
                     raise ValueError("分析须返回非空统计字典。")
+                if focus_task:
+                    item["checks"].append(workflow.verify_analysis(self.lab, focus, stats, self.kind))
+                self.focus_done = True
                 item["feedback"] = json.dumps(stats, ensure_ascii=False, allow_nan=False)
                 self.log("Task", fn, "训练数据分析完成", item["feedback"][:520])
             else:
@@ -186,6 +227,9 @@ class Notebook:
             item.update(status="error", feedback=str(exc)[:400])
             self.log("Task", fn, "本次程序未通过，记录原因", item["feedback"])
         self.record(item, start)
+        if item["status"] == "error" and not failed and self.repairs < 2:
+            self.repairs += 1
+            return self.execute(info, "修正上一步未通过的程序。" + item["feedback"], analysis, item)
         return item
 
     def review(self, info, last, can_stop, can_check):
@@ -198,13 +242,20 @@ class Notebook:
             delta = last["score"] - prev["score"]
             context += (f"\n最近的 {last['version']} 比 {prev['version']} 开发分数变化 {delta:+.6f}。"
                         f"最近运行的结果是 {last['score']:.6f}。")
-        prompt = design.review_prompt(info, context, last["code"], can_stop, can_check)
+        prompt = design.review_prompt(info, context, last["code"], can_stop, can_check,
+                                      self.kind == "classification")
+        seen = {m for e in self.entries if e["version"] for m in acceptance.estimators(e.get("calls", []))}
+        if len(seen) < acceptance.requested_count(self.request) and seen:
+            prompt += "\n必须试一种不同的算法，不能再用 " + "、".join(sorted(seen))
         answer = self.model.generate("Meta", prompt, limit=165)
         action, instruction = design.action(answer, can_stop, can_check)
         request = getattr(self.model, "request", "")
         if (action == "NEXT" and not any(e["kind"] == "experiment" for e in self.entries)
                 and design.lookup(request)):
             instruction = "首轮遵循用户指定的方法。" + request
+        if action == "NEXT" and not any(e.get("function") == "predict" for e in self.entries):
+            if not design.lookup(request):
+                instruction = self.model_goal + "。结合数据分析，" + instruction
         item = self.entry("decision", evidence)
         item.update(hypothesis=instruction, feedback=evidence, action=action)
         self.record(item, start)
@@ -228,7 +279,7 @@ class Notebook:
                 if not valid:
                     raise ValueError("生成的程序均未通过开发验证。请查看执行记录，未使用基线冒充生成结果。")
                 return f"已尝试 {attempts} 次建模，其中 {valid} 次有效，停止重试。"
-            action, instruction = self.review(briefing, last, valid >= 2, checks < MAX_ANALYSES)
+            action, instruction = self.review(briefing, last, valid >= max(2, acceptance.requested_count(self.request)), checks < MAX_ANALYSES)
             if action == "STOP":
                 return instruction
 
@@ -257,32 +308,50 @@ class Notebook:
                     reason=b["instruction"], stop_reason=stop)
 
 
-def run_lab(request, out, registry, decision_factory, log):
+def run_lab(request, out, registry, decision_factory, log, uploaded=None):
     with decision_factory(request, "qwen") as model:
-        task = route(request, model, registry)
-        params, objective = task.understand(request, model)
-        spec = task.spec
+        if uploaded:
+            lab, params, objective = workflow.bind_table(uploaded, model, request)
+            spec, columns = lab.spec, lab.output_columns
+        else:
+            task = route(request, model, registry)
+            params, objective = task.understand(request, model)
+            spec, columns = task.spec, task.columns
+            lab = lab_data.prepare(spec["id"], params)
         log("Task", "prepare", "载入 " + spec["name"], objective)
-        lab = lab_data.prepare(spec["id"], params)
-        summary = design.profile(lab)
+        book = Notebook(lab, spec, params, out, log, model)
+        classification = book.kind == "classification"
+        summary = workflow.profile(lab, classification)
         write(out / "features.json", dict(columns=lab.columns, description=lab.guidance, profile=summary))
         log("Task", "profile", "已检查训练数据", summary)
-        book = Notebook(lab, spec, params, out, log, model)
-        base = book.reference()
-        info = design.context(lab, spec, objective, summary)
-        first = model.generate("Task", design.diagnostic(info, book.history()), limit=110)
-        instruction = " ".join(first.split())[:260]
-        log("Task", "plan", "确定首个研究问题", instruction)
-        plan = ["建立开发基准。", instruction, "编写程序，验证后根据反馈调整实验。",
-                "按开发分数锁定版本，再检查内部留出表现。", objective]
-        write(out / "plan.json", dict(request=request, task=spec["id"], params=params, plan=plan))
         brief = design.context(lab, spec, objective, summary, include_columns=False)
-        stop = book.explore(info, brief, instruction)
+        nodes, findings = workflow.prepare(model, request, lab, spec, objective, brief, log, out)
+        book.model_goal = workflow.assigned(nodes, "MODEL")["detail"]
+        base = book.reference()
+        info = design.context(lab, spec, objective, summary) + "\n" + findings
+        question = workflow.assigned(nodes, "ANALYZE")["detail"]
+        first = model.generate("Task", design.diagnostic(info, book.history() + "\n" + question, classification),
+                               limit=110)
+        instruction = " ".join(first.split())[:260] or question
+        if design.focus(lab.columns, instruction) is None:
+            candidates = workflow.associations(lab, classification)
+            if candidates:
+                focus = candidates[0]["column"]
+                instruction = (f"比较不同类别的 {focus} 平均值。" if classification else
+                               f"计算 {focus} 与目标的 Pearson 相关性。")
+                log("Task", "focus", "问题中未指定唯一特征，按训练集关联性补全", instruction)
+        log("Task", "plan", "确定首个研究问题", instruction)
+        analysis_node = workflow.assigned(nodes, "ANALYZE")
+        analysis_node.update(proposal=analysis_node["detail"], detail=instruction)
+        plan = [n["detail"] for n in nodes]
+        write(out / "plan.json", dict(request=request, task=spec["id"], params=params, plan=plan))
+        stop = book.explore(info, brief + "\n" + findings, instruction)
         calls = model.calls
     result = book.finish(base, stop)
-    diagnosis = analyze(out/"predictions.csv", task.columns, "hard")
-    result["conclusion"]["details"].append(diagnosis)
-    log("Task", "inspect", "复核最大偏差", diagnosis)
-    log("System", "report", "研究任务完成", "可下载每次编写的代码、执行记录、预测结果和科研报告。")
-    return dict(result, request=request, params=params, plan=plan, dataset=lab.description,
-                model=model.model, calls=calls, profile=summary)
+    result.update(request=request, params=params, plan=plan, dataset=lab.description,
+                  model=model.model, calls=calls, profile=summary)
+    workflow.summarize(nodes, result, columns, out, log)
+    acceptance.verify(result, out)
+    log("Meta", "audit", "逐项核对用户要求", result["completion"])
+    log("System", "report", "研究任务完成", "可下载生成的代码、验收证据、预测结果和科研报告。")
+    return result

@@ -86,9 +86,10 @@ class AutonomousTests(unittest.TestCase):
                                       ("actual", "predicted"))}
 
     def simulate(self, responses):
-        self.model = Writer(["根据 a 的分布进行分析"] + responses)
+        self.model = Writer(["ANALYZE|分析 a\nMODEL|拟合\nERRORS|错误", "根据 a 的分布进行分析"] + responses)
         with (patch("research.lab_data.prepare", return_value=self.data),
-              patch("research.sandbox.analyze", return_value={"stats": 2}),
+              patch("research.sandbox.analyze", return_value={"stats": 2, "r": 1.}),
+              patch("research.probe.check", return_value=dict(ok=True, checks=[], calls=[], message="通过")),
               patch("research.sandbox.predict", side_effect=predict)):
             return run("TOY </script>", self.out, "autonomous", registry=self.registry,
                        decision_factory=lambda *args: self.model)
@@ -96,7 +97,7 @@ class AutonomousTests(unittest.TestCase):
     def test_feedback_and_frozen_winner(self):
         res = self.simulate([ANALYSIS, "NEXT 调整特征", snippet(1),
                              "NEXT 改变算法", snippet(2), "STOP 已有较好的模型"])
-        prompts = [s["input"] for s in self.model.trace[1:]]
+        prompts = [s["input"] for s in self.model.trace[2:]]
         self.assertIn('"stats": 2', prompts[1])
         self.assertIn("调整特征", prompts[2])
         self.assertIn("验证诊断 0.188", prompts[3])
@@ -115,19 +116,20 @@ class AutonomousTests(unittest.TestCase):
 
     def test_repair_and_repeat_are_logged(self):
         res = self.simulate([ANALYSIS, "CHECK 重新计算", ANALYSIS + " + 1",
-                             "NEXT 回归", snippet("bad"), "NEXT 修复", snippet(4),
-                             "NEXT 再试", snippet(4), "NEXT 换模型", snippet(3), "STOP 完成"])
+                             "NEXT 回归", snippet("bad"), snippet(4),
+                             "NEXT 再试", snippet(4), snippet(3), "STOP 完成"])
         errors = [e["feedback"] for e in res["experiments"] if e["status"] == "error"]
         self.assertIn("未定义", errors[0])
         self.assertIn("重复", errors[1])
-        self.assertIn("line 2", self.model.trace[7]["input"])
+        self.assertTrue(any("line 2" in item["input"] for item in self.model.trace))
+        self.assertEqual(sum(s["kind"] == "repair" for s in res["experiments"]), 2)
         self.assertEqual(len(res["versions"]), 3)
         self.assertEqual(res["winner"], 0)
         self.assertFalse((self.out/"winner.py").exists())
 
     def test_failed_session_does_not_publish_baseline(self):
         with self.assertRaisesRegex(ValueError, "程序均未通过"):
-            self.simulate([ANALYSIS] + ["NEXT 改变", "缺少代码"] * 5)
+            self.simulate([ANALYSIS] + ["NEXT 改变", "缺少代码", "仍缺少代码"] * 6)
         self.assertEqual(self.data.held, 0)
         self.assertFalse(self.out.with_suffix(".zip").exists())
         self.assertEqual(json.loads((self.out/"experiments.json").read_text(encoding="utf-8"))[-1]["status"],
@@ -145,7 +147,7 @@ class AutonomousTests(unittest.TestCase):
     def test_distinct_source_identical_predictions(self):
         equivalent = snippet(2).replace("Q[:, 0]", "Q[:, 1]")
         res = self.simulate([ANALYSIS, "NEXT A", snippet(2), "NEXT B", equivalent,
-                             "NEXT C", snippet(1), "STOP 完成"])
+                             snippet(1), "STOP 完成"])
         self.assertEqual(len(res["versions"]), 3)
         self.assertTrue(any("预测与 v1 完全相同" in e["feedback"] for e in res["experiments"]))
 

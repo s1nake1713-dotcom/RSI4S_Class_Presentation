@@ -35,6 +35,16 @@ def _autonomous(r):
              _text(conclusion["summary"]), "",
              f"最终{outcome}。内部留出集上，基线的 {metric} 为 {conclusion['baseline']:.7g}，"
              f"交付版为 {conclusion['metric']:.7g}。留出结果不参与模型选择。", ""]
+    if r.get("requirements"):
+        statuses = {"done": "已核实", "partial": "部分完成", "unverified": "待核实", "failed": "未达成"}
+        lines += ["## 需求验收", "", _text(r["completion"]), ""]
+        for check in r["requirements"]:
+            lines += [f"- **{statuses[check['status']]}**　{_text(check['text'])}",
+                      f"  {_text(check['evidence'])}", ""]
+        lines += ["## 工作流与实际产物", ""]
+        for node in r["workflow"]:
+            lines += [f"- **{_text(node['title'])}**　{_text(node['detail'])}",
+                      f"  {_text(node['evidence'])}", ""]
     recipe = conclusion.get("recipe")
     if recipe:
         lines += ["### 建议验证的分层配方", "",
@@ -72,7 +82,7 @@ def _autonomous(r):
     if len(versions) == 1:
         lines += ["本次只有基线完成有效验证，无法给出候选模型相对基线的改进幅度。", ""]
 
-    labels = {"baseline": "基线验证", "analysis": "数据诊断", "experiment": "建模验证", "decision": "下一步决定"}
+    labels = {"repair": "局部修复", "baseline": "基线验证", "analysis": "数据诊断", "experiment": "建模验证", "decision": "下一步决定"}
     actions = {"STOP": "结束探索", "CHECK": "追加数据分析", "NEXT": "调整下轮实验"}
     lines += ["## 实验记录", ""]
     appendix = []
@@ -93,18 +103,22 @@ def _autonomous(r):
                 lines += [f"**{caption}**　{_text(step[field])}", ""]
         if not failed and step.get("score") is not None:
             lines += [f"{_text(step['version'])} 的开发集 {metric} 为 {step['score']:.7g}。", ""]
+        for check in step.get("checks", []):
+            lines += [f"- {_text(check)}", ""]
         if step.get("code"):
             filename = _text(step.get("file") or "Python")
             appendix += [f"### 第 {index} 步 · {filename}", ""]
             if step.get("sha256"):
                 appendix += [f"SHA-256　{_text(step['sha256'])}", ""]
             appendix += [_python(step["code"]), ""]
+    provenance = ("数据来自本次上传。训练、开发验证、内部留出彼此分离。"
+                  if task["id"] == "TABLE" else "数据来自公开 D0，未使用官方隐藏测试。")
     lines += [f"**结束原因**　{_text(r['stop_reason'])}", "",
               "## 运行与复核", "",
               f"模型为 {_text(r['model'])}，共调用语言模型 {r['calls']} 次，总耗时 {r['elapsed']:.2f} 秒。"
-              "本次预算允许最多 2 次数据诊断，最多 5 次建模调用（含重试），"
+              "本次预算允许最多 2 次数据诊断，最多 5 次建模提案，另有 2 次局部修复，"
               "其中最多 3 个不同的有效候选模型。", "",
-              "数据来自公开 D0，未使用官方隐藏测试。逐条预测见 `predictions.csv`，"
+              provenance + "逐条预测见 `predictions.csv`，"
               "执行步骤及版本结果可在 `index.html` 中离线复核。", ""]
     if appendix:
         lines += ["## 附录 · 模型生成的 Python", "",

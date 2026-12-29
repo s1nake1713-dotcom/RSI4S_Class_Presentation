@@ -72,10 +72,12 @@ def load_task(path, spec, params):
     return config["tool"]
 
 
-def run(request, out, mode="autonomous", emit=lambda event: None, registry=TASKS, decision_factory=Decisions):
+def run(request, out, mode="autonomous", emit=lambda event: None, registry=TASKS, decision_factory=Decisions, upload=None):
     if not isinstance(request, str) or not 1 <= len(request.strip()) <= 600:
         raise ValueError("请用 1 到 600 个字符说明研究目标。")
     request = request.strip()
+    if upload and mode != "autonomous":
+        raise ValueError("仅自主编程模式支持上传。")
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
@@ -94,7 +96,7 @@ def run(request, out, mode="autonomous", emit=lambda event: None, registry=TASKS
     log("System", "registry", "匹配研究任务", request)
     if mode == "autonomous":
         from .autonomous import run_lab
-        result = run_lab(request, out, registry, decision_factory, log)
+        result = run_lab(request, out, registry, decision_factory, log, upload)
         result.update(elapsed=elapsed(), events=events)
         return deliver(out, result)
     if mode not in ("qwen", "rule"):
@@ -185,8 +187,20 @@ def main():
     parser.add_argument("request")
     parser.add_argument("--mode", choices=["autonomous", "qwen", "rule"], default="autonomous")
     parser.add_argument("--output", type=Path, default=Path("runs") / time.strftime("%Y%m%d-%H%M%S"))
+    parser.add_argument("--data", type=Path, help="CSV/XLSX")
+    parser.add_argument("--target", default="")
+    parser.add_argument("--group", default="")
+    parser.add_argument("--kind", choices=["auto", "regression", "classification"], default="auto")
     args = parser.parse_args()
-    result = run(args.request, args.output, args.mode, lambda e: print(dump(e), flush=True))
+    uploaded = None
+    if args.data:
+        from .upload import read_table, MAX_BYTES
+        with args.data.open("rb") as source:
+            table = read_table(args.data.name, source.read(MAX_BYTES + 1))
+        uploaded = dict(table=table, target=args.target, group=args.group, kind=args.kind)
+    elif args.target or args.group or args.kind != "auto":
+        parser.error("请用 --data 指定表格。")
+    result = run(args.request, args.output, args.mode, lambda e: print(dump(e), flush=True), upload=uploaded)
     print(args.output / "index.html", result["elapsed"], "s")
 
 
