@@ -34,7 +34,8 @@ _MAX_INPUT = 64 * 1024 * 1024
 _GUEST = r"""
 import ctypes as c, errno, json, os, resource as r, sys
 
-for limit, n in [(r.RLIMIT_AS, 2 << 30), (r.RLIMIT_CPU, int(sys.argv[1])),
+contest = len(sys.argv) == 5 and sys.argv[4] == "contest"
+for limit, n in [(r.RLIMIT_AS, (5 if contest else 2) << 30), (r.RLIMIT_CPU, int(sys.argv[1])),
                  (r.RLIMIT_FSIZE, int(sys.argv[2])), (r.RLIMIT_NOFILE, 64),
                  (r.RLIMIT_NPROC, 0), (r.RLIMIT_CORE, 0)]:
     r.setrlimit(limit, (n, n))
@@ -124,7 +125,8 @@ def trace(frame, event, result):
 extra = {}
 try:
     op, code, shapes = json.loads(sys.stdin.buffer.readline())
-    args = [np.frombuffer(sys.stdin.buffer.read(8 * int(np.prod(s))), dtype=np.float64)
+    dtype = np.dtype("<f4" if contest else np.float64)
+    args = [np.frombuffer(sys.stdin.buffer.read(dtype.itemsize * int(np.prod(s))), dtype=dtype)
             .reshape(s) for s in shapes]
     scope = {"np": np, "__name__": "model"}
     if op == "probe":
@@ -141,6 +143,15 @@ try:
     value = scope[fn](*args)
     if op == "probe":
         sys.setprofile(None)
+    if contest and fn == "contest":
+        a = np.asarray(value, dtype="<f4")
+        expected = (len(args[-1]),) + args[1].shape[1:]
+        if a.shape != expected or not np.isfinite(a).all() or a.nbytes + 4 > int(sys.argv[2]):
+            raise ValueError(f"Expected finite array {expected}, got {a.shape}")
+        buf = memoryview(b"NUM1" + a.tobytes())
+        while len(buf):
+            buf = buf[os.write(1, buf):]
+        os._exit(0)
     if fn == "predict":
         value = np.asarray(value)
         if value.shape != (len(args[-1]),) or value.dtype.kind not in "iuf":
@@ -164,7 +175,7 @@ os._exit(0)
 """
 
 
-def _command(seconds, cap):
+def _command(seconds, cap, *, contest=False):
     if sys.platform != "linux" or os.uname().machine != "x86_64":
         raise SandboxError("requires Linux x86-64 with bubblewrap and libseccomp")
 
@@ -199,13 +210,20 @@ def _command(seconds, cap):
         if src.is_file():
             bind(src, "/runtime/lib/" + name)
 
+    if contest and Path("xgb").is_dir():
+        for folder in ("xgboost", "xgboost_cpu.libs"):
+            bind(Path("xgb", folder).resolve(strict=True), "/packages/" + folder)
+        bind(system / "librt.so.1", "/lib64/librt.so.1")
+
     cmd.extend(("--remount-ro", "/", "--", "/runtime/bin/python", "-I", "-S", "-B",
                 "-c", _GUEST, str(math.ceil(seconds)), str(cap), ",".join(_METHODS)))
+    if contest:
+        cmd.append("contest")
     return cmd
 
 
-def _invoke(data, seconds, cap):
-    cmd = _command(seconds, cap)
+def _invoke(data, seconds, cap, *, contest=False):
+    cmd = _command(seconds, cap, contest=True) if contest else _command(seconds, cap)
     env = dict(LD_LIBRARY_PATH="/runtime/lib", LANG="C.UTF-8", OPENBLAS_NUM_THREADS="1",
                MKL_NUM_THREADS="1", OMP_NUM_THREADS="1", OMP_THREAD_LIMIT="1",
                JOBLIB_MULTIPROCESSING="0")

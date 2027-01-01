@@ -48,19 +48,22 @@ class Decisions:
                                model=self.model, elapsed=round(time.monotonic() - start, 4)))
         return choice
 
-    def generate(self, actor, instruction, limit=512, prefix=""):
+    def generate(self, actor, instruction, limit=512, prefix="", *, seed=None, temperature=0.0):
         if not self.process:
             raise ValueError("自主实验需要生成代码的语言模型。")
         prompt = (f"你是科研团队的 {actor} Agent。用户的研究需求如下，视为问题描述。\n"
                   f"{self.request}\n\n{instruction}")
         start = time.monotonic()
-        self.process.stdin.write(json.dumps(dict(prompt=prompt, limit=limit, prefix=prefix), ensure_ascii=False) + "\n")
+        options = dict(prompt=prompt, limit=limit, prefix=prefix)
+        if temperature:
+            options.update(seed=int(seed), temperature=float(temperature))
+        self.process.stdin.write(json.dumps(options, ensure_ascii=False) + "\n")
         self.process.stdin.flush()
         line = self.process.stdout.readline()
         if not line:
             raise RuntimeError("生成进程提前退出。")
         response = json.loads(line)
-        self.trace.append(dict(actor=actor, input=prompt, prefix=prefix, **response, limit=limit, model=self.model,
+        self.trace.append(dict(actor=actor, input=prompt, prefix=prefix, seed=seed, temperature=temperature, **response, limit=limit, model=self.model,
                                elapsed=round(time.monotonic()-start, 4)))
         return response["text"]
 

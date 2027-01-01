@@ -1,5 +1,7 @@
 # 科研工作台的运行与任务接入
 
+[三小时竞赛模式的命令行入口](../docs/season-runbook.md) · [两场复赛的结果和离线回放](../docs/season-results.md)
+
 ## 环境与数据
 
 在仓库根目录执行，参考环境为 Linux x86-64、Python 3.12。训练使用随仓库锁定的 NumPy、SciPy、scikit-learn 和 joblib。只有使用内置任务时，才需要按需运行下面的第 3、4 条命令准备对应数据。上传表格使用前两条命令安装依赖。

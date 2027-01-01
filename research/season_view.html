@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>智能体竞赛复盘 · RSI4S 科研工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102c3b;--muted:#516a79;--edge:#d9e5e8;--paper:white;--mint:#e3f6ef;--teal:#007465;--warm:#aa521b;--red:#b22c49;--cool:#255d99}
+body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--ink);background:#f4f8fa;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2.1vw,31px);line-height:1.4;letter-spacing:-.025em;font-weight:750;text-wrap:pretty}
+h2{font-size:19px;line-height:1.45;letter-spacing:-.02em}
+h3{font-size:15px;line-height:1.5}
+svg{display:block}
+p,span,dt,dd,a,strong,b,h1,h2,h3{overflow-wrap:anywhere}
+button,a{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{color:inherit;background:#fff;border:1px solid var(--edge);border-radius:9px;padding:7px 13px;line-height:1.5;transition:background-color .16s,color .16s,border .16s}
+button:hover:not(:disabled){border-color:#80bcb0;background:#f1fbf7;color:#06594e}
+button:disabled{cursor:default;opacity:.44}
+:focus-visible{outline:3px solid #188879;outline-offset:3px}
+a{color:var(--teal);text-underline-offset:4px}
+a:hover{color:#004a41}
+small,.small{font-size:13px}
+.muted,small{color:var(--muted)}
+.positive{color:var(--teal)}
+.negative{color:var(--warm)}
+.error{color:var(--red)}
+.row,.inline,.line,.brand,.tabs,.actions,.key,.controls,nav,.metric,.legend,.first{display:flex;align-items:center;gap:10px}
+.line,nav,.first{justify-content:space-between;flex-wrap:wrap}
+.inline{display:inline-flex;gap:6px}
+html{scroll-padding:15px}
+nav,main{width:min(1320px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:white}
+nav{min-height:64px;padding:10px 0}
+.brand{font-size:18px;font-weight:750;gap:11px}
+.mark{color:white;background:var(--teal);border-radius:10px;width:34px;height:34px;display:grid;place-items:center}
+.rule{height:18px;width:1px;background:var(--edge)}
+.brand small{font-size:14px;font-weight:500}
+.actions{gap:17px}
+.report{background:var(--teal);border-radius:9px;padding:7px 15px;color:white;font-size:14px;font-weight:650;text-decoration:none}
+.report:hover{background:#035e53;color:white}
+main{padding:18px 0 36px}
+.tabs{align-items:stretch;gap:12px;flex-wrap:wrap}
+.tabs button{flex:1 1 300px;border-radius:12px;padding:13px 16px;display:flex;align-items:center;text-align:left;gap:13px;min-width:0;font-size:15px;font-weight:660}
+.tabnum{font-size:12px;font-weight:bold;letter-spacing:.03em;color:#657976;background:#edf3f3;border-radius:7px;min-width:29px;text-align:center;padding:4px 5px}
+.tabs button[aria-pressed=true],.tabs button[aria-pressed=true]:hover{background:#e8f6f2;color:#094e47;border-color:#76baab;box-shadow:inset 0 0 0 .5px #76baab}
+.tabs button[aria-pressed=true] .tabnum{background:var(--teal);color:white}
+.indicator{margin-left:auto;visibility:hidden;flex:0 0 18px}
+.tabs button[aria-pressed=true] .indicator{visibility:visible;color:var(--teal)}
+.intro{margin:18px 1px}
+.intro>p{color:var(--muted);margin-top:6px;line-height:1.65;font-size:14px}
+.meta{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-weight:550}
+.meta b{color:var(--ink)}
+.first{margin-bottom:8px}
+.eyebrow{font-weight:720;letter-spacing:.08em;color:var(--teal);font-size:13px}
+.board{display:grid;grid-template-columns:minmax(0,2.07fr) minmax(335px,1fr);gap:16px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--edge);border-radius:17px;min-width:0;box-shadow:0 3px 10px #17393c05}
+.plot{padding:18px 21px 16px}
+.badge{display:inline-flex;align-items:center;border-radius:7px;font-weight:650;padding:3px 8px;font-size:12px;background:#eaf2f7;color:#3f5d72}
+.badge.good{color:#006a59;background:#e0f6ec}
+.badge.bad{color:var(--red);background:#feeff3}
+.badge.cool{color:#27548f;background:#e6effd}
+.badge.down{background:#fff1e2;color:var(--warm)}
+.badge.navtag{font-size:11px;padding:2px 6px;white-space:nowrap}
+input,select{border:1px solid #cadbdd;border-radius:8px;color:var(--ink);background:#fff;font:inherit;font-size:13px;padding:7px 9px;min-width:0;max-width:100%}
+select{cursor:pointer}
+input::placeholder{color:#677e8b}
+.pills,.options,.taglist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pills{background:#eff4f6;border-radius:10px;padding:3px;gap:2px}
+.pills button{padding:4px 10px;border-radius:7px;background:none;font-size:13px;font-weight:600;border:1px solid transparent;color:#536875}
+.pills button[aria-pressed=true]{border-color:#d9e4e8;color:var(--teal);background:white;box-shadow:0 1px 3px #16384709}
+.pills button:hover{color:var(--ink)}
+.headline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;margin:12px 0;background:#f6fafb;border:1px solid #e4edef;border-radius:11px}
+.headline>div{padding:0 15px;min-width:0}
+.headline>div+div{border-left:1px solid #d9e5e8}
+.headline small{display:block}
+.headline b{font-size:clamp(18px,1.78vw,26px);letter-spacing:-.01em;line-height:1.35}
+.legend{gap:3px 14px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.key{gap:5px}
+.dot{height:8px;width:8px;background:#7ea8c8;border-radius:50%;display:inline-block}
+.dash{width:19px;border-top:2px solid var(--teal)}
+.dash.base{border-top:2px dashed #8393a0}
+.dash.grid{border-top:2px dashed #af62ab}
+.cross{font-weight:800;font-size:16px;color:var(--red);line-height:1}
+#svg{display:block;width:100%;font-family:inherit;cursor:crosshair;touch-action:pan-y;outline-offset:1px;overflow:visible}
+.hint{display:flex;align-items:center;gap:7px 15px;justify-content:space-between;font-size:13px;min-height:26px;color:var(--muted);margin-bottom:8px}
+#hint{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.linkbtn{border:0;padding:2px 4px;background:transparent;color:var(--teal);font-size:13px;font-weight:650;white-space:nowrap}
+.range{display:grid;grid-template-columns:minmax(70px,1fr) auto;gap:14px;align-items:center;margin:2px 0 9px}
+input[type=range]{width:100%;cursor:pointer;accent-color:var(--teal);padding:0;margin:0;height:17px}
+.controls{gap:6px;flex-wrap:wrap}
+.controls button,.options button,.pager button{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;justify-content:center;padding:6px 10px}
+#play{background:#123847;color:white;border-color:#123847;min-width:87px}
+#play:hover{background:#1c535b}
+.options label,.guide{color:var(--muted);font-size:13px}
+aside{padding:18px 19px 16px}
+aside h2{display:flex;align-items:center;gap:7px}
+.small{font-size:13px}
+#metric{text-align:right;max-width:100%;font-weight:620}
+#compare{width:100%;border-collapse:collapse;margin:12px 0 14px;font-size:14px;text-align:right;table-layout:fixed}
+th,td{padding:9px 4px;border-bottom:1px solid #e6eef0;overflow-wrap:anywhere}
+th:first-child,td:first-child{width:40%;text-align:left}
+tbody th{font-weight:650}
+th small{display:block;font-size:12px;font-weight:400;line-height:1.4;margin-top:2px}
+thead th{color:var(--muted);font-size:12px;font-weight:500;padding-top:0}
+#agentline{background:#e9f8f2;color:#056559}
+#agentline td{font-weight:720}
+.seal{background:linear-gradient(135deg,#0c3545,#095650);color:#fff;border-radius:13px;padding:14px 16px;display:grid;gap:9px}
+.seal h3{display:flex;gap:7px;align-items:center;font-size:15px;font-weight:650}
+.seal p{color:#d6e8ed;font-size:13px}
+#open{background:#def8e9;border:1px solid #caeddd;font-size:14px;font-weight:650;color:#06483d}
+#open:hover:not(:disabled){background:white;color:#085d52}
+#hide{color:#bce6dc}
+#hide:hover{background:transparent;color:white}
+#test{font-size:29px;line-height:1.2;letter-spacing:-.02em}
+#gain{color:#daf5bd;font-size:13px;font-weight:600}
+#reference{margin-top:6px}
+.detail{margin-top:13px;white-space:pre-line;color:#3d5968;font-size:14px}
+.detail h3{color:var(--ink)}
+#metrics,#pm{display:grid;gap:4px 15px;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));margin:0}
+#pm{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));margin-top:8px}
+.metric{gap:3px 10px;align-items:baseline;justify-content:space-between;padding:5px 0;border-bottom:1px solid #edf2f4;font-size:13px;flex-wrap:wrap}
+.metric dt{color:var(--muted)}
+.metric dd{font-weight:660;margin:0}
+aside>.guide{margin-top:12px;font-size:12px;line-height:1.55}
+#log{margin-top:16px;padding:18px 21px}
+.jumpbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.jumpbar button{font-size:13px;font-weight:620;line-height:1.45;padding:6px 10px}
+#jumps{display:inline-flex;gap:5px;align-items:center}
+#jump{width:82px;font-size:13px;line-height:1.3;padding:6px 8px}
+#notebook{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,2.65fr);margin-top:15px;gap:19px}
+.left{border-right:1px solid var(--edge);padding-right:18px}
+.filters{display:grid;grid-template-columns:auto minmax(60px,1fr);gap:6px}
+#stepnav{min-height:45px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0}
+#stepnav button{width:100%;text-align:left;padding:7px 9px;font-size:13px;border-color:transparent;border-radius:8px;min-width:0}
+#stepnav .line{gap:2px 6px;line-height:1.45}
+#stepnav button .summary{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:1px;color:#526b77}
+#stepnav button:nth-child(even){background:#f7fafb}
+#stepnav button:hover{border-color:#b1d7d0}
+#stepnav button[aria-pressed=true]{background:#e5f6f0;border-color:#94ccbe;color:#075d54}
+#stepnav button[aria-pressed=true] .summary{color:#0d514c}
+#stepnav b{font-weight:680}
+.pager button{padding:4px 8px}
+.left .guide{font-size:12px;margin-top:10px}
+.entry{min-width:0;align-self:start}
+#roundTitle{font-size:18px;line-height:1.48;margin:6px 0}
+#env{margin:4px 0 8px}
+#entryMeta{margin:0 0 10px;color:#3e6170;font-size:13px}
+#entryMeta b{color:var(--ink)}
+.parts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:17px}
+.emphasis{font-size:14px;font-weight:680;display:flex;align-items:center;gap:7px;margin:12px 0 4px}
+.emphasis:before{content:"";width:4px;height:13px;background:#079781;border-radius:3px}
+.parts p{white-space:pre-line;font-size:14px;color:#375463}
+.parts p.failure{color:#982744;background:#fff0f3;border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:10px}
+#metrics{margin-top:8px}
+#codebox{background:#102b3b;border:1px solid #153646;border-radius:12px;overflow:hidden;align-self:start;margin-top:9px;min-width:0}
+#codebox .line{background:#15384b;padding:10px 13px;color:#cee7ec;font-weight:580;font-size:13px}
+#codebox button{color:#ade4d9;font-weight:500}
+#codebox button:hover{background:#2d4b5b;color:white}
+pre{margin:0;padding:15px;overflow:auto;max-height:420px;font:13px/1.7 Consolas,"SFMono-Regular",monospace;scrollbar-color:#42616c transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:#e9f6fc;tab-size:4}
+pre.unfold{max-height:none}
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.insights .card{padding:18px 21px}
+.insights .card:first-child{background:var(--mint);border-color:#c4e9de}
+.insights h2{font-size:16px}
+.insights p{margin-top:7px;font-size:14px;color:#375463;white-space:pre-line}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin:19px 1px;font-size:13px}
+#sources{display:flex;flex-wrap:wrap;gap:7px 17px}
+@media(max-width:1130px){.parts{grid-template-columns:minmax(0,1fr);gap:10px}.controls,.options{gap:5px}.left{padding-right:13px}#notebook{gap:14px}}
+@media(max-width:990px){
+.board{grid-template-columns:minmax(0,1fr)}
+#compBody{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:start}
+.seal{margin-top:13px}
+}
+@media(max-width:760px){
+body{font-size:14px}
+nav,main{width:94%}
+nav{min-height:56px}
+.brand small,.rule,.actions>.small{display:none}
+.brand{font-size:16px;gap:7px}
+main{padding-top:14px}
+.tabs{gap:7px}
+.tabs button{padding:9px 12px;font-size:14px;gap:8px}
+.intro{margin:15px 1px}
+h1{font-size:22px}
+h2{font-size:17px}
+.first{gap:4px}
+.meta{gap:6px 13px}
+.board,.insights,#notebook,#compBody{grid-template-columns:minmax(0,1fr);gap:12px}
+.plot,aside,#log,.insights .card{padding:14px}
+#log,.insights{margin-top:12px}
+#compare{margin:7px 0 0}
+.seal{margin-top:0}
+.headline>div{padding:0 9px}
+.headline{gap:0}
+.headline b{font-size:clamp(14px,4.2vw,23px)}
+.headline small{font-size:11px}
+.legend{gap:4px 11px}
+.controls button,.jumpbar button{padding:6px 8px}
+.left{border:0;padding:0 0 12px;border-bottom:1px solid var(--edge)}
+#stepnav{display:flex;overflow:auto;scrollbar-width:thin}
+#stepnav button{min-width:152px;width:152px}
+#roundTitle{font-size:16px}
+pre{font-size:12px}
+.pills button{font-size:12px;padding:4px 7px}
+#speed,#window{font-size:12px}
+}
+@media(max-width:379px){.controls button{padding:6px 8px}.headline>div{padding:0 5px}small,.small{font-size:12px}main,nav{width:96%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{nav,button,.controls,.left,.hint,.range,.options,.jumpbar{display:none!important}.entry{grid-column:1/-1}body{background:white}pre{overflow:visible;max-height:none}.card{box-shadow:none;break-inside:avoid}.board,.parts,.insights{display:block}.card,.parts>div{margin-bottom:13px}}
+.seal.diagnostic{background:linear-gradient(135deg,#722c17,#90381f)}
+.seal.diagnostic p{color:#ffdfcb}#warning{background:#fff2de;color:#783d0e;padding:9px 12px;border-radius:9px;font-size:14px;margin:9px 0}
+details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font-size:14px}
+</style></head><body>
+<header><nav>
+  <div class="brand"><div class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18L9 8l6 6 6-10M3 18h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="8" r="3" fill="#baf6bf"/><circle cx="15" cy="14" r="2.5" fill="#fff"/></svg></div>RSI4S 科研工作台<span class="rule"></span><small>智能体竞赛复盘</small></div>
+  <div class="actions"><span class="badge good">离线回放</span><a href="#log" class="small">查看实验记录 ↓</a></div>
+</nav></header>
+<main>
+  <div class="tabs" id="tabs" role="group" aria-label="选择赛题"></div>
+  <section class="intro" aria-labelledby="question">
+    <div class="first"><div class="eyebrow" id="label"></div><div class="meta" id="meta"></div></div>
+    <h1 id="question"></h1>
+    <p id="desc"></p><div id="warning" hidden></div>
+  </section>
+  <div class="board">
+    <section class="card plot" aria-label="公榜记录">
+      <div class="line">
+        <h2>公榜成绩与历史最佳</h2>
+        <div class="pills" id="axis" role="group" aria-label="选择横轴">
+          <button data-axis="round" aria-pressed="true">轮次</button>
+          <button data-axis="valid" aria-pressed="false">有效提交</button>
+          <button data-axis="time" aria-pressed="false">累计时间</button>
+        </div>
+      </div>
+      <div class="headline">
+        <div><small id="highLabel">公榜最高</small><b class="positive" id="high"></b></div>
+        <div><small id="currentLabel">本轮得分</small><b id="current"></b></div>
+        <div><small>有效提交 / 已尝试</small><b id="count"></b></div>
+      </div>
+      <div class="legend">
+        <span class="key"><i class="dot"></i>逐轮成绩</span>
+        <span class="key"><i class="dash"></i>历史最佳</span>
+        <span id="baseLegend" class="key"><i class="dash base"></i>固定基线</span>
+        <span id="gridLegend" class="key"><i class="dash grid"></i>常规调参</span>
+        <span class="key" id="errLegend"><i class="cross">×</i>未计分</span>
+      </div>
+      <div id="graph">
+        <svg id="svg" tabindex="0" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="公榜分数走势，可点击任意点选择轮次，或按左右键切换"></svg>
+      </div>
+      <div class="hint"><span id="hint"></span><button class="linkbtn" id="view" title="查看本轮的实际代码与反馈">本轮详情 ↓</button></div>
+      <div class="range">
+        <input type="range" id="scrub" min="1" value="1" aria-label="切换轮次">
+        <small id="progress"></small>
+      </div>
+      <div class="line">
+        <div class="controls">
+          <button id="prev" title="上一轮（方向左键）">‹ 上一步</button>
+          <button id="play" aria-pressed="false">▶ 逐轮播放</button>
+          <button id="next" title="下一轮（方向右键）">下一步 ›</button>
+          <button id="full" class="linkbtn" hidden>显示全部</button>
+        </div>
+        <div class="options">
+          <select id="speed" aria-label="播放速度">
+            <option value="3000">3 秒 / 轮</option>
+            <option value="1000">1 秒 / 轮</option>
+            <option value="250" selected>4 轮 / 秒</option>
+            <option value="85">12 轮 / 秒</option>
+          </select>
+          <select id="window" aria-label="显示范围">
+            <option value="0">全程</option><option value="60">附近 60 轮</option><option value="20">附近 20 轮</option>
+          </select>
+        </div>
+      </div>
+    </section>
+    <aside class="card">
+      <div class="line"><h2>方案比较</h2><small id="metric"></small></div>
+      <div id="compBody">
+        <div>
+          <table id="compare"><thead><tr><th>方案</th><th>公榜 ↑</th><th>私榜 ↑</th></tr></thead>
+            <tbody>
+              <tr><th>固定基线</th><td id="basePub"></td><td id="basePrv"></td></tr>
+              <tr id="gridline"><th>常规调参<small id="gridcost"></small></th><td id="gridPub"></td><td id="gridPrv"></td></tr>
+              <tr id="agentline"><th>Agent<small id="chosen"></small></th><td id="chosenPub"></td><td id="chosenPrv"></td></tr>
+            </tbody>
+          </table>
+          <div class="guide" id="cost"></div>
+        </div>
+        <div>
+          <div class="seal">
+            <div class="line">
+              <h3><svg width="18" height="20" viewBox="0 0 20 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="9" width="16" height="11" rx="3"/><path d="M5 9V7a5 5 0 0 1 10 0v2M10 13v4"/></g></svg><span id="locktitle"></span></h3>
+              <button class="linkbtn" id="hide" hidden>隐藏私榜</button>
+            </div>
+            <p id="lockdesc"></p>
+            <button id="open" hidden>揭晓私榜结果</button>
+            <div id="result" hidden><div class="line"><b id="test"></b><span id="gain"></span></div></div>
+          </div>
+          <dl id="pm" hidden></dl>
+        </div>
+      </div>
+      <div class="detail" id="comparison" hidden><h3>按提交次数比较</h3><p id="reference"></p></div>
+      <p class="guide">公榜用于调整实验。选定提交后才检查私榜，回放中的揭榜只展示已保存的结果。</p>
+    </aside>
+  </div>
+  <section class="card" id="log" aria-labelledby="logTitle">
+    <div class="line">
+      <h2 id="logTitle">实验记录</h2>
+      <div class="jumpbar">
+        <button id="bestPrev">‹ 上次刷新</button><button id="bestNext">下次刷新 ›</button>
+        <button id="switchNext">下次换策略 ›</button>
+        <form id="jumps"><input id="jump" type="number" min="1" step="1" required placeholder="轮次" aria-label="输入轮次">
+          <button type="submit">跳转</button></form>
+      </div>
+    </div>
+    <div id="notebook">
+      <div class="left">
+        <div class="filters">
+          <select id="filter" aria-label="按实验类型筛选">
+            <option value="all">全部轮次</option>
+            <option value="record">新纪录</option>
+            <option value="change">换策略</option>
+            <option value="fail">未计分或已排除</option><option value="excluded">复核排除</option>
+            <option value="recover">失败后通过</option>
+          </select>
+          <input type="search" id="search" placeholder="方法、代码或轮次" aria-label="搜索实验记录">
+        </div>
+        <div id="stepnav" role="group" aria-label="轮次列表"></div>
+        <div class="line pager"><button id="pagePrev">‹ 上页</button><small id="page"></small><button id="pageNext">下页 ›</button></div>
+        <p class="guide">新纪录按 Agent 复核后的公榜分统计。换策略按代码中的模型标识或方法名变化标注，供定位记录。失败后通过指失败后的首个有效提交。</p>
+      </div>
+      <article class="entry" id="entry">
+        <div class="taglist" id="tags"></div>
+        <h3 id="roundTitle"></h3>
+        <div id="entryMeta"></div>
+        <div class="parts">
+          <div>
+            <div class="emphasis">上轮反馈</div><p id="feedback"></p>
+            <div class="emphasis">模型假设（原文）</div><p id="hyp"></p>
+            <div class="emphasis">执行结果</div><p id="status"></p><p id="annotation" style="background:#fff2de;color:#713b10;padding:10px;border-radius:8px;margin-top:9px" hidden></p>
+            <p class="failure" id="error" hidden></p>
+            <dl id="metrics"></dl>
+            <div class="emphasis">模型复盘（原文，可能有误）</div><p id="reflection"></p>
+          </div>
+          <div id="codebox">
+            <div class="line"><span>本轮代码</span><button class="linkbtn" aria-expanded="false" id="expand">展开全部</button></div>
+            <pre id="code" tabindex="0"></pre>
+            <details id="repair"><summary>查看修复前的代码与错误</summary><pre id="before"></pre></details>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="insights" class="insights" hidden>
+    <div class="card"><h2 class="positive">实验发现</h2><p id="finding"></p></div>
+    <div class="card"><h2>结论适用范围</h2><p id="limitations"></p></div>
+  </section>
+  <footer><span class="muted">左右方向键切换轮次。播放实验时不会重新运行代码。</span><div id="sources"></div></footer>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+"use strict";
+(()=>{
+
+const $=id=>document.getElementById(id);
+const put=(id,text)=>{$(id).textContent=text==null?"":String(text)};
+const number=x=>typeof x==="number"&&Number.isFinite(x);
+const safe=x=>x==null?"":typeof x==="object"?JSON.stringify(x):String(x);
+const time=x=>{
+ if(!number(x)||x<0)return "—";
+ if(x<60)return Number(x.toFixed(x<1?2:1))+" 秒";
+ const h=Math.floor(x/3600),m=Math.floor(x/60)%60;
+ return (h?h+" 时 ":"")+m+" 分 "+Math.floor(x%60)+" 秒";
+};
+function el(parent,tag,txt,cls) {
+ const node=document.createElement(tag);
+ if(txt!=null)node.textContent=String(txt);
+ if(cls)node.className=cls;
+ parent.appendChild(node);
+ return node;
+}
+function svg(tag,attrs={},txt=null,parent=$("svg")) {
+ const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+ if(txt!=null)node.textContent=txt;
+ parent.appendChild(node);
+ return node;
+}
+// This control hides verdicts during playback. For embargoed runs, omit private data at export time.
+const cases=JSON.parse($("payload").textContent).cases;
+$("payload").textContent="";
+let t,rs,idx,seen,win,base,grid,precision,points=[],plotBox=null;
+let timer=null,replay=false,opened=false,axis="round",page=0,expanded=false;
+const rowsPerPage=8;
+const nfmt=n=>n.toLocaleString("zh-CN");
+const score=x=>number(x)?x.toFixed(precision):"—";
+const delta=x=>number(x)?(x>0?"+":"")+score(x):"—";
+const isNumScore=r=>number(r?.score);
+const name=i=>i>=0?"第 "+rs[i].id+" 轮":"固定基线";
+const top=()=>rs[seen-1]?.best??-1;
+const atEnd=()=>seen===rs.length;
+const active=()=>opened&&atEnd()&&number(t.test);
+const sanitizeName=s=>safe(s).replace(/\s+/g," ").trim();
+const statusLabel=i=>"R"+rs[i].id+"　"+(isNumScore(rs[i])?score(rs[i].score):"未计分")+"　"+time(rs[i].elapsed)+"　"+sanitizeName(rs[i].title);
+function series(r){
+ const classes=(safe(r.code).replace(/#[^\n]*/g,"").match(/\b[A-Z][a-zA-Z0-9_]*(?:Classifier|Regressor|Regression|Forest|Boost|Net|SVC|Ridge|Lasso)\b|\b(?:SVC|SVR|Ridge|ElasticNet|Lasso|XGBoost|CatBoost|LightGBM)\b/g)||[]);
+ if(classes.length)return Array.from(new Set(classes)).sort().join("+");
+ return safe(r.title).toLowerCase().split(/[（(·|,，；;:：→]/)[0]
+   .replace(/\b(r|round|trial|step|v)?[\d.]+\b/g,"").replace(/[\d.\s_-]+/g,"").trim();
+}
+function prepare(raw){
+ let prev=-1,best=-1,last="",valid=0,elapsed=0,count=0;
+ return raw.map((r,i)=>{
+  const ok=isNumScore(r),family=series(r);
+  const record=ok&&(best<0||r.score>raw[best].score);
+  const modified=ok&&!!family&&!!last&&family!==last;
+  const recover=ok&&i>0&&!isNumScore(raw[i-1]);
+  const diff=ok&&prev>=0?r.score-raw[prev].score:null;
+  if(record){best=i;count++}
+  if(ok){valid++;prev=i}
+  if(ok&&family)last=family;
+  elapsed=number(r.elapsed)?Math.max(elapsed,r.elapsed):elapsed+Math.max(0,Number(r.seconds)||0);
+  const text=[r.id,r.title,r.code,r.hypothesis,r.reflection,r.feedback,r.error].map(safe).join("\n").toLowerCase();
+  return {...r,id:r.id??i+1,elapsed,valid,record,change:modified,fail:!ok,recover,diff,best,count,text};
+ });
+}
+function metrics(id,obj,includePrivate=false){
+ const list=$(id);list.replaceChildren();
+ for(const [k,v] of Object.entries(obj||{})){
+  if(!includePrivate&&/private|hold.?out|(?:^|[^a-z])test|hidden|私榜|留出|盲测|测试集/i.test(k))continue;
+  const pair=el(list,"div",null,"metric");el(pair,"dt",k);
+  el(pair,"dd",number(v)?(Number.isInteger(v)?nfmt(v):Number(v.toPrecision(6))):safe(v)||"—");
+ }
+ list.hidden=!list.childNodes.length;
+}
+function resetSearch(){
+ $("search").value="";$("filter").value="all";page=0;
+}
+function choose(index){
+ stop();t=cases[index];rs=prepare(t.rounds||[]);seen=rs.length;
+ win=rs.findIndex(r=>String(r.id)===String(t.winner));
+ base=t.baseline||{};grid=t.grid||{};
+ idx=Math.max(0,win>=0?win:top()>=0?top():rs.length-1);
+ opened=replay=expanded=false;
+ $("window").value="0";$("jump").value="";axis="valid";
+ precision=5;
+ const vals=new Set(rs.map(r=>r.score).concat(base.public,grid.public).filter(number));
+ while(precision<7&&new Set([...vals].map(score)).size<vals.size)precision++;
+ resetSearch();
+ [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===index)));
+ put("label","赛题 "+String(index+1).padStart(2,"0")+"　/　"+safe(t.id));
+ put("question",safe(t.question||t.name));put("desc",safe(t.description));
+ put("metric",safe(t.metric)+" ↑");
+ $("meta").replaceChildren();
+ for(const [k,v] of [["记录总计 ",nfmt(rs.length)+" 轮"],["模型调用 ",number(t.calls)?nfmt(t.calls)+" 次":"—"],["总耗时 ",time(t.elapsed)]]){
+  const span=el($("meta"),"span",k);el(span,"b",v);
+ }
+ $("gridline").hidden=!number(grid.public)&&!number(grid.count);
+ $("baseLegend").hidden=!number(base.public);$("gridLegend").hidden=!number(grid.public);
+ put("basePub",score(base.public));put("gridPub",score(grid.public));
+ put("gridcost",[number(grid.count)?nfmt(grid.count)+" 次":"",number(grid.elapsed)?time(grid.elapsed):""].filter(Boolean).join(" · "));
+ $("sources").replaceChildren();
+ for(const s of t.sources||[]){
+  if(!/^https?:\/\//i.test(s.url))continue;
+  const a=el($("sources"),"a",s.name+" ↗");a.href=s.url;a.target="_blank";a.rel="noreferrer noopener";
+ }
+ $("log").hidden=!seen;
+ render();
+}
+function privacy(){
+ const all=atEnd(),show=active(),ready=number(t.test);
+ const best=top(),isBaseline=Number(t.winner)===0&&t.winner!=null;
+ const pick=all?win:best;
+ const selected=all?isBaseline?"回退基线":win>=0?"锁定 R"+rs[win].id:"未指定":best>=0?"当前最佳 R"+rs[best].id:"尚未计分";
+ put("chosen",selected);
+ put("chosenPub",score(all&&isBaseline?base.public:rs[pick]?.score));
+ for(const [name,value] of [["basePrv",base.private],["gridPrv",grid.private],["chosenPrv",t.test]]){
+  put(name,show?score(value):"—");
+ }
+ const n=rs[seen-1]?.valid||0;
+ const diagnostic=all&&t.flag;
+ $("warning").hidden=!diagnostic;put("warning",diagnostic?"注意　"+t.flag+"。公榜分数包含失去区分能力的预测，不能据此判断科学预测质量。":"");
+ document.querySelector(".seal").classList.toggle("diagnostic",Boolean(diagnostic&&show));
+ put("cost","已回放 "+nfmt(seen)+" 轮，"+nfmt(n)+" 次有效提交，"+nfmt(seen-n)+" 次未计分或已排除。"+(best>=0?"公榜最高见 "+name(best)+"。":""));
+ $("open").hidden=show||!all||!ready;
+ $("result").hidden=$("hide").hidden=$("insights").hidden=!show;
+ $("comparison").hidden=!show||!t.reference;
+ put("locktitle",show?"私榜评估结果":!all?"回放公榜实验中":!ready?"私榜尚未出分":"私榜结果已封存");
+ put("lockdesc",show?selected+"　·　"+safe(t.metric):!all?"公榜回放结束后，可查看最终选择与已保存的私榜结果。":!ready?"当前记录没有可展示的私榜成绩。":"公榜实验已结束。确认入选方案，再查看未用于调参的私榜成绩。");
+ put("test",show?score(t.test):"");
+ const d=show&&number(base.private)?t.test-base.private:null;
+ put("gain",show&&t.flag?t.flag:number(d)?"较固定基线 "+delta(d):"");
+ $("gain").style.color=d<0?"#ffdda6":"#dbfabc";
+ metrics("pm",show?t.privateMetrics:null,true);
+ put("reference",show?safe(t.reference):"");put("finding",show?safe(t.finding):"");put("limitations",show?safe(t.limitations):"");
+}
+function chart(){
+ const root=$("svg"),W=Math.max(248,$("graph").clientWidth),H=W>520?246:216;
+ const n=Number($("window").value)||Math.max(1,seen);
+ const begin=Math.max(0,Math.min(idx-Math.floor(n*.5),seen-n)),end=Math.min(seen,begin+n);
+ const value=i=>axis==="time"?rs[i].elapsed:axis==="valid"?rs[i].valid:i+1;
+ const timeline=[];
+ for(let i=begin;i<end;i++)if(axis!=="valid"||!rs[i].fail)timeline.push(i);
+ const ys=[base.public,grid.public,...timeline.map(i=>rs[i].score),rs[rs[end-1]?.best]?.score].filter(number);
+ if(!ys.length)ys.push(0);
+ let lo=Math.min(...ys),hi=Math.max(...ys);
+ const span=hi-lo||Math.max(.02,Math.abs(lo)*.1);
+ if(lo===hi){lo-=span*.5;hi+=span*.5}
+ lo-=span*.075;hi+=span*.075;
+ const decimals=Math.max(1,Math.min(7,Math.ceil(-Math.log10((hi-lo)/4))+1));
+ const tick=v=>Math.abs(v)>=1e6?v.toExponential(2):v.toFixed(decimals);
+ const L=Math.max(40,Math.max(tick(hi).length,tick(lo).length)*6.5+12),R=W-15,T=25,B=H-47;
+ const first=timeline[0]??0,last=timeline[timeline.length-1]??0;
+ const left=timeline.length?value(first):0,right=timeline.length?value(last):0;
+ const x=v=>left===right?(L+R)/2:L+(v-left)/(right-left)*(R-L);
+ const y=v=>B-((v-lo)/(hi-lo))*(B-T);
+ points=timeline.map(i=>({x:x(value(i)),y:rs[i].fail?B+12:y(rs[i].score),i}));
+ plotBox={W,H};
+ root.replaceChildren();
+ root.setAttribute("viewBox","0 0 "+W+" "+H);root.style.height=H+"px";
+ const line=(a,b,c,d,color,width=1,dash="none")=>svg("line",{x1:a,y1:b,x2:c,y2:d,stroke:color,"stroke-width":width,"stroke-dasharray":dash});
+ const txt=(x,y,str,fill,attrs={})=>svg("text",{x,y,fill,"font-size":11.5,"text-anchor":"middle",...attrs},str);
+ const path=(d,color,w,opacity=1)=>svg("path",{d,fill:"none",stroke:color,"stroke-width":w,opacity,"stroke-linejoin":"round"});
+ for(let k=0;k<5;k++){
+  const v=lo+(hi-lo)*k/4;
+  line(L,y(v),R,y(v),"#e2ebed");txt(L-7,y(v)+4,tick(v),"#587382",{"text-anchor":"end"});
+ }
+ if(number(base.public))line(L,y(base.public),R,y(base.public),"#8092a4",1.6,"5 4");
+ if(number(grid.public))line(L,y(grid.public),R,y(grid.public),"#ac60a8",1.6,"9 4");
+ if(!points.length){
+   txt((L+R)*.5,(T+B)*.5,"暂无有效提交","#52737c");return;
+ }
+ const isTime=axis==="time";
+ const tickN=Math.max(1,Math.floor((R-L)/(isTime?79:58)));
+ const ticks=new Set();
+ for(let j=0;j<=tickN;j++){
+  let v=left+(right-left)*j/tickN;
+  ticks.add(isTime?v:Math.round(v));
+ }
+ for(const v of ticks){
+   const text=isTime?(v>=3600?(v/3600).toFixed(1)+" 时":v>=60?(v/60).toFixed(1)+" 分":Number(v.toFixed(2))+" 秒"):(axis==="valid"?"#"+v:"R"+rs[v-1].id);
+   txt(x(v),H-8,text,"#587382",{"text-anchor":left===right?"middle":v===right?"end":v===left?"start":"middle"});
+ }
+ let d="",trend="",lastPoint=null,err="",lastY=null;
+ const before=begin>0?rs[begin-1].best:-1;
+ if(before>=0){
+  lastY=y(rs[before].score);trend="M"+L+" "+lastY;
+ }
+ for(const p of points){
+   if(rs[p.i].fail){
+    err+=" M"+(p.x-3.4)+" "+(p.y-3.4)+"l6.8 6.8m-6.8 0l6.8 -6.8";lastPoint=null;continue;
+   }
+   d+=(lastPoint?"L":"M")+p.x+" "+p.y;
+   if(lastY===null||p.y<lastY){
+    trend+=lastY===null?"M"+p.x+" "+p.y:"H"+p.x+"V"+p.y;
+    lastY=p.y;
+   }
+   lastPoint=p;
+ }
+ if(d)path(d,"#7ea6c8",1.15,.6);
+ if(err)path(err,"#b22c49",1.75,.88);
+ if(trend)path(trend+"H"+R,"#03816d",2.5);
+ const best=top(),radius=points.length>130?1.9:points.length>55?2.65:3.75;
+ for(const p of points){
+  if(!rs[p.i].fail)svg("circle",{cx:p.x,cy:p.y,r:rs[p.i].record?Math.max(radius,3.7):radius,fill:rs[p.i].record?"#008572":"#6a99bf",stroke:"#fff","stroke-width":points.length>150 ? .2 : .8});
+  if(p.i===best){
+   const tag="最高 R"+rid(best);
+   const cx=Math.max(L+38,Math.min(R-38,p.x));
+   svg("rect",{x:cx-37,y:p.y-29,width:74,height:19,fill:"#087467",rx:5});
+   txt(cx,p.y-15.4,tag,"white",{"font-weight":650});
+  }
+ }
+ const activePoint=points.find(p=>p.i===idx);
+ if(activePoint){
+  const {x:a,y:b}=activePoint;
+  line(a,T,a,B+17,"#214b5e",1.1,"3 4");
+  svg("circle",{cx:a,cy:b,r:7.4,stroke:"#fff","stroke-width":3,fill:"none"});
+  svg("circle",{cx:a,cy:b,r:7.4,stroke:rs[idx].fail?"#b22c49":"#123c4b","stroke-width":2,fill:"none"});
+ }else if(rs[idx]?.fail&&axis==="valid"){
+  txt(L,B+16,"当前轮未计分，有效提交轴已略去","#b22c49",{"text-anchor":"start"});
+ }
+}
+function nearest(ev){
+ if(!points.length)return -1;
+ const box=$("svg").getBoundingClientRect();
+ const px=(ev.clientX-box.left)*plotBox.W/box.width;
+ const py=(ev.clientY-box.top)*plotBox.H/box.height;
+ let idx=-1,dist=Infinity;
+ for(const p of points){
+  const d=(p.x-px)**2+.28*(p.y-py)**2;
+  if(d<dist){dist=d;idx=p.i}
+ }
+ return idx;
+}
+function rid(i){return rs[i].id}
+function hint(i){
+ const message=i<0?"暂无记录":statusLabel(i);
+ put("hint",message);$("hint").title=message;
+}
+function indices(){
+ const type=$("filter").value,q=$("search").value.trim().toLowerCase();
+ const ids=[];
+ for(let i=0;i<seen;i++)if((type==="all"||rs[i][type])&&(!q||rs[i].text.includes(q)))ids.push(i);
+ return ids;
+}
+function list(sync){
+ const ids=indices();
+ const pos=ids.indexOf(idx);
+ if(sync&&pos>=0)page=Math.floor(pos/rowsPerPage);
+ page=Math.min(page,Math.max(0,Math.ceil(ids.length/rowsPerPage)-1));
+ const box=$("stepnav");box.replaceChildren();
+ const begin=page*rowsPerPage;
+ let current=null;
+ for(const i of ids.slice(begin,begin+rowsPerPage)){
+  const r=rs[i],b=el(box,"button");
+  b.setAttribute("aria-pressed",String(i===idx));b.title=statusLabel(i);
+  if(i===idx)current=b;
+  const head=el(b,"div",null,"line"),left=el(head,"span",null,"inline");
+  el(left,"b","R"+r.id);
+  if(atEnd()&&i===win)el(left,"span","锁定","badge good navtag");
+  else if(r.recover)el(left,"span","上轮失败后通过","badge cool navtag");
+  else if(r.record)el(left,"span","刷新","badge good navtag");
+  else if(r.change)el(left,"span","换策略","badge cool navtag");
+  el(head,"b",r.excluded?"已排除":r.fail?"未计分":score(r.score),r.fail?"error":r.diff<0?"negative":"");
+  el(b,"div",sanitizeName(r.title)||"第 "+r.id+" 轮","summary");
+  b.onclick=()=>go(i,true);
+ }
+ if(!ids.length)el(box,"p","未找到匹配记录。","guide");
+ put("page",ids.length?(begin+1)+"–"+Math.min(ids.length,begin+rowsPerPage)+" / "+ids.length:"0 条");
+ $("pagePrev").disabled=page===0;$("pageNext").disabled=begin+rowsPerPage>=ids.length;
+ if(current&&sync&&box.scrollWidth>box.clientWidth)box.scrollLeft=current.offsetLeft-box.firstChild.offsetLeft;
+}
+function entry(){
+ const r=rs[idx];if(!r)return;
+ const tags=$("tags");tags.replaceChildren();
+ el(tags,"span",r.excluded?"复核排除":r.fail?"未计分":"有效提交 "+r.valid,"badge "+(r.fail?"bad":""));
+ if(atEnd()&&idx===win)el(tags,"span","最终选择","badge good");
+ if(r.record)el(tags,"span",r.valid===1?"首次有效":"刷新纪录","badge good");
+ if(r.change)el(tags,"span","策略变化","badge cool");
+ if(r.recover)el(tags,"span","失败后通过","badge cool");
+ if(r.diff<0)el(tags,"span","得分回落","badge down");
+ put("roundTitle",name(idx)+"　"+safe(r.title));
+ put("entryMeta","本轮 "+time(r.seconds)+"　·　累计 "+time(r.elapsed)+"　·　公榜 "+score(r.score));
+ $("repair").hidden=!r.repairs?.length;$("repair").open=false;
+ put("before",r.repairs?.map(v=>v.error+"\n\n"+v.code).join("\n")||"");
+ if(r.mode==="independent")el(tags,"span","独立提案","badge cool");
+ if(r.mode==="reconsider")el(tags,"span","触发重新考虑","badge cool");
+ put("feedback",safe(r.feedback)||(idx===0?"本次运行的首轮实验。":"未记录上轮反馈。"));
+ put("hyp",safe(r.hypothesis)||"未记录本轮假设。");
+ put("annotation",r.annotation);$("annotation").hidden=!r.annotation;
+ put("status",r.excluded?"原始公榜分 "+score(r.raw_score)+"，不计入有效成绩。":r.fail?"本轮没有可用的公榜分数。":number(r.diff)?"相较上次有效提交，公榜得分变化 "+delta(r.diff)+"。":"本轮取得首个可用分数。");
+ put("error",safe(r.error));$("error").hidden=!r.error;
+ put("reflection",safe(r.reflection)||"没有额外反思记录。");
+ put("code",safe(r.code)||"本轮没有可展示的代码。");
+ $("code").classList.toggle("unfold",expanded);$("code").scrollTop=0;
+ $("expand").hidden=!r.code;
+ $("expand").setAttribute("aria-expanded",String(expanded));put("expand",expanded?"收起代码":"展开全部");
+ metrics("metrics",r.metrics);
+}
+function jumpTo(key,dir){
+ for(let i=idx+dir;i>=0&&i<seen;i+=dir)if(rs[i][key])return i;
+ return -1;
+}
+const jumps=[["bestPrev","record",-1],["bestNext","record",1],["switchNext","change",1]];
+function render(){
+ const best=top(),n=rs.length;
+ put("highLabel",best<0?"公榜最高":"最高 · R"+rid(best));
+ put("high",best<0?"—":score(rs[best].score));
+ put("currentLabel",n?"当前 · R"+rid(idx):"当前");
+ put("current",n&&rs[idx].fail?"未计分":score(rs[idx]?.score));
+ $("current").className=n&&rs[idx].fail?"error":"";
+ put("count",(rs[seen-1]?.valid||0)+" / "+seen);
+ put("progress",n?name(idx)+" / "+n:"尚无轮次");
+ $("scrub").max=Math.max(1,n);$("scrub").value=idx+1;$("scrub").disabled=n<2;
+ $("prev").disabled=idx<=0;$("next").disabled=idx>=n-1;$("play").disabled=!n;$("view").hidden=!n;
+ $("play").setAttribute("aria-pressed",String(timer!=null));
+ put("play",timer!=null?"Ⅱ 暂停":replay&&idx<n-1?"▶ 继续播放":"▶ 逐轮播放");
+ $("full").hidden=!replay;
+ $("errLegend").hidden=axis==="valid";
+ [...$("axis").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.axis===axis)));
+ for(const [id,key,dir] of jumps)$(id).disabled=jumpTo(key,dir)===-1;
+ $("jump").max=rs[seen-1]?.id||1;
+ hint(n?idx:-1);
+ chart();privacy();list(true);entry();
+}
+function stop(){if(timer!=null)clearInterval(timer);timer=null}
+function go(i,keep=false){
+ if(!rs.length||i<0)return;
+ stop();idx=Math.max(0,Math.min(rs.length-1,i));
+ if(replay)seen=Math.max(seen,idx+1);
+ if(!keep&&!indices().includes(idx))resetSearch();
+ render();
+}
+function schedule(){
+ stop();
+ if(idx<rs.length-1)timer=setInterval(()=>{
+   idx++;seen=Math.max(seen,idx+1);
+   if(idx===rs.length-1)stop();
+   render();
+ },Number($("speed").value)||250);
+}
+function play(){
+ if(timer!=null){stop();render();return}
+ if(!replay||idx===rs.length-1) {
+  idx=0;seen=1;opened=false;replay=true;expanded=false;resetSearch();$("jump").value="";
+ }
+ schedule();render();
+}
+for(const [i,item] of cases.entries()){
+ const b=el($("tabs"),"button");
+ el(b,"span",String(i+1).padStart(2,"0"),"tabnum");el(b,"span",item.name||item.id);
+ el(b,"span","✓","indicator");b.dataset.id=item.id;b.onclick=()=>choose(i);
+}
+for(const [id,key,dir] of jumps)$(id).onclick=()=>go(jumpTo(key,dir));
+for(const b of $("axis").children)b.onclick=()=>{axis=b.dataset.axis;render()};
+$("window").onchange=()=>chart();
+$("speed").onchange=()=>{if(timer!=null)schedule()};
+$("svg").onpointermove=e=>hint(nearest(e));
+$("svg").onpointerleave=()=>hint(rs.length?idx:-1);
+$("svg").onclick=e=>go(nearest(e));
+$("scrub").oninput=()=>go(Number($("scrub").value)-1);
+$("play").onclick=play;
+$("next").onclick=()=>go(idx+1);
+$("prev").onclick=()=>go(idx-1);
+$("full").onclick=()=>{stop();seen=rs.length;replay=false;render()};
+$("open").onclick=()=>{if(atEnd()&&number(t.test)){opened=true;privacy()}};
+$("hide").onclick=()=>{opened=false;privacy()};
+$("expand").onclick=()=>{expanded=!expanded;entry()};
+$("pagePrev").onclick=()=>{stop();page=Math.max(0,page-1);list(false);refreshPlay()};
+$("pageNext").onclick=()=>{stop();page++;list(false);refreshPlay()};
+$("view").onclick=()=>{stop();refreshPlay();$("entry").scrollIntoView({block:"start"})};
+$("jumps").onsubmit=e=>{
+ e.preventDefault();
+ const i=rs.findIndex(r=>Number(r.id)===Number($("jump").value));
+ if(i>=0&&i<seen){go(i);$("jump").value=""}
+};
+function refreshPlay(){
+ $("play").setAttribute("aria-pressed","false");
+ put("play",replay&&idx<rs.length-1?"▶ 继续播放":"▶ 逐轮播放");
+}
+function filter(){stop();refreshPlay();page=0;list(false)}
+$("filter").onchange=filter;$("search").oninput=filter;
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||["SELECT","INPUT","PRE"].includes(e.target.tagName)||!rs.length)return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  e.preventDefault();go(idx+(e.key==="ArrowLeft"?-1:1));
+ }
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&timer!=null){stop();render()}});
+choose(0);
+if("ResizeObserver" in window) {
+ let oldWidth=$("graph").clientWidth;
+ new ResizeObserver(()=>{
+  if(oldWidth!==$("graph").clientWidth){oldWidth=$("graph").clientWidth;chart()}
+ }).observe($("graph"));
+}else window.addEventListener("resize",()=>chart());
+})();
+</script>
+</body>
+</html>

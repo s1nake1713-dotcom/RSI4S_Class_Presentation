@@ -31,9 +31,13 @@ def generate(planner, context):
         chat, tokenize=False, add_generation_prompt=True, enable_thinking=False)
     inputs = planner.tokenizer(formatted + prefix, return_tensors="pt",
                                add_special_tokens=False).to(planner.device)
+    temperature = float(context.get("temperature", 0.0))
+    if temperature:
+        torch.manual_seed(int(context["seed"]))
     with torch.inference_mode():
         ids = planner.model.generate(**inputs, max_new_tokens=context["limit"],
-                                     do_sample=False, temperature=1., top_p=1., top_k=50,
+                                     do_sample=bool(temperature), temperature=temperature or 1.,
+                                     top_p=.94 if temperature else 1., top_k=50,
                                      pad_token_id=planner.tokenizer.eos_token_id, use_cache=True)
         generated = ids[0, inputs.input_ids.shape[1]:]
     text = prefix + planner.tokenizer.decode(generated, skip_special_tokens=True)

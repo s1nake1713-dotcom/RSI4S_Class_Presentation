@@ -4,6 +4,8 @@
 
 [三次网页实测与复现](docs/workflow-runs.md) · [安装与使用](research/README.md) · [中期计划](docs/midterm-plan.md) · [材料专属工作台](STUDIO.md) · [参与项目](CONTRIBUTING.md)
 
+**[三小时双赛道实测](docs/season-results.md)**　虚拟细胞排除全零等 7 份提交后，Agent 的测试综合分仍高于两组对照，平均误差却更大。HiggsML 未超过固定基线或常规调参。[下载离线回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-demo.html) · [运行与复核](docs/season-runbook.md)
+
 ![提交研究问题或上传表格](docs/research-console.png)
 
 ## 先试一张自己的表

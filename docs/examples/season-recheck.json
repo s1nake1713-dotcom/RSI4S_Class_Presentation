@@ -1,0 +1,46 @@
+{
+  "V": {
+    "fixed": {
+      "predictions_match": true,
+      "public": 0.0,
+      "private": 0.0
+    },
+    "agent": {
+      "predictions_match": true,
+      "public": 0.11572750672499231,
+      "private": 0.07663956414632583
+    },
+    "search": {
+      "predictions_match": true,
+      "public": 0.08861982988117512,
+      "private": 0.06174096274301741
+    },
+    "search_matched": {
+      "predictions_match": true,
+      "public": 0.08679900093793051,
+      "private": 0.062871423274833
+    }
+  },
+  "H": {
+    "fixed": {
+      "predictions_match": true,
+      "public": 3.4903818826795057,
+      "private": 3.583147175757524
+    },
+    "agent": {
+      "predictions_match": true,
+      "public": 2.9062925223780276,
+      "private": 2.9210436814980967
+    },
+    "search": {
+      "predictions_match": true,
+      "public": 3.5345709187224457,
+      "private": 3.596610189111661
+    },
+    "search_matched": {
+      "predictions_match": true,
+      "public": 3.505432263380443,
+      "private": 3.549643089144277
+    }
+  }
+}
