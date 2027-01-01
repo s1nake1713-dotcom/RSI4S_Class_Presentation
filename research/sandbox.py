@@ -71,7 +71,7 @@ def convert(v):
         return v.item()
     raise TypeError("return a JSON value")
 
-# Only the small probe uses a profiler. Observe real sklearn frames, including
+# Probe and opt-in contest telemetry observe completed estimator calls, including
 # pipeline steps and aliases, without rewriting source or wrapping estimators.
 def trace(frame, event, result):
     if event not in ("call", "return") or len(calls) >= 40:
@@ -80,13 +80,22 @@ def trace(frame, event, result):
     if method not in METHODS:
         return
     if event == "call":
-        if not str(frame.f_globals.get("__name__")).startswith("sklearn."):
+        if not str(frame.f_globals.get("__name__")).startswith(namespaces):
             return
         obj = frame.f_locals.get("self")
-        if not isinstance(obj, BaseEstimator) or not type(obj).__module__.startswith("sklearn."):
+        if not isinstance(obj, BaseEstimator) or not type(obj).__module__.startswith(namespaces):
             return
         caller = frame.f_back
-        if method == "__init__":
+        if op == "observe":
+            if method == "__init__":
+                return
+            # Keep completed calls made by the generated program. Do not treat
+            # internally fitted submodels or imported defaults as user choices.
+            while caller and caller.f_code.co_name in ("wrapper", "wrapped", "inner_f", "inner"):
+                caller = caller.f_back
+            if caller is None or caller.f_code.co_filename != "<model>":
+                return
+        elif method == "__init__":
             # Ignore defaults created during imports, super() and internal trees.
             if caller.f_code.co_name in ("make_pipeline", "make_union", "make_column_transformer"):
                 caller = caller.f_back
@@ -110,7 +119,13 @@ def trace(frame, event, result):
             return
         seen.add(type(obj))
         params = {}
-        for key, v in obj.get_params(deep=False).items():
+        options = (vars(obj) if op == "observe" else obj.get_params(deep=False))
+        for key, v in options.items():
+            if op == "observe":
+                if key.startswith("_") or key.endswith("_") or len(params) >= 64:
+                    continue
+                if callable(v):
+                    v = "<callable>"
             if isinstance(v, np.generic):
                 v = v.item()
             if (v is None or type(v) is bool or type(v) is str and len(v) <= 96
@@ -129,7 +144,10 @@ try:
     args = [np.frombuffer(sys.stdin.buffer.read(dtype.itemsize * int(np.prod(s))), dtype=dtype)
             .reshape(s) for s in shapes]
     scope = {"np": np, "__name__": "model"}
-    if op == "probe":
+    if contest:
+        np.random.seed(42)
+    if op == "probe" or (op == "observe" and contest):
+        namespaces = ("sklearn.", "xgboost.") if contest else ("sklearn.",)
         import dis
         from sklearn.base import BaseEstimator
         calls, seen, pending = [], set(), {}
@@ -137,18 +155,24 @@ try:
         METHODS = frozenset(sys.argv[3].split(","))
         sys.setprofile(trace)
     exec(compile(code, "<model>", "exec"), scope)
-    fn = "predict" if op == "probe" else op
+    fn = "predict" if op == "probe" else "contest" if contest and op == "observe" else op
     if not callable(scope.get(fn)):
         raise ValueError("define " + fn)
     value = scope[fn](*args)
-    if op == "probe":
+    if op in ("probe", "observe"):
         sys.setprofile(None)
     if contest and fn == "contest":
         a = np.asarray(value, dtype="<f4")
         expected = (len(args[-1]),) + args[1].shape[1:]
         if a.shape != expected or not np.isfinite(a).all() or a.nbytes + 4 > int(sys.argv[2]):
             raise ValueError(f"Expected finite array {expected}, got {a.shape}")
-        buf = memoryview(b"NUM1" + a.tobytes())
+        header = b"NUM1"
+        if op == "observe":
+            log = json.dumps(calls, allow_nan=False, separators=(",", ":")).encode()
+            if len(log) > 65536:
+                raise ValueError("Call evidence exceeds limit")
+            header = b"NUM2" + len(log).to_bytes(4, "little") + log
+        buf = memoryview(header + a.tobytes())
         while len(buf):
             buf = buf[os.write(1, buf):]
         os._exit(0)

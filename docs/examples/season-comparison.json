@@ -1,0 +1,392 @@
+{
+  "previous": {
+    "V": {
+      "counts": {
+        "attempts": 1171,
+        "calls": 4640,
+        "measured": 57,
+        "usable": 50,
+        "within_goal": 10,
+        "first_pass": 33,
+        "after_repair": 17,
+        "syntax_or_placeholder": 530,
+        "timed_out": 40,
+        "scored_per_100": 4.27,
+        "goal_per_100": 0.854
+      },
+      "seconds": 10800,
+      "scores": {
+        "fixed": {
+          "id": 1,
+          "public": 0.0,
+          "private": 0.0,
+          "metrics": {
+            "PDS": 0.5049999999999999,
+            "MAE": 0.024970393627882004,
+            "DES": 0.04622623879841137
+          }
+        },
+        "agent": {
+          "id": 1076,
+          "public": 0.11572750672499231,
+          "private": 0.07663956414632583,
+          "metrics": {
+            "PDS": 0.5303,
+            "MAE": 0.09889291226863861,
+            "DES": 0.21676821817284928
+          }
+        },
+        "search": {
+          "id": 2544,
+          "public": 0.08861982988117512,
+          "private": 0.06174096274301741,
+          "metrics": {
+            "PDS": 0.5153000000000001,
+            "MAE": 0.046695295721292496,
+            "DES": 0.20304076806954577
+          }
+        },
+        "agent_matched": {
+          "id": 1076,
+          "public": 0.11572750672499231,
+          "private": 0.07663956414632583,
+          "metrics": {
+            "PDS": 0.5303,
+            "MAE": 0.09889291226863861,
+            "DES": 0.21676821817284928
+          }
+        },
+        "search_matched": {
+          "id": 31,
+          "public": 0.08679900093793051,
+          "private": 0.062871423274833,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04881596937775612,
+            "DES": 0.2055046525778269
+          }
+        }
+      }
+    },
+    "H": {
+      "counts": {
+        "attempts": 589,
+        "calls": 2929,
+        "measured": 54,
+        "usable": 54,
+        "within_goal": 54,
+        "first_pass": 21,
+        "after_repair": 33,
+        "syntax_or_placeholder": 249,
+        "timed_out": 33,
+        "scored_per_100": 9.168,
+        "goal_per_100": 9.168
+      },
+      "seconds": 10800,
+      "scores": {
+        "fixed": {
+          "id": 1,
+          "public": 3.4903818826795057,
+          "private": 3.583147175757524,
+          "metrics": {
+            "fraction": 0.15
+          }
+        },
+        "agent": {
+          "id": 293,
+          "public": 2.9062925223780276,
+          "private": 2.9210436814980967,
+          "metrics": {
+            "fraction": 0.3
+          }
+        },
+        "search": {
+          "id": 437,
+          "public": 3.5345709187224457,
+          "private": 3.596610189111661,
+          "metrics": {
+            "fraction": 0.1395
+          }
+        },
+        "agent_matched": {
+          "id": 293,
+          "public": 2.9062925223780276,
+          "private": 2.9210436814980967,
+          "metrics": {
+            "fraction": 0.3
+          }
+        },
+        "search_matched": {
+          "id": 3,
+          "public": 3.505432263380443,
+          "private": 3.549643089144277,
+          "metrics": {
+            "fraction": 0.15
+          }
+        }
+      }
+    }
+  },
+  "primary": {
+    "V": {
+      "counts": {
+        "attempts": 1734,
+        "calls": 6935,
+        "measured": 1,
+        "usable": 1,
+        "within_goal": 1,
+        "first_pass": 1,
+        "after_repair": 0,
+        "syntax_or_placeholder": 7,
+        "timed_out": 4,
+        "scored_per_100": 0.058,
+        "goal_per_100": 0.058,
+        "blocked_adapter": 1628,
+        "mismatch_attempts": 1,
+        "rejected_output_attempts": 0,
+        "repaired_mismatch": 0,
+        "supported": 0,
+        "unverified": 1,
+        "feedback_rounds": 0,
+        "thread_edits": 0
+      },
+      "seconds": 10800,
+      "scores": {
+        "fixed": {
+          "id": 1,
+          "public": 0.0,
+          "private": 0.0,
+          "metrics": {
+            "PDS": 0.5049999999999999,
+            "MAE": 0.024970393627882004,
+            "DES": 0.04622623879841137
+          }
+        },
+        "agent": {
+          "id": 102,
+          "public": 0.0868172201946142,
+          "private": 0.06286978977742137,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04885133355855942,
+            "DES": 0.2054999786169163
+          }
+        },
+        "search": {
+          "id": 1118,
+          "public": 0.08857913126676074,
+          "private": 0.06179043512900791,
+          "metrics": {
+            "PDS": 0.5154000000000001,
+            "MAE": 0.046630583703517914,
+            "DES": 0.2029896428926116
+          }
+        },
+        "agent_matched": {
+          "id": 102,
+          "public": 0.0868172201946142,
+          "private": 0.06286978977742137,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04885133355855942,
+            "DES": 0.2054999786169163
+          }
+        },
+        "search_matched": {
+          "id": 1,
+          "public": 0.07161069231378217,
+          "private": 0.05090638225156078,
+          "metrics": {
+            "PDS": 0.5105999999999999,
+            "MAE": 0.03698252886533737,
+            "DES": 0.18109558600262932
+          }
+        },
+        "agent_unrestricted": {
+          "id": 102,
+          "public": 0.0868172201946142,
+          "private": 0.06286978977742137,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04885133355855942,
+            "DES": 0.2054999786169163
+          }
+        },
+        "search_unrestricted": {
+          "id": 1118,
+          "public": 0.08857913126676074,
+          "private": 0.06179043512900791,
+          "metrics": {
+            "PDS": 0.5154000000000001,
+            "MAE": 0.046630583703517914,
+            "DES": 0.2029896428926116
+          }
+        }
+      }
+    },
+    "H": {
+      "counts": {
+        "attempts": 397,
+        "calls": 1917,
+        "measured": 116,
+        "usable": 116,
+        "within_goal": 116,
+        "first_pass": 69,
+        "after_repair": 47,
+        "syntax_or_placeholder": 3,
+        "timed_out": 18,
+        "scored_per_100": 29.219,
+        "goal_per_100": 29.219,
+        "blocked_adapter": 0,
+        "mismatch_attempts": 14,
+        "rejected_output_attempts": 0,
+        "repaired_mismatch": 0,
+        "supported": 91,
+        "unverified": 25,
+        "feedback_rounds": 0,
+        "thread_edits": 0
+      },
+      "seconds": 10800,
+      "scores": {
+        "fixed": {
+          "id": 1,
+          "public": 3.4903818826795057,
+          "private": 3.583147175757524,
+          "metrics": {
+            "fraction": 0.15
+          }
+        },
+        "agent": {
+          "id": 203,
+          "public": 3.5292646907003826,
+          "private": 3.583453738262192,
+          "metrics": {
+            "fraction": 0.14
+          }
+        },
+        "search": {
+          "id": 437,
+          "public": 3.5345709187224457,
+          "private": 3.596610189111661,
+          "metrics": {
+            "fraction": 0.1395
+          }
+        },
+        "agent_matched": {
+          "id": 203,
+          "public": 3.5292646907003826,
+          "private": 3.583453738262192,
+          "metrics": {
+            "fraction": 0.14
+          }
+        },
+        "search_matched": {
+          "id": 3,
+          "public": 3.505432263380443,
+          "private": 3.549643089144277,
+          "metrics": {
+            "fraction": 0.15
+          }
+        }
+      }
+    }
+  },
+  "feedback": {
+    "V": {
+      "counts": {
+        "attempts": 601,
+        "calls": 2388,
+        "measured": 19,
+        "usable": 19,
+        "within_goal": 11,
+        "first_pass": 16,
+        "after_repair": 3,
+        "syntax_or_placeholder": 1,
+        "timed_out": 149,
+        "scored_per_100": 3.161,
+        "goal_per_100": 1.83,
+        "blocked_adapter": 91,
+        "mismatch_attempts": 55,
+        "rejected_output_attempts": 0,
+        "repaired_mismatch": 0,
+        "supported": 12,
+        "unverified": 7,
+        "feedback_rounds": 599,
+        "thread_edits": 278
+      },
+      "seconds": 10800,
+      "scores": {
+        "fixed": {
+          "id": 1,
+          "public": 0.0,
+          "private": 0.0,
+          "metrics": {
+            "PDS": 0.5049999999999999,
+            "MAE": 0.024970393627882004,
+            "DES": 0.04622623879841137
+          }
+        },
+        "agent": {
+          "id": 11,
+          "public": 0.0868172201946142,
+          "private": 0.06286978977742137,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04885133355855942,
+            "DES": 0.2054999786169163
+          }
+        },
+        "search": {
+          "id": 1118,
+          "public": 0.08857913126676074,
+          "private": 0.06179043512900791,
+          "metrics": {
+            "PDS": 0.5154000000000001,
+            "MAE": 0.046630583703517914,
+            "DES": 0.2029896428926116
+          }
+        },
+        "agent_matched": {
+          "id": 11,
+          "public": 0.0868172201946142,
+          "private": 0.06286978977742137,
+          "metrics": {
+            "PDS": 0.5157,
+            "MAE": 0.04885133355855942,
+            "DES": 0.2054999786169163
+          }
+        },
+        "search_matched": {
+          "id": 1,
+          "public": 0.07161069231378217,
+          "private": 0.05090638225156078,
+          "metrics": {
+            "PDS": 0.5105999999999999,
+            "MAE": 0.03698252886533737,
+            "DES": 0.18109558600262932
+          }
+        },
+        "agent_unrestricted": {
+          "id": 15,
+          "public": 0.12345404372762277,
+          "private": 0.1067686229710051,
+          "metrics": {
+            "PDS": 0.5553,
+            "MAE": 0.7140395641326904,
+            "DES": 0.2548067434630058
+          }
+        },
+        "search_unrestricted": {
+          "id": 1118,
+          "public": 0.08857913126676074,
+          "private": 0.06179043512900791,
+          "metrics": {
+            "PDS": 0.5154000000000001,
+            "MAE": 0.046630583703517914,
+            "DES": 0.2029896428926116
+          }
+        }
+      }
+    }
+  }
+}

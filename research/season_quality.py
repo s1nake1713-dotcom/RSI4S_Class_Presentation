@@ -5,25 +5,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .season import read, save
+from .season import measured, read, save
 from .season_lab import digest, run_numeric
 from .season_seal import file_hash, inspect_arm, load_prediction, require
-
+from .season_objective import review
 
 TOLERANCE = 1e-6
-
-
-def review(array):
-    peak = float(np.max(np.abs(array)))
-    span = float(np.ptp(array, axis=0).max())
-    reason = ""
-    if peak == 0:
-        reason = "zero"
-    elif peak <= TOLERANCE:
-        reason = "near_zero"
-    elif span <= TOLERANCE:
-        reason = "constant"
-    return dict(peak=peak, span=span, reason=reason)
 
 
 def check(root, jobs):
@@ -32,6 +19,7 @@ def check(root, jobs):
     require(file_hash(root / "choices.json") == final["choices_sha256"], "invalid seal")
     records = inspect_arm(root / "V_agent")[2]
     valid = [r for r in records if r["score"] is not None]
+    scored = [r for r in records if measured(r) is not None]
     with np.load("design.npz") as data:
         z = data["X"][:, [0, 1, 3, 4] + list(range(5, 305))].copy()
         z[:, :2] = np.log1p(z[:, :2])
@@ -48,7 +36,8 @@ def check(root, jobs):
             return read(output)
         replay = None
         try:
-            sample = run_numeric(r["code"], arrays, 115).clip(0, 12)
+            events = [] if "events" in r else None
+            sample = run_numeric(r["code"], arrays, 115, events).clip(0, 12)
             replay = digest(sample) == r["digest"]
         except Exception:
             replay = False
@@ -62,7 +51,9 @@ def check(root, jobs):
         return result
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        checks = list(pool.map(evaluate, valid))
+        comparisons = list(pool.map(evaluate, scored))
+    ids = {r["id"] for r in valid}
+    checks = [r for r in comparisons if r["id"] in ids]
     accepted = {r["id"] for r in checks if not r["reason"]}
     eligible = [r for r in valid if r["id"] in accepted]
     best = max(eligible, key=lambda r: r["score"], default=None)
@@ -71,7 +62,8 @@ def check(root, jobs):
     for method, item in choice["V"]["leaders"].items():
         matrix = load_prediction(root, "V", item)
         report["sealed_review"][method] = dict(public=review(matrix[:50]), private=review(matrix[50:]))
-    report["winner_unchanged"] = report["winner"] == choice["V"]["leaders"]["agent"]["id"]
+    report["over_limit"] = [r for r in comparisons if r["id"] not in ids]
+    report["winner_unchanged"] = report["winner"] == choice["V"]["leaders"].get("agent", {}).get("id")
     report["seal_hash"] = final["choices_sha256"]
     save(root / "quality.json", report)
     print("V accepted", len(eligible), "of", len(valid), "unchanged", report["winner_unchanged"])

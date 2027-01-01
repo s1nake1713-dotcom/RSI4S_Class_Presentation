@@ -4,7 +4,9 @@
 
 [三次网页实测与复现](docs/workflow-runs.md) · [安装与使用](research/README.md) · [中期计划](docs/midterm-plan.md) · [材料专属工作台](STUDIO.md) · [参与项目](CONTRIBUTING.md)
 
-**[三小时双赛道实测](docs/season-results.md)**　虚拟细胞排除全零等 7 份提交后，Agent 的测试综合分仍高于两组对照，平均误差却更大。HiggsML 未超过固定基线或常规调参。[下载离线回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-demo.html) · [运行与复核](docs/season-runbook.md)
+**[三小时双赛道重跑](docs/season-followup.md)**　HiggsML 有效提交率从 9.17% 提至 29.22%，测试成绩与固定基线基本持平。虚拟细胞的平均绝对误差下降 50.6%，综合分下降。查看追加组第 15 轮，了解为什么高分方案没有入选。
+
+[下载正式组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-primary.html) · [下载追加组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-feedback.html) · [本轮运行与复核](docs/season-goals.md) · [上轮结果](docs/season-results.md)
 
 ![提交研究问题或上传表格](docs/research-console.png)
 

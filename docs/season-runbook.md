@@ -1,5 +1,7 @@
 # 长时竞赛的运行与复核
 
+本页描述首轮实验。精确复现首轮需要使用[当时的代码版本](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/tree/1bbe6b93bec591bdbdf3eef0be81cefa33361f53)。当前版本请先按本页准备环境和数据，再使用[新版运行与验收说明](season-goals.md)中的命令。
+
 [两场实测](season-results.md) · [工作台配置](../research/README.md) · [计时与封榜代码](../research/season.py)
 
 竞赛模式是工作台的独立命令行入口。它复用 Decisions、语言模型进程、Python 沙箱与 API 索引。自定义赛题还需要数据适配与评分程序。仓库不分发原始赛题数据、权重、测试标签或逐样本预测。演示页面可离线打开，播放时不消耗推理资源。

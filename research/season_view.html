@@ -215,6 +215,19 @@ pre{font-size:12px}
 .seal.diagnostic{background:linear-gradient(135deg,#722c17,#90381f)}
 .seal.diagnostic p{color:#ffdfcb}#warning{background:#fff2de;color:#783d0e;padding:9px 12px;border-radius:9px;font-size:14px;margin:9px 0}
 details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font-size:14px}
+.evidence{margin:12px 0 5px;padding:12px 14px;border:1px solid var(--edge);border-radius:11px;background:#f6fafb;font-size:13px;overflow-wrap:anywhere}
+.evidence .line{gap:5px 14px}
+.evidence .line+.line,.evidence p{margin-top:5px}
+.evidence details{border-top:1px solid var(--edge);padding-top:7px;margin-top:7px}
+.evidence summary{font-size:13px}
+.evidence .calls{max-height:240px;overflow:auto}
+.evidence .call{padding:6px 0;font:13px/1.6 Consolas,monospace}
+.evidence .call+.call{border-top:1px solid var(--edge)}
+.evidence small{display:block;margin-top:3px}
+#reviewUse{font-size:13px;margin:5px 0}
+#reviewUse span{margin-right:6px}
+#repair summary{color:#b8e4e4;padding:0 13px 8px}
+@media(max-width:760px){.evidence{padding:10px 11px}.evidence .line{align-items:start}}
 </style></head><body>
 <header><nav>
   <div class="brand"><div class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18L9 8l6 6 6-10M3 18h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="8" r="3" fill="#baf6bf"/><circle cx="15" cy="14" r="2.5" fill="#fff"/></svg></div>RSI4S 科研工作台<span class="rule"></span><small>智能体竞赛复盘</small></div>
@@ -326,6 +339,10 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
             <option value="change">换策略</option>
             <option value="fail">未计分或已排除</option><option value="excluded">复核排除</option>
             <option value="recover">失败后通过</option>
+            <option value="targetMiss" hidden>目标超限</option>
+            <option value="conflict" hidden>声明不符</option>
+            <option value="degenerate" hidden>退化输出</option>
+            <option value="usable" hidden>复盘可参考</option>
           </select>
           <input type="search" id="search" placeholder="方法、代码或轮次" aria-label="搜索实验记录">
         </div>
@@ -337,6 +354,7 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
         <div class="taglist" id="tags"></div>
         <h3 id="roundTitle"></h3>
         <div id="entryMeta"></div>
+        <section id="evidence" class="evidence" aria-label="执行证据" hidden></section>
         <div class="parts">
           <div>
             <div class="emphasis">上轮反馈</div><p id="feedback"></p>
@@ -344,7 +362,7 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
             <div class="emphasis">执行结果</div><p id="status"></p><p id="annotation" style="background:#fff2de;color:#713b10;padding:10px;border-radius:8px;margin-top:9px" hidden></p>
             <p class="failure" id="error" hidden></p>
             <dl id="metrics"></dl>
-            <div class="emphasis">模型复盘（原文，可能有误）</div><p id="reflection"></p>
+            <div class="emphasis">模型复盘（原文，可能有误）</div><div id="reviewUse" hidden></div><p id="reflection"></p>
           </div>
           <div id="codebox">
             <div class="line"><span>本轮代码</span><button class="linkbtn" aria-expanded="false" id="expand">展开全部</button></div>
@@ -405,7 +423,7 @@ const top=()=>rs[seen-1]?.best??-1;
 const atEnd=()=>seen===rs.length;
 const active=()=>opened&&atEnd()&&number(t.test);
 const sanitizeName=s=>safe(s).replace(/\s+/g," ").trim();
-const statusLabel=i=>"R"+rs[i].id+"　"+(isNumScore(rs[i])?score(rs[i].score):"未计分")+"　"+time(rs[i].elapsed)+"　"+sanitizeName(rs[i].title);
+const statusLabel=i=>"R"+rs[i].id+"　"+(isNumScore(rs[i])?score(rs[i].score):rs[i].targetMiss?"目标超限":"未计分")+"　"+time(rs[i].elapsed)+"　"+sanitizeName(rs[i].title);
 function series(r){
  const classes=(safe(r.code).replace(/#[^\n]*/g,"").match(/\b[A-Z][a-zA-Z0-9_]*(?:Classifier|Regressor|Regression|Forest|Boost|Net|SVC|Ridge|Lasso)\b|\b(?:SVC|SVR|Ridge|ElasticNet|Lasso|XGBoost|CatBoost|LightGBM)\b/g)||[]);
  if(classes.length)return Array.from(new Set(classes)).sort().join("+");
@@ -424,8 +442,14 @@ function prepare(raw){
   if(ok){valid++;prev=i}
   if(ok&&family)last=family;
   elapsed=number(r.elapsed)?Math.max(elapsed,r.elapsed):elapsed+Math.max(0,Number(r.seconds)||0);
-  const text=[r.id,r.title,r.code,r.hypothesis,r.reflection,r.feedback,r.error].map(safe).join("\n").toLowerCase();
-  return {...r,id:r.id??i+1,elapsed,valid,record,change:modified,fail:!ok,recover,diff,best,count,text};
+  const runs=[r,...(r.repairs||[])];
+  const targetMiss=!ok&&number(r.observed_score);
+  const conflict=runs.some(x=>x.verification?.status==="mismatch");
+  const degenerate=runs.some(x=>x.quality?.some(part=>part.reason));
+  const text=[r.id,r.title,r.code,r.hypothesis,r.reflection,r.feedback,r.error,
+    ...runs.map(x=>x.verification?.summary),r.reflection_check?.summary].map(safe).join("\n").toLowerCase();
+  return {...r,id:r.id??i+1,elapsed,valid,record,change:modified,fail:!ok,recover,diff,best,count,text,
+          targetMiss,conflict,degenerate,usable:r.reflection_ok===true};
  });
 }
 function metrics(id,obj,includePrivate=false){
@@ -451,6 +475,9 @@ function choose(index){
  const vals=new Set(rs.map(r=>r.score).concat(base.public,grid.public).filter(number));
  while(precision<7&&new Set([...vals].map(score)).size<vals.size)precision++;
  resetSearch();
+ for(const key of ["targetMiss","conflict","degenerate","usable"]){
+  $("filter").querySelector('[value="'+key+'"]').hidden=!rs.some(r=>r[key]);
+ }
  [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===index)));
  put("label","赛题 "+String(index+1).padStart(2,"0")+"　/　"+safe(t.id));
  put("question",safe(t.question||t.name));put("desc",safe(t.description));
@@ -472,6 +499,7 @@ function choose(index){
  render();
 }
 function privacy(){
+ renderEvidence(rs[idx]);
  const all=atEnd(),show=active(),ready=number(t.test);
  const best=top(),isBaseline=Number(t.winner)===0&&t.winner!=null;
  const pick=all?win:best;
@@ -581,7 +609,7 @@ function chart(){
   svg("circle",{cx:a,cy:b,r:7.4,stroke:"#fff","stroke-width":3,fill:"none"});
   svg("circle",{cx:a,cy:b,r:7.4,stroke:rs[idx].fail?"#b22c49":"#123c4b","stroke-width":2,fill:"none"});
  }else if(rs[idx]?.fail&&axis==="valid"){
-  txt(L,B+16,"当前轮未计分，有效提交轴已略去","#b22c49",{"text-anchor":"start"});
+  txt(L,B+16,rs[idx].targetMiss?"当前轮目标超限，有效提交轴已略去":"当前轮未计分，有效提交轴已略去","#b22c49",{"text-anchor":"start"});
  }
 }
 function nearest(ev){
@@ -625,7 +653,7 @@ function list(sync){
   else if(r.recover)el(left,"span","上轮失败后通过","badge cool navtag");
   else if(r.record)el(left,"span","刷新","badge good navtag");
   else if(r.change)el(left,"span","换策略","badge cool navtag");
-  el(head,"b",r.excluded?"已排除":r.fail?"未计分":score(r.score),r.fail?"error":r.diff<0?"negative":"");
+  el(head,"b",r.excluded?"已排除":r.targetMiss?"目标超限":r.fail?"未计分":score(r.score),r.fail?"error":r.diff<0?"negative":"");
   el(b,"div",sanitizeName(r.title)||"第 "+r.id+" 轮","summary");
   b.onclick=()=>go(i,true);
  }
@@ -634,32 +662,129 @@ function list(sync){
  $("pagePrev").disabled=page===0;$("pageNext").disabled=begin+rowsPerPage>=ids.length;
  if(current&&sync&&box.scrollWidth>box.clientWidth)box.scrollLeft=current.offsetLeft-box.firstChild.offsetLeft;
 }
+const pct=x=>number(x)?Number((x*100).toFixed(4))+"%":"—";
+const short=x=>number(x)?String(Number(x.toPrecision(6))):"—";
+const reasonText=x=>({zero:"全零",near_zero:"近零",constant:"组间无可辨别差异"}[x]||safe(x));
+const stateLabel=v=>({supported:"受检操作有记录",mismatch:"操作与声明不符",unverified:"声明未核实"}[v?.status]||"暂无核验结果");
+const reviewSummary=v=>safe(v?.summary)
+ .replace(/^Observed in fitted calls: /,"实测匹配　")
+ .replace(/^Missing from observed fits: /,"实测拟合未出现　")
+ .replace(/^Insufficient call evidence for this proposal\.$/,"当前记录不足以确认声明。");
+const eventLabel=e=>"第 "+e.line+" 行　"+e.name+"."+e.method+"()";
+function eventOptions(e){
+ const items=[];
+ if(/^fit|^partial_fit/.test(e.method))items.push("sample_weight "+(e.sample_weight?"已传入":"未记录"));
+ for(const key of ["objective","loss","n_estimators","max_depth","learning_rate","alpha","max_iter","random_state"]){
+  if(e.params?.[key]!=null)items.push(key+"="+safe(e.params[key]));
+ }
+ return items.join(" · ");
+}
+function renderEvidence(r){
+ const panel=$("evidence"),note=$("reviewUse");
+ panel.replaceChildren();note.replaceChildren();
+ panel.hidden=note.hidden=true;
+ if(!r)return;
+ const proof=r.verification,events=r.events||[],q=r.quality||[],goal=t.goal||{};
+ const limit=number(goal.max_mae)?goal.max_mae:goal.max_fraction;
+ const fit=events.filter(e=>/^(fit|partial_fit)/.test(e.method)).at(-1);
+ const firstMismatch=r.repairs?.some(v=>v.verification?.status==="mismatch");
+ const showCut=number(r.proposed_fraction)&&number(r.pilot?.pilot_fraction);
+ if(proof?.status||events.length||q.length||number(limit)||firstMismatch||showCut){
+  panel.hidden=false;
+  const heading=el(panel,"div",null,"line");
+  const badges=el(heading,"div",null,"taglist");
+  el(badges,"strong","执行核验");
+  if(proof?.status)el(badges,"span",stateLabel(proof),"badge "+(proof.status==="supported"?"good":proof.status==="mismatch"?"bad":"down"));
+  if(firstMismatch)el(badges,"span","修复前有不一致","badge down");
+  if(r.repairs?.some(v=>v.quality?.some(p=>p.reason)))el(badges,"span","修复前输出退化","badge down");
+  if(fit)el(heading,"b",eventLabel(fit));
+  if(proof?.summary)el(panel,"p",reviewSummary(proof));
+  if(proof?.status==="unverified"&&proof.claims?.length)el(panel,"small","待核对项　"+proof.claims.join(" · "));
+  if(number(limit)){
+   const mae=number(goal.max_mae),value=mae?r.metrics?.MAE:r.metrics?.fraction;
+   const fmt=mae?short:pct;
+   const line=el(panel,"div",null,"line");
+   el(line,"span",(mae?"公榜 MAE":"入选比例")+" 上限 "+fmt(limit));
+   const ok=value<=limit;
+   el(line,"b",number(value)?("实测 "+fmt(value)+(ok?" · 达标":" · 超限")):"尚无测量结果",number(value)?ok?"positive":"error":"muted");
+  }
+  if(showCut){
+   const line=el(panel,"div",null,"line");
+   el(line,"span","入选比例 · 仅用训练集小试校准");
+   el(line,"b","模型提议 "+pct(r.proposed_fraction)+" → 校准后 "+pct(r.pilot.pilot_fraction));
+  }
+  if(q.length){
+   const line=el(panel,"div",null,"line");
+   el(line,"span","公榜预测 · 最大绝对值 "+short(q[0].peak)+" · 最大列极差 "+short(q[0].span));
+   el(line,"b",q[0].reason?reasonText(q[0].reason):"通过退化检查",q[0].reason?"error":"positive");
+   if(active()&&q[1]){
+    const row=el(panel,"div",null,"line");
+    el(row,"span","匿名测试预测 · 最大绝对值 "+short(q[1].peak)+" · 最大列极差 "+short(q[1].span));
+    el(row,"b",q[1].reason?reasonText(q[1].reason):"通过退化检查",q[1].reason?"error":"positive");
+   }
+  }
+  if(events.length){
+   const d=el(panel,"details");el(d,"summary","沙箱调用记录 · "+events.length+" 条");
+   const list=el(d,"div",null,"calls");
+   for(const e of events){
+    const item=el(list,"div",null,"call");
+    el(item,"b",eventLabel(e));
+    const opts=eventOptions(e);
+    if(opts)el(item,"small",opts);
+   }
+   el(d,"small","仅展示捕获到的调用及部分参数。调用记录不能证明该操作改善了成绩。");
+  }else if(proof?.status){
+   el(panel,"small","未捕获可核实的调用。手写运算等步骤可能不在记录范围内。");
+  }
+ }
+ if(typeof r.reflection_ok==="boolean"){
+  note.hidden=false;
+  el(note,"span",r.reflection_ok?"可供后续提案参考":"未纳入后续提案",r.reflection_ok?"badge good":"badge down");
+  if(r.reflection_check?.status)el(note,"span",stateLabel(r.reflection_check),"muted");
+  if(r.reflection_check?.summary)el(note,"small",reviewSummary(r.reflection_check));
+ }
+}
+function beforeText(v){
+ const lines=[v.error];
+ if(v.verification?.status)lines.push(stateLabel(v.verification)+" · "+reviewSummary(v.verification));
+ for(const e of v.events||[])lines.push(eventLabel(e)+" "+eventOptions(e));
+ if(v.quality?.[0]?.reason)lines.push("公榜预测 · "+reasonText(v.quality[0].reason));
+ return lines.join("\n")+"\n\n"+safe(v.code);
+}
+function entryMetrics(r){
+ if(!number(r.pilot?.pilot_fraction))return r.metrics;
+ const labels={pilot_inner_AMS:"小试 AMS · 原比例",pilot_pilot_AMS:"小试 AMS · 校准后",
+               pilot_inner_precision:"小试精确率 · 原比例"};
+ return Object.fromEntries(Object.entries(r.metrics||{})
+  .filter(([key])=>!["pilot_proposed_fraction","pilot_pilot_fraction","fraction"].includes(key))
+  .map(([key,x])=>[labels[key]||key,x]));
+}
 function entry(){
  const r=rs[idx];if(!r)return;
  const tags=$("tags");tags.replaceChildren();
- el(tags,"span",r.excluded?"复核排除":r.fail?"未计分":"有效提交 "+r.valid,"badge "+(r.fail?"bad":""));
+ el(tags,"span",r.excluded?"复核排除":r.targetMiss?"目标超限":r.fail?"未计分":"有效提交 "+r.valid,"badge "+(r.fail?"bad":""));
  if(atEnd()&&idx===win)el(tags,"span","最终选择","badge good");
  if(r.record)el(tags,"span",r.valid===1?"首次有效":"刷新纪录","badge good");
  if(r.change)el(tags,"span","策略变化","badge cool");
  if(r.recover)el(tags,"span","失败后通过","badge cool");
  if(r.diff<0)el(tags,"span","得分回落","badge down");
  put("roundTitle",name(idx)+"　"+safe(r.title));
- put("entryMeta","本轮 "+time(r.seconds)+"　·　累计 "+time(r.elapsed)+"　·　公榜 "+score(r.score));
+ put("entryMeta","本轮 "+time(r.seconds)+"　·　累计 "+time(r.elapsed)+"　·　公榜 "+score(r.targetMiss?r.observed_score:r.score)+(r.targetMiss?"（超限）":""));
  $("repair").hidden=!r.repairs?.length;$("repair").open=false;
- put("before",r.repairs?.map(v=>v.error+"\n\n"+v.code).join("\n")||"");
+ put("before",r.repairs?.map(beforeText).join("\n")||"");
  if(r.mode==="independent")el(tags,"span","独立提案","badge cool");
  if(r.mode==="reconsider")el(tags,"span","触发重新考虑","badge cool");
  put("feedback",safe(r.feedback)||(idx===0?"本次运行的首轮实验。":"未记录上轮反馈。"));
  put("hyp",safe(r.hypothesis)||"未记录本轮假设。");
  put("annotation",r.annotation);$("annotation").hidden=!r.annotation;
- put("status",r.excluded?"原始公榜分 "+score(r.raw_score)+"，不计入有效成绩。":r.fail?"本轮没有可用的公榜分数。":number(r.diff)?"相较上次有效提交，公榜得分变化 "+delta(r.diff)+"。":"本轮取得首个可用分数。");
+ put("status",r.excluded?"原始公榜分 "+score(r.raw_score)+"，不计入有效成绩。":r.targetMiss?"已测得公榜分 "+score(r.observed_score)+"，未满足预设目标，未进入选模。":r.fail?"本轮没有可用的公榜分数。":number(r.diff)?"相较上次有效提交，公榜得分变化 "+delta(r.diff)+"。":"本轮取得首个可用分数。");
  put("error",safe(r.error));$("error").hidden=!r.error;
  put("reflection",safe(r.reflection)||"没有额外反思记录。");
  put("code",safe(r.code)||"本轮没有可展示的代码。");
  $("code").classList.toggle("unfold",expanded);$("code").scrollTop=0;
  $("expand").hidden=!r.code;
  $("expand").setAttribute("aria-expanded",String(expanded));put("expand",expanded?"收起代码":"展开全部");
- metrics("metrics",r.metrics);
+ metrics("metrics",entryMetrics(r));
 }
 function jumpTo(key,dir){
  for(let i=idx+dir;i>=0&&i<seen;i+=dir)if(rs[i][key])return i;
@@ -671,7 +796,7 @@ function render(){
  put("highLabel",best<0?"公榜最高":"最高 · R"+rid(best));
  put("high",best<0?"—":score(rs[best].score));
  put("currentLabel",n?"当前 · R"+rid(idx):"当前");
- put("current",n&&rs[idx].fail?"未计分":score(rs[idx]?.score));
+ put("current",n&&rs[idx].targetMiss?"目标超限":n&&rs[idx].fail?"未计分":score(rs[idx]?.score));
  $("current").className=n&&rs[idx].fail?"error":"";
  put("count",(rs[seen-1]?.valid||0)+" / "+seen);
  put("progress",n?name(idx)+" / "+n:"尚无轮次");

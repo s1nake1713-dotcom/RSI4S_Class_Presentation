@@ -4,6 +4,16 @@
 
 [三任务实测与复现](workflow-runs.md) · [启动与接入说明](../research/README.md) · [上一版自主编程记录](autonomous-runs.md) · [早期材料工作台计划](studio-plan.md)
 
+## 1 月 1 日晚　重跑后怎样验收
+
+[新旧两轮对照](season-followup.md) · [用户目标与复核命令](season-goals.md) · [下载正式组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-primary.html) · [下载追加组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-feedback.html)
+
+1. **让用户决定什么结果可以交付。** 虚拟细胞示例要求公榜 MAE 不超过 0.05。查看追加组第 15 轮，模型忘记把标准化后的预测转回原单位。尽管公榜综合分有 0.12345，误差却达 0.69035。打开第 11 轮核对达标程序及其测试误差 0.04885。
+2. **区分 Agent 和工具各自的决定。** 打开 HiggsML 第 203 轮，查看模型拟合记录和 30% 的原始提议，再看训练小试选出的 14%。揭晓测试 AMS 3.58345，与固定基线基本持平。旧版的有效提交率为 9.17%，本轮为 29.22%。
+3. **检查系统在哪些地方还会重复失败。** 虚拟细胞正式组只有 1 轮达标。追加组在两次相同的接口错误后改写反馈，同时统一并行参数，601 轮中 19 轮获得有效结果，11 轮达标。最终选中的预测与正式组、上轮第 15 轮完全相同。展示时将两组分开，保留失败记录。
+
+本轮计入计时的调参评分器中断、两组不同的计算开销和执行核验的误判见[完整记录](season-followup.md)。竞赛模式从命令行配置目标，离线回放只展示已完成的实验。
+
 ## 1 月 1 日　从一次实验到连续三小时的竞赛
 
 [双赛道结果与证据](season-results.md) · [下载离线回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-demo.html) · [运行与复核](season-runbook.md)

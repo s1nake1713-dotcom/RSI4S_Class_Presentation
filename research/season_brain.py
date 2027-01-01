@@ -6,52 +6,35 @@ import inspect
 import re
 
 from .design import api_index
+from .season_format import normalize
+from .season_objective import instructions
 
 REQUEST = {
-    "V": "Predict anonymous held-out group profiles from numerical descriptors. Find a generalizable solution with strong discrimination and low error.",
+    "V": "This is continuous multi-output regression. Predict anonymous held-out group profiles from numerical descriptors. Find a generalizable solution with strong discrimination and low error.",
     "H": "From numerical event observations, rank rare signals and decide what fraction to retain. Improve weighted discovery significance on unseen events.",
 }
 SIGNATURE = {"V": "def contest(X,Y,Q):", "H": "def contest(X,y,w,Q):"}
 CONTRACT = {
-    "V": """X=(150,304) standardized group descriptors: log size, log depth, two moments and 300 correlations. Y=(150,18080) nonnegative profile means. Q=(150,304) unseen groups. Return a (len(Q),Y.shape[1]) array of means. Evaluator clips to [0,12] before fixed resampling. Public score on 50 groups averages positive normalized gains versus a constant reference in PDS (L1 discrimination, higher), DES (set overlap, higher), MAE (absolute error, lower). A separate train-only pilot measures error. There are too many outputs for separate fits per column. Do not rely on row order.""",
-    "H": """X=(250000,30) float event observations, y=(250000,) binary float labels with signal=1, w positive event weights, Q=(550000,30) unseen events. -999 denotes missing measurements. Return a continuous signal ranking vector shape (len(Q),) with larger meaning more signal. A fraction is selected before evaluation. Public score uses 100000 hidden rows and is sqrt(2*((s+b+10)*log(1+s/(b+10))-s)), with selected weighted signal s and background b. Higher is better. A separate train-only pilot measures performance. Do not rely on row order.""",
+    "V": """Regression only. Y contains 18,080 continuous regression targets, never class labels. Use a native multi-target regressor or vectorized mathematics. X=(150,304) standardized group descriptors: log size, log depth, two moments and 300 correlations. Y=(150,18080) nonnegative profile means. Q=(150,304) unseen groups. Return a (len(Q),Y.shape[1]) array of means. Evaluator clips to [0,12] before fixed resampling. Public score on 50 groups averages positive normalized gains versus a constant reference in PDS (L1 discrimination, higher), DES (set overlap, higher), MAE (absolute error, lower). A separate train-only pilot measures error. There are too many outputs for separate fits per column. Do not rely on row order.""",
+    "H": """This is binary classification with a probability ranking. X=(250000,30) float event observations, y=(250000,) binary float labels with signal=1, w positive event weights, Q=(550000,30) unseen events. -999 denotes missing measurements. Return a continuous signal ranking vector shape (len(Q),) with larger meaning more signal. A fraction is selected before evaluation. Public score uses 100000 hidden rows and is sqrt(2*((s+b+10)*log(1+s/(b+10))-s)), with selected weighted signal s and background b. Higher is better. A separate train-only pilot measures performance. Do not rely on row order.""",
 }
 LIMITS = ("Use read-only numerical inputs and a single CPU with 5 GiB. Pilot timeout 18 s, full timeout 100 s. "
-          "Only numpy, scipy and installed machine learning packages, no I/O. No network. "
+          "Use numpy, scipy or installed CPU machine learning packages. No external deep learning frameworks, no I/O. No network. "
           "No case identifiers. Sample counts change on the pilot. Avoid accidental use of public scores as parameters.")
 
 
 def prepare(raw, task):
     """Repair formatting and resolve only class names the model wrote itself."""
-    lines = raw.split(chr(96) * 3, 1)[0].strip().expandtabs(4).splitlines()
-    if len(lines) < 2 or lines[0].strip() != SIGNATURE[task]:
-        raise ValueError("Missing function or wrong argument list")
-    body = []
-    for line in lines[1:]:
-        if not line.strip():
-            continue
-        if not line[0].isspace() and not line.lstrip().startswith("#"):
-            break
-        body.append(line)
-        if line.lstrip().startswith("return ") and len(line) - len(line.lstrip()) <= 5:
-            try:
-                ast.parse("\n".join(lines[:1] + body))
-                break
-            except SyntaxError:
-                pass
-    if not body:
-        raise ValueError("Empty function")
-    code = "\n".join(lines[:1] + body)
-    try:
-        parsed = ast.parse(code)
-    except IndentationError:
-        cleaned = ["    "+s.lstrip() if len(s)-len(s.lstrip()) <= 5 else s for s in body]
-        parsed = ast.parse("\n".join(lines[:1] + cleaned))
+    parsed = ast.parse(normalize(raw, task))
     if len(parsed.body) != 1 or not isinstance(parsed.body[0], ast.FunctionDef):
         raise ValueError("Define one contest function")
     nodes = list(ast.walk(parsed))
     if not any(isinstance(n, ast.Return) for n in nodes):
         raise ValueError("Return predictions for Q")
+    # One fit per target would train 18,080 separate estimators on each pilot.
+    if task == "V" and any(isinstance(n, ast.alias) and n.name in
+                           {"MultiOutputRegressor", "RegressorChain"} for n in nodes):
+        raise ValueError("Per-column fitting exceeds this budget. Use one native multi-target fit(X,Y).")
     for node in nodes:
         if isinstance(node, ast.keyword) and node.arg in {"n_jobs", "nthread", "n_estimators"}:
             limit = 400 if node.arg == "n_estimators" else 1
@@ -91,13 +74,16 @@ def fmt(d):
 def feedback(row):
     result = (f"public={row['score']:.7g} " + fmt(row["metrics"]) if row["score"] is not None
               else "no submission: " + row.get("error", "")[:145])
-    return f"R{row['id']} {row['title']} {result} | pilot {fmt(row.get('pilot', {}))}"
+    if row.get("observed_score") is not None:
+        result = f"measured {row['observed_score']:.6g}, {row['error']}"
+    observation = row.get("verification", {}).get("summary", "")
+    return f"R{row['id']} {row['title']} {result} | pilot {fmt(row.get('pilot', {}))} | {observation}"
 
 
 def history(rows):
     best = max((r for r in rows if r["score"] is not None), key=lambda r: r["score"], default=None)
     recent = "\n".join(feedback(r) for r in rows[-7:])
-    memory = "\n".join(r["reflection"][:320] for r in rows[-2:] if r.get("reflection"))
+    memory = "\n".join(r["reflection"][:320] for r in rows[-2:] if r.get("reflection") and r.get("reflection_ok"))
     tried = list(dict.fromkeys(methods(r["code"]) for r in rows[-35:] if r["code"]))
     plateau = len(rows) - best["id"] if best else len(rows)
     head = ("Best so far: " + feedback(best) if best else "No valid submission yet.")
@@ -106,9 +92,14 @@ def history(rows):
 
 
 class Researcher:
-    def __init__(self, task, llm, profile, seed):
+    def __init__(self, task, llm, profile, seed, goal=None, calibrate=False):
         self.task, self.llm, self.seed = task, llm, seed
         self.context = REQUEST[task] + "\n" + CONTRACT[task] + "\n" + profile + "\n" + LIMITS
+        self.goal = goal or {}
+        self.context += instructions(self.goal)
+        if calibrate:
+            self.context += (" Your proposed fraction will be compared with training-only AMS. "
+                             "The host sets the final cutoff on the training pilot before scoring.")
         self.sig = SIGNATURE[task]
         self.i = 0
 
@@ -140,8 +131,11 @@ class Researcher:
             prompt = plan
         row["feedback"] = feedback(rows[-1]) if rows else "First experiment, no public evidence yet."
         row["mode"] = "independent" if independent else ("reconsider" if pivot else "review")
-        row["hypothesis"] = self.ask("Meta", prompt + f"\nTrial {r}, {int(left)}s remaining. Give one testable hypothesis, a specific implementation and expected metric direction. Three concise English sentences. No code.",
-                                      "My hypothesis is that ", 168, .82 if pivot or independent else .57)
+        kind = "native multi-output REGRESSION" if self.task == "V" else "binary classification and ranking"
+        row["hypothesis"] = self.ask("Meta", prompt + f"\nTrial {r}, {int(left)}s remaining. Task: {kind}. "
+                                      "Name one fast, concrete Python class with new hyperparameters. "
+                                      "Explain why it should improve the target metric. No code or markup. Two short sentences.",
+                                      f"For {kind} I propose ", 104, .82 if pivot or independent else .57)
         if self.task == "H":
             request = ("" if independent else trail) + "\n" + row["hypothesis"]
             result = self.ask("Meta", request + "\nDecide the fraction of Q to retain as signal in [0.01,0.50]. Return one decimal only.",
@@ -152,26 +146,37 @@ class Researcher:
             row["fraction"] = round(float(m[0]), 5)
         extra = ""
         if best and not pivot and not independent:
-            extra = "\nPrevious best, only for reference:\n" + best["code"][:1650]
+            extra = "\nPrevious best, only for reference; do not repeat it:\n" + best["code"][:1350]
+        if not independent:
+            extra += "\nRecent implementations to distinguish your code from: " + " | ".join(r["title"][:100] for r in rows[-5:])
         return self.program(row, extra)
 
     def program(self, row, extra):
-        task = ("Write compact Python implementing the proposed experiment. np is already bound. "
-                "Import needed classes inside the function. Use seed 42 for randomness. "
-                "Avoid parallel jobs. Do not use ellipses. Return exactly the numeric predictions. "
-                "Complete the given function body in at most 22 lines. No markdown or tests.")
-        compact = bool(row["repairs"]) or row["id"] % 3 == 1
-        if compact:
-            task = ("Write a compact supervised prediction function, starting with model = . "
-                    "The installed sklearn estimator class names are automatically resolved. "
-                    "Do not write imports. Use one efficient estimator of your own choice. "
-                    "A stochastic estimator must use random_state=42. Use at most 8 lines. "
-                    + ("Fit on X,Y. Return model.predict(Q) or your transformation of the result."
-                       if self.task == "V" else
-                       "Fit on X,y. Return continuous scores such as model.predict_proba(Q)[:,1]."))
-        prefix = self.sig + "\n    " + ("model = " if compact else "")
-        return self.ask("Task", "Design: " + row["hypothesis"] + extra + "\n" + task,
-                        prefix, 260 if compact else 465, .38 if row["repairs"] else .29)
+        target = ("Y contains continuous values. Classifiers cannot fit continuous Y. Fit a regressor on X,Y for ALL columns simultaneously. Predict Q with the same transforms as X. "
+                  "Use a single vectorized fit(X,Y), never a wrapper looping over 18080 separate models. Distinguish groups without extreme values."
+                  if self.task == "V" else "Fit on X,y. Return a vector of continuous scores for Q, "
+                  "e.g. the positive class column of predict_proba(Q). The pilot requires at least 20 distinct scores. Never return hard labels.")
+        task = ("Write just one executable Python function for this design. Import actual classes inside it. "
+                "np is bound. Seed randomness with random_state=42 when supported. "
+                "Use valid keyword arguments only. No comments, prose, markdown, templates, external I/O, "
+                "parallel jobs or example calls. Include the fit and return statements in 4 to 12 lines. "
+                "Use a new parameter setting when an earlier program was duplicated. " + target)
+        if row["repairs"]:
+            task += (" Repair the reported error with a minimal working implementation, using only essential "
+                     "parameters and an appropriate supervised fit. Keep this revision under 7 lines.")
+        if row["id"] % 3 == 1 or row["repairs"]:
+            task += (" Prefer a direct 4-line solution here: import, instantiate with new settings, "
+                     "one supervised fit, return predictions. Do not wrap an estimator in a loop or pipeline.")
+        hints = []
+        for name in dict.fromkeys(re.findall(r"\b[A-Z][A-Za-z0-9_]{2,}\b", row["hypothesis"])):
+            cls = api_index().get(name)
+            if cls is not None:
+                hints.append(name + " accepts " + ", ".join(inspect.signature(cls).parameters))
+        msg = "Design: " + row["hypothesis"] + extra + "\n" + "\n".join(hints[:2]) + "\n" + task
+        prefix = self.sig + "\n    "
+        if row["repairs"] or row["id"] % 3 != 0:
+            prefix += "from "
+        return self.ask("Task", msg, prefix, 370, .52 if row["repairs"] else .35)
 
     def repair(self, row):
         code = row["code"]
@@ -187,7 +192,15 @@ class Researcher:
     def reflect(self, row, previous):
         evidence = feedback(row)
         before = feedback(previous) if previous else "None"
-        return self.ask("Reviewer", f"Hypothesis: {row['hypothesis']}\nExecuted:\n{row['code'][:1000]}\n"
+        note = self.ask("Reviewer", f"Hypothesis: {row['hypothesis']}\nExecuted:\n{row['code'][:1000]}\n"
                         f"Prior best: {before}\nObservation: {evidence}\n"
-                        "Check the facts. Did this experiment actually support the hypothesis? If execution failed, it did not test it. State the evidence and one possible next test. Two English sentences.",
-                        "The evidence ", 147, .3)
+                        "Only discuss the measured result. Do not attribute gains to a mechanism. "
+                        "If execution failed, the hypothesis was not tested. Suggest one change. Two short sentences.",
+                        "The evidence ", 108, .3)
+        from .season_claims import audit
+        verdict = audit(note, row["code"], row.get("events", []))
+        # A model's narrative is not itself evidence of an implementation.
+        row["reflection_check"] = verdict
+        row["reflection_ok"] = bool(row["score"] is not None and verdict["status"] == "supported"
+                                    and row["verification"]["status"] == "supported")
+        return note

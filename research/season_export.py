@@ -15,7 +15,9 @@ from .season_seal import file_hash, inspect_arm, require
 def export_round(r):
     keep = ("id", "mode", "title", "code", "hypothesis", "feedback", "reflection",
             "seconds", "elapsed", "score", "metrics", "error", "calls", "fraction",
-            "pilot", "digest", "submitted", "repairs", "interrupted")
+            "pilot", "digest", "submitted", "repairs", "interrupted", "observed_score", "quality",
+            "events", "verification", "reflection_check", "reflection_ok", "proposed_fraction",
+            "retry_feedback", "thread_changes")
     row = {k: r[k] for k in keep if k in r}
     if not row["title"]:
         row["title"] = "未生成可执行方案"
@@ -71,18 +73,20 @@ def aggregate(root, task, choice, private):
             info["plan"] = read(root/f"{task}_agent"/"plan.json")["plan"]
         else:
             info["trials"] = [[r["id"], r["elapsed"], r["score"]] for r in rows]
+            info["over_limit"] = [[r["id"], r["observed_score"]] for r in rows if "observed_score" in r]
         arms[arm] = info
     info = dict(arms=arms, choice=choice, private=private)
     if task == "V":
         audit = read(root/"quality.json")
         require(audit["seal_hash"] == file_hash(root/"choices.json"), "quality review for different seal")
         count = apply_review(arms["agent"]["rounds"], audit)
-        if not audit["winner_unchanged"] or audit["sealed_review"]["agent"]["private"]["reason"]:
+        if not audit["winner_unchanged"] or audit["sealed_review"].get("agent", {}).get("private", {}).get("reason"):
             raise ValueError("Sealed prediction did not pass review. Do not claim a replacement private score.")
         info["quality"] = audit
         prefix = [r for r in arms["search"]["trials"] if r[2] is not None][:count]
         # Never open a new test score for a post-hoc comparison.
-        if (len(prefix) == count and max(prefix, key=lambda r:r[2])[0] ==
+        if (count and "search_matched" in choice["leaders"] and len(prefix) == count
+                and max(prefix, key=lambda r:r[2])[0] ==
                 choice["leaders"]["search_matched"]["id"] and
                 choice["leaders"]["agent_matched"]["id"] == audit["winner"]):
             info["reviewed_prefix"] = count
@@ -109,19 +113,27 @@ def viewer(case):
     arms, priv = case["arms"], case["private"]
     winners = case["choice"]["leaders"]
     agent = arms["agent"]
-    selected = winners["agent"]
-    ev = priv["agent"]
+    goal = agent["budget"].get("goal", {})
     def item(name):
         f = arms[name]["frozen"]
         return dict(public=winners[name]["public"], private=priv[name]["score"],
                     elapsed=f["wall_seconds"], count=f["valid"])
+    if "agent" not in winners:
+        return dict(id=t, goal=goal, name="虚拟细胞" if v else "HiggsML",
+                    question="预算用尽，没有符合要求的提交",
+                    description="保留失败记录。没有选出 Agent 方案，不使用基线代替。",
+                    metric="本地综合分" if v else "AMS", elapsed=agent["frozen"]["wall_seconds"],
+                    calls=agent["frozen"]["calls"], baseline=item("fixed"), grid=item("search"),
+                    rounds=agent["rounds"], winner=None, test=None)
+    selected = winners["agent"]
+    ev = priv["agent"]
     ah, gh = priv["agent_matched"]["score"], priv["search_matched"]["score"]
     n = case["choice"]["matched_count"]
     base = priv["fixed"]["score"]
     search = priv["search"]["score"]
     def outcome(a, b):
         return "高于" if a > b else "低于" if a < b else "等于"
-    prefix = f"各取前 {n} 份原始计分提交。"
+    prefix = f"各取前 {n} 份符合条件的提交。"
     if "reviewed_prefix" in case:
         n = case["reviewed_prefix"]
         prefix = f"按前 {n} 份复核通过的 Agent 提交和前 {n} 份常规调参提交比较。"
@@ -133,12 +145,20 @@ def viewer(case):
     if v:
         question = "预测未见的细胞组，综合分能反映真实差异吗？"
         desc = "从 150 个训练组推断 18,080 维匿名均值。50 组用于公榜反馈，100 组在封榜后查验。采用本地数值复赛协议。"
+        if "feedback_policy" in case["choice"]:
+            desc = "追加组 · 重复失败反馈与单线程修正。" + desc
         caution = ("本地综合分对每项负增益截零，需要同时看绝对误差和预测是否区分不同组。"
                    "解码和并列处理有简化，无官方名次。")
         metrics = {**ev["metrics"], "不同预测组数": ev["health"]["distinct_groups"]}
         excluded = agent["frozen"]["valid"] - case["quality"]["accepted"]
-        desc += f"原计分 {agent['frozen']['valid']} 份，事后排除 {excluded} 份。"
-        caution += " 回放按复核结果绘制。模型当时仍可看到被排除轮次的原分。"
+        if goal.get("max_mae") is not None:
+            desc += (f"公榜 MAE 上限 {goal['max_mae']:.5g}。"
+                     f"计分 {agent['frozen']['measured']} 份，达标 {agent['frozen']['valid']} 份，事后排除 {excluded} 份。")
+            caution += " 零输出及缺少组间变化的方案在计分前拦截。超过公榜误差上限的方案保留记录，不能入选。"
+            finding += " 测试 MAE " + ("符合" if ev["metrics"]["MAE"] <= goal["max_mae"] else "超出") + "所设上限。"
+        else:
+            desc += f"原计分 {agent['frozen']['valid']} 份，事后排除 {excluded} 份。"
+            caution += " 回放按复核结果绘制。模型当时仍可看到被排除轮次的原分。"
         sources = [dict(name="Arc 数据", url="https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/virtual-cell-challenge/README.md"),
                    dict(name="官方指标", url="https://arcinstitute.org/news/behind-the-data-virtual-cell-challenge")]
         if selected["public_health"]["nonzero"] == 0 or ev["health"]["nonzero"] == 0:
@@ -152,7 +172,9 @@ def viewer(case):
         question = "在 55 万个未知事件中，怎样筛出稀有信号？"
         desc = "用 25 万条记录训练，每轮仅反馈 10 万条公榜事件的加权显著性。封榜后检查其余 45 万条记录。"
         metrics = {"入选比例": f"{selected['fraction']:.2%}", "提交行数": 550000}
-        finding += f" 模型选取前 {selected['fraction']:.2%} 的事件，调参对照选取前 {winners['search']['fraction']:.2%}。"
+        finding += f" Agent 选取前 {selected['fraction']:.2%} 的事件，调参对照选取前 {winners['search']['fraction']:.2%}。"
+        if agent["budget"].get("calibrate"):
+            desc += " 入选比例由训练集小试校准，每轮最多提交一次。"
         caution = ("采用原始划分和权重离线复算，未参加线上比赛。"
                    "时间上限一致，Agent 另用语言模型推理，实际计算量与提交次数不同。")
         sources = [dict(name="CERN 数据",url="https://opendata.cern.ch/record/atlas-328"),
@@ -167,8 +189,11 @@ def viewer(case):
         if v and r["id"] == selected["id"]:
             entry["annotation"] = "核验结果　公榜中有 %d 组不同的预测。请同时检查平均误差和区分表现。" % selected["public_health"]["distinct_groups"]
         entry["metrics"] = {**r["metrics"], **{"pilot_"+k:v for k,v in r["pilot"].items()}}
+        if r.get("thread_changes"):
+            note = "单线程限制已执行，模型提交的并行参数已调整为 1。"
+            entry["annotation"] = (entry.get("annotation", "") + " " + note).strip()
         rows.append(entry)
-    return dict(id=t, name="虚拟细胞 · VCC 2025" if v else "粒子物理 · HiggsML 2014",
+    return dict(id=t, goal=goal, name="虚拟细胞 · VCC 2025" if v else "粒子物理 · HiggsML 2014",
                 question=question, description=desc, metric="本地综合分" if v else "AMS",
                 elapsed=agent["frozen"]["wall_seconds"], calls=agent["frozen"]["calls"],
                 baseline=item("fixed"), grid=item("search"), rounds=rows,
