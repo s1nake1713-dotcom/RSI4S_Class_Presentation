@@ -224,6 +224,15 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
 .evidence .call{padding:6px 0;font:13px/1.6 Consolas,monospace}
 .evidence .call+.call{border-top:1px solid var(--edge)}
 .evidence small{display:block;margin-top:3px}
+#discovery{background:#f7fbf9;border-color:#cce5db}
+#discovery summary{line-height:1.7}
+#discovery[open] summary{margin-bottom:7px}
+#discovery .searchStep{margin-top:9px;padding-top:8px;border-top:1px solid #d6e8e2}
+#discovery dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:5px 10px;margin:6px 0}
+#discovery dt{color:var(--muted)}
+#discovery dd{margin:0;white-space:pre-wrap;min-width:0}
+#discovery .signature{font:12px/1.6 Consolas,"SFMono-Regular",monospace}
+@media(max-width:540px){#discovery dl{grid-template-columns:minmax(0,1fr);gap:2px}#discovery dt{margin-top:4px}}
 #reviewUse{font-size:13px;margin:5px 0}
 #reviewUse span{margin-right:6px}
 #repair summary{color:#b8e4e4;padding:0 13px 8px}
@@ -337,6 +346,8 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
             <option value="all">全部轮次</option>
             <option value="record">新纪录</option>
             <option value="change">换策略</option>
+            <option value="explore" hidden>触发换向</option>
+            <option value="apiLookup" hidden>检索接口</option>
             <option value="fail">未计分或已排除</option><option value="excluded">复核排除</option>
             <option value="recover">失败后通过</option>
             <option value="targetMiss" hidden>目标超限</option>
@@ -354,6 +365,10 @@ details{margin-top:9px}summary{cursor:pointer;color:#05695d;font-weight:650;font
         <div class="taglist" id="tags"></div>
         <h3 id="roundTitle"></h3>
         <div id="entryMeta"></div>
+        <details id="discovery" class="evidence" hidden>
+          <summary id="discoveryTitle">接口检索与换向记录</summary>
+          <div id="discoveryBody"></div>
+        </details>
         <section id="evidence" class="evidence" aria-label="执行证据" hidden></section>
         <div class="parts">
           <div>
@@ -430,6 +445,8 @@ function series(r){
  return safe(r.title).toLowerCase().split(/[（(·|,，；;:：→]/)[0]
    .replace(/\b(r|round|trial|step|v)?[\d.]+\b/g,"").replace(/[\d.\s_-]+/g,"").trim();
 }
+const textList=v=>Array.isArray(v)?v.map(safe).filter(Boolean):[];
+const wasQueried=q=>textList(q.hits).length>0||!!safe(q.query).trim()&&!/^(skip|none|custom)[.! ]*$/i.test(safe(q.query).trim());
 function prepare(raw){
  let prev=-1,best=-1,last="",valid=0,elapsed=0,count=0;
  return raw.map((r,i)=>{
@@ -446,9 +463,12 @@ function prepare(raw){
   const targetMiss=!ok&&number(r.observed_score);
   const conflict=runs.some(x=>x.verification?.status==="mismatch");
   const degenerate=runs.some(x=>x.quality?.some(part=>part.reason));
+  const lookups=Array.isArray(r.lookups)?r.lookups.filter(q=>q&&typeof q==="object"):[];
   const text=[r.id,r.title,r.code,r.hypothesis,r.reflection,r.feedback,r.error,
+    ...lookups.flatMap(q=>[q.query,q.hits,q.choice,q.detail,q.intent]),r.discovery?.repeated,r.discovery?.avoid,
     ...runs.map(x=>x.verification?.summary),r.reflection_check?.summary].map(safe).join("\n").toLowerCase();
   return {...r,id:r.id??i+1,elapsed,valid,record,change:modified,fail:!ok,recover,diff,best,count,text,
+          lookups,apiLookup:lookups.some(wasQueried),explore:r.discovery?.explore===true,
           targetMiss,conflict,degenerate,usable:r.reflection_ok===true};
  });
 }
@@ -474,8 +494,8 @@ function choose(index){
  precision=5;
  const vals=new Set(rs.map(r=>r.score).concat(base.public,grid.public).filter(number));
  while(precision<7&&new Set([...vals].map(score)).size<vals.size)precision++;
- resetSearch();
- for(const key of ["targetMiss","conflict","degenerate","usable"]){
+ resetSearch();$("discovery").open=false;
+ for(const key of ["targetMiss","conflict","degenerate","usable","explore","apiLookup"]){
   $("filter").querySelector('[value="'+key+'"]').hidden=!rs.some(r=>r[key]);
  }
  [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===index)));
@@ -652,6 +672,7 @@ function list(sync){
   if(atEnd()&&i===win)el(left,"span","锁定","badge good navtag");
   else if(r.recover)el(left,"span","上轮失败后通过","badge cool navtag");
   else if(r.record)el(left,"span","刷新","badge good navtag");
+  else if(r.explore)el(left,"span","触发换向","badge down navtag");
   else if(r.change)el(left,"span","换策略","badge cool navtag");
   el(head,"b",r.excluded?"已排除":r.targetMiss?"目标超限":r.fail?"未计分":score(r.score),r.fail?"error":r.diff<0?"negative":"");
   el(b,"div",sanitizeName(r.title)||"第 "+r.id+" 轮","summary");
@@ -678,6 +699,44 @@ function eventOptions(e){
   if(e.params?.[key]!=null)items.push(key+"="+safe(e.params[key]));
  }
  return items.join(" · ");
+}
+const failureNames=new Map([
+ ["duplicate","重复程序或决策"],["shape","拟合或输出形状不符"],["runtime","资源或时间超限"],
+ ["insufficient spread","输出区分度不足"],["goal","目标超限"],["mismatch","声明不符"],
+ ["unavailable","接口不可用"],["parameters","参数不兼容"],["syntax","语法错误"],["other","其他错误"]
+]);
+function renderDiscovery(r){
+ const panel=$("discovery"),body=$("discoveryBody");
+ body.replaceChildren();
+ panel.hidden=!r.discovery&&!r.lookups.length;
+ if(panel.hidden){panel.open=false;return}
+ const state=r.discovery||{},requests=r.lookups.filter(wasQueried);
+ const title=[r.explore?"触发换向":"研究方向",requests.length?"检索接口 "+requests.length+" 次":"无检索记录"];
+ const named=safe(r.lookups.at(-1)?.choice);
+ if(named)title.push("提案提及 "+named);
+ put("discoveryTitle",title.join("　·　"));
+ if(r.discovery){
+  const info=el(body,"div",null,"taglist");
+  if(number(state.plateau))el(info,"span","连续 "+state.plateau+" 轮未刷新公榜最高分","muted");
+  if(state.last)el(info,"span","上轮识别到 "+safe(state.last),"badge");
+  const repeated=textList(state.repeated).map(x=>failureNames.get(x)||x);
+  if(repeated.length)el(body,"p","近期重复失败　"+repeated.join("、"),"negative");
+  const avoid=textList(state.avoid);
+  if(avoid.length)el(body,"p","检索时降低优先级　"+avoid.join("、"));
+  if(r.explore)el(body,"small","本轮已触发重新探索。是否换用其他方法，请核对下方实际调用。");
+ }
+ for(const q of r.lookups){
+  const step=el(body,"div",null,"searchStep"),hits=textList(q.hits);
+  el(step,"strong",q.retry?"修复阶段":"初次提案");
+  const fields=el(step,"dl");
+  const field=(k,v,cls)=>{el(fields,"dt",k);el(fields,"dd",v,cls)};
+  field("模型检索词",safe(q.query)||"未记录");
+  field("返回接口",hits.length?hits.join(" · "):wasQueried(q)?"未返回候选":"跳过检索");
+  if(q.choice)field("提案提及",safe(q.choice));
+  if(q.detail)field("接口说明",safe(q.detail),"signature");
+  if(q.intent)field("研究提案原文",safe(q.intent));
+ }
+ if(r.lookups.length)el(body,"small","检索结果和提案只说明模型考虑了哪些方法。执行核验展示沙箱记录的调用。");
 }
 function renderEvidence(r){
  const panel=$("evidence"),note=$("reviewUse");
@@ -766,6 +825,8 @@ function entry(){
  if(atEnd()&&idx===win)el(tags,"span","最终选择","badge good");
  if(r.record)el(tags,"span",r.valid===1?"首次有效":"刷新纪录","badge good");
  if(r.change)el(tags,"span","策略变化","badge cool");
+ if(r.explore)el(tags,"span","触发换向","badge down");
+ renderDiscovery(r);
  if(r.recover)el(tags,"span","失败后通过","badge cool");
  if(r.diff<0)el(tags,"span","得分回落","badge down");
  put("roundTitle",name(idx)+"　"+safe(r.title));

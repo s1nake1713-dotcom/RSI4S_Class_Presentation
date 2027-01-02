@@ -121,19 +121,19 @@ def finalize(folder, rows, meta, cause):
     print("SEALED", frozen, flush=True)
 
 
-def session(task, arm, folder, seconds, seed, goal, calibrate=False):
+def session(task, arm, folder, seconds, seed, goal, calibrate=False, discover=False):
     if (folder/"frozen.json").exists():
         print("Already sealed", folder)
         return
     meta_file = folder/"budget.json"
     hashes = {s.name: hashlib.sha256(s.read_bytes()).hexdigest()
               for s in sorted(Path(__file__).parent.glob("season*.py")) if s.name in {
-                  "season.py", "season_brain.py", "season_format.py", "season_claims.py", "season_objective.py", "season_lab.py", "season_vscore.py", "season_search.py"}}
+                  "season.py", "season_brain.py", "season_api.py", "season_discovery.py", "season_retry.py", "season_format.py", "season_claims.py", "season_objective.py", "season_lab.py", "season_vscore.py", "season_search.py"}}
     for fname in ("sandbox.py", "llm.py", "decisions.py", "design.py"):
         hashes[fname] = hashlib.sha256(Path(__file__).with_name(fname).read_bytes()).hexdigest()
     rules = dict(task=task, arm=arm, seconds=seconds, seed=seed, sources=hashes,
                  pilot_limit=18, full_limit=100, max_repairs=1,
-                 goal=goal, calibrate=calibrate,
+                 goal=goal, calibrate=calibrate, discover=discover,
                  policy="best eligible public score and diagnostic unrestricted best, earliest tie; seal before test")
     if meta_file.exists():
         meta = read(meta_file)
@@ -167,7 +167,11 @@ def session(task, arm, folder, seconds, seed, goal, calibrate=False):
             stack.callback(lab.close)
             if agent:
                 llm = stack.enter_context(Decisions(REQUEST[task], "qwen"))
-                brain = Researcher(task, llm, lab.summary(), seed, goal, calibrate)
+                if discover:
+                    from .season_discovery import ToolResearcher
+                    brain = ToolResearcher(task, llm, lab.summary(), seed, goal, calibrate)
+                else:
+                    brain = Researcher(task, llm, lab.summary(), seed, goal, calibrate)
                 planfile = folder/"plan.json"
                 if not planfile.exists():
                     plan = brain.plan()
@@ -219,6 +223,7 @@ def session(task, arm, folder, seconds, seed, goal, calibrate=False):
                         row["error"] = reason(exc)
                         if agent and attempt == 0:
                             row["repairs"].append(dict(code=row["code"], error=row["error"],
+                                                       hypothesis=row["hypothesis"], fraction=row["fraction"],
                                                        verification=row["verification"], quality=row["quality"],
                                                        events=row["events"]))
                 if agent and left() > 5:
@@ -264,7 +269,10 @@ def main():
     parser.add_argument("--max-mae", type=float, help="V: public MAE limit")
     parser.add_argument("--max-fraction", type=float, help="H: maximum event share")
     parser.add_argument("--pilot-cutoff", action="store_true", help="H agent: calibrate using only training data")
+    parser.add_argument("--discover", action="store_true", help="agent-written queries and replanning")
     args = parser.parse_args()
+    if args.discover and args.arm != "agent":
+        parser.error("--discover is for the agent only")
     goal = validate_goal(args.task, args.max_mae, args.max_fraction)
     if args.pilot_cutoff and (args.task, args.arm) != ("H", "agent"):
         parser.error("--pilot-cutoff is for the H agent")
@@ -275,7 +283,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     with (folder/"lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        session(args.task, args.arm, folder, args.seconds, args.seed, goal, args.pilot_cutoff)
+        session(args.task, args.arm, folder, args.seconds, args.seed, goal, args.pilot_cutoff, args.discover)
 
 
 if __name__ == "__main__":

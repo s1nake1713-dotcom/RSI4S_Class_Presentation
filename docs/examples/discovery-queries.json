@@ -1,0 +1,146 @@
+{
+  "V": {
+    "task": "V",
+    "catalog_size": 26,
+    "distinct_returned": 26,
+    "counts": {
+      "queries": 1456,
+      "results_returned": 1456,
+      "proposal_from_results": 708,
+      "repair_queries": 591,
+      "verified_rounds": 865,
+      "measured_matching_fit": 29,
+      "matched_output": 49,
+      "explore": 863,
+      "repeat_notice": 833,
+      "comparable_choices": 648,
+      "changed_choice": 594,
+      "new_choice_measured": 28,
+      "incomplete_rounds": 1
+    },
+    "examples": [
+      {
+        "id": 11,
+        "previous": "MultiTaskLassoCV",
+        "choice": "PLSRegression",
+        "score": 0.022187320373404384
+      },
+      {
+        "id": 12,
+        "previous": "PLSRegression",
+        "choice": "CCA",
+        "score": 0.0
+      },
+      {
+        "id": 13,
+        "previous": "CCA",
+        "choice": "MultiTaskElasticNet",
+        "score": 0.009890205366948018
+      },
+      {
+        "id": 24,
+        "previous": "KNeighborsRegressor",
+        "choice": "PLSRegression",
+        "score": 0.062211866123341196
+      },
+      {
+        "id": 29,
+        "previous": "MultiTaskElasticNet",
+        "choice": "MultiTaskLasso",
+        "score": 0.019796571269370816
+      },
+      {
+        "id": 81,
+        "previous": "MultiTaskLasso",
+        "choice": "Ridge",
+        "score": 0.08680301531225006
+      },
+      {
+        "id": 106,
+        "previous": "MultiTaskElasticNetCV",
+        "choice": "PLSRegression",
+        "score": 0.069681040519154
+      },
+      {
+        "id": 120,
+        "previous": "RidgeCV",
+        "choice": "PLSRegression",
+        "score": 0.02890788017986555
+      }
+    ],
+    "calls": 5488,
+    "rounds": 866
+  },
+  "H": {
+    "task": "H",
+    "catalog_size": 32,
+    "distinct_returned": 32,
+    "counts": {
+      "queries": 905,
+      "results_returned": 905,
+      "proposal_from_results": 378,
+      "verified_rounds": 573,
+      "measured_matching_fit": 29,
+      "matched_output": 41,
+      "explore": 572,
+      "repeat_notice": 537,
+      "comparable_choices": 489,
+      "changed_choice": 447,
+      "new_choice_measured": 28,
+      "repair_queries": 332,
+      "incomplete_rounds": 1
+    },
+    "examples": [
+      {
+        "id": 2,
+        "previous": "LinearDiscriminantAnalysis",
+        "choice": "NearestCentroid",
+        "score": 1.1331280335141505
+      },
+      {
+        "id": 5,
+        "previous": "QuadraticDiscriminantAnalysis",
+        "choice": "GaussianNB",
+        "score": 1.3450249930070315
+      },
+      {
+        "id": 7,
+        "previous": "GaussianNB",
+        "choice": "XGBClassifier",
+        "score": 3.4372021125269807
+      },
+      {
+        "id": 9,
+        "previous": "LinearDiscriminantAnalysis",
+        "choice": "XGBClassifier",
+        "score": 3.225003005211158
+      },
+      {
+        "id": 10,
+        "previous": "XGBClassifier",
+        "choice": "RandomForestClassifier",
+        "score": 2.7186796483607694
+      },
+      {
+        "id": 25,
+        "previous": "XGBClassifier",
+        "choice": "NearestCentroid",
+        "score": 1.1337801234597271
+      },
+      {
+        "id": 30,
+        "previous": "NuSVC",
+        "choice": "GaussianNB",
+        "score": 1.1162037256583286
+      },
+      {
+        "id": 60,
+        "previous": "LinearDiscriminantAnalysis",
+        "choice": "SGDClassifier",
+        "score": 1.4870911060431402
+      }
+    ],
+    "calls": 4410,
+    "rounds": 574
+  }
+}

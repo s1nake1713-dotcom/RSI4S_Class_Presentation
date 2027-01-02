@@ -4,6 +4,16 @@
 
 [三任务实测与复现](workflow-runs.md) · [启动与接入说明](../research/README.md) · [上一版自主编程记录](autonomous-runs.md) · [早期材料工作台计划](studio-plan.md)
 
+## 1 月 2 日　让 Agent 查工具、从失败中改变下一步
+
+[双赛结果与名次估算](discovery-results.md) · [下载交互回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/discovery-demo.html) · [命令行与核验](discovery-runbook.md)
+
+1. **先展示问题如何转成实验。** 打开 HiggsML 第 534 轮，查看第一次工具查询、被拒绝的重复预测、第二次检索和真正执行的代码。查到接口并换用另一种实现后，公榜 AMS 从 3.43720 升到 3.45777。选取比例由训练小试从 30% 调至 15%。
+2. **再展示用户的验收条件。** 比较虚拟细胞第 538 轮和第 666 轮。后者综合分更高，公榜误差超出用户上限。前者通过验收，测试 MAE 为 0.04885，预测与上轮相同。
+3. **最后展示三小时的全部代价。** 虚拟细胞达标轮数从上轮追加组的 11 增至 39，HiggsML 从 116 降至 59。两场重复失败占比都上升。1,438 个完整轮次里有 1,435 轮收到换向提醒，接下来优先做训练前去重和控制提醒频率。
+
+竞赛模式通过命令行开启。回放展示已经执行过的步骤，便于现场离线核对。HiggsML 本次私榜成绩粗估约在历史前 40%。虚拟细胞使用本地评分，不展示官方队伍名次。
+
 ## 1 月 1 日晚　重跑后怎样验收
 
 [新旧两轮对照](season-followup.md) · [用户目标与复核命令](season-goals.md) · [下载正式组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-primary.html) · [下载追加组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-feedback.html)

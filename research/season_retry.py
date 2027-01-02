@@ -21,10 +21,10 @@ REMINDER = ("The same API failed repeatedly. The target is one real matrix. "
             "State the underlying method, not an adapter. Never repeat a rejected API.")
 
 
-def single_thread(raw):
+def single_thread(raw, task="V"):
     """Only normalize literal parallelism options. Never edit scientific parameters."""
     try:
-        tree = ast.parse(normalize(raw, "V"))
+        tree = ast.parse(normalize(raw, task))
     except (ValueError, SyntaxError, RecursionError, TypeError, OverflowError):
         return raw, []
     changes = []

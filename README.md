@@ -4,7 +4,11 @@
 
 [三次网页实测与复现](docs/workflow-runs.md) · [安装与使用](research/README.md) · [中期计划](docs/midterm-plan.md) · [材料专属工作台](STUDIO.md) · [参与项目](CONTRIBUTING.md)
 
-**[三小时双赛道重跑](docs/season-followup.md)**　HiggsML 有效提交率从 9.17% 提至 29.22%，测试成绩与固定基线基本持平。虚拟细胞的平均绝对误差下降 50.6%，综合分下降。查看追加组第 15 轮，了解为什么高分方案没有入选。
+**[Agent 自己查接口后，能少走多少弯路？](docs/discovery-results.md)**　两场各跑三小时。虚拟细胞达标实验从 11 轮增至 39 轮，最终成绩持平。HiggsML 第 534 轮在重复提交后重新检索、改写程序并刷新公榜成绩，整场测试分仍低于上轮。两场的重复失败占比都有上升。
+
+[下载双赛离线回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/discovery-demo.html) · [命令行启用自主检索与复核](docs/discovery-runbook.md) · [查看逐轮证据](docs/examples/discovery-evidence.json.gz)
+
+**[上轮三小时双赛道重跑](docs/season-followup.md)**　HiggsML 有效提交率从 9.17% 提至 29.22%，测试成绩与固定基线基本持平。虚拟细胞的平均绝对误差下降 50.6%，综合分下降。查看追加组第 15 轮，了解为什么高分方案没有入选。
 
 [下载正式组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-primary.html) · [下载追加组回放](https://github.com/s1nake1713-dotcom/RSI4S_Class_Presentation/raw/refs/heads/main/docs/season-feedback.html) · [本轮运行与复核](docs/season-goals.md) · [上轮结果](docs/season-results.md)
 

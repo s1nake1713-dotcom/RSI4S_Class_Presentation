@@ -1,0 +1,114 @@
+{
+  "H": {
+    "fixed": {
+      "id": 1,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 3.4903818826795057,
+      "private": 3.583147175757524,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "agent": {
+      "id": 534,
+      "predictions_match": true,
+      "events_match": true,
+      "public": 3.4577729716589687,
+      "private": 3.545103252153814,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "search": {
+      "id": 437,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 3.5345709187224457,
+      "private": 3.596610189111661,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "agent_matched": {
+      "id": 534,
+      "predictions_match": true,
+      "events_match": true,
+      "public": 3.4577729716589687,
+      "private": 3.545103252153814,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "search_matched": {
+      "id": 3,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 3.505432263380443,
+      "private": 3.549643089144277,
+      "public_goal_met": true,
+      "private_goal_met": true
+    }
+  },
+  "V": {
+    "fixed": {
+      "id": 1,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 0.0,
+      "private": 0.0,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "agent": {
+      "id": 538,
+      "predictions_match": true,
+      "events_match": true,
+      "public": 0.0868172201946142,
+      "private": 0.06286978977742137,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "search": {
+      "id": 2544,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 0.08861982988117512,
+      "private": 0.06174096274301741,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "agent_matched": {
+      "id": 538,
+      "predictions_match": true,
+      "events_match": true,
+      "public": 0.0868172201946142,
+      "private": 0.06286978977742137,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "search_matched": {
+      "id": 31,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 0.08679900093793051,
+      "private": 0.062871423274833,
+      "public_goal_met": true,
+      "private_goal_met": true
+    },
+    "agent_unrestricted": {
+      "id": 666,
+      "predictions_match": true,
+      "events_match": true,
+      "public": 0.09912359028627592,
+      "private": 0.0913013119731735,
+      "public_goal_met": false,
+      "private_goal_met": false
+    },
+    "search_unrestricted": {
+      "id": 2544,
+      "predictions_match": true,
+      "events_match": null,
+      "public": 0.08861982988117512,
+      "private": 0.06174096274301741,
+      "public_goal_met": true,
+      "private_goal_met": true
+    }
+  }
+}

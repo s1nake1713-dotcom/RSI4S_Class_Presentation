@@ -17,8 +17,20 @@ def export_round(r):
             "seconds", "elapsed", "score", "metrics", "error", "calls", "fraction",
             "pilot", "digest", "submitted", "repairs", "interrupted", "observed_score", "quality",
             "events", "verification", "reflection_check", "reflection_ok", "proposed_fraction",
-            "retry_feedback", "thread_changes")
+            "retry_feedback", "thread_changes", "discovery", "lookups")
     row = {k: r[k] for k in keep if k in r}
+    if row.get("lookups"):
+        # The private trace has already been checked by season_queries. Redact
+        # identifiers in model-authored queries before sharing the offline replay.
+        items = []
+        for request in row["lookups"]:
+            item = dict(request)
+            try:
+                check_text(item["query"])
+            except ValueError:
+                item.update(query="[查询文字含疑似标识符，已隐藏]", redacted=True)
+            items.append(item)
+        row["lookups"] = items
     if not row["title"]:
         row["title"] = "未生成可执行方案"
     if row.get("mode") == "independent":
@@ -179,6 +191,8 @@ def viewer(case):
                    "时间上限一致，Agent 另用语言模型推理，实际计算量与提交次数不同。")
         sources = [dict(name="CERN 数据",url="https://opendata.cern.ch/record/atlas-328"),
                    dict(name="主办方赛后论文",url="https://proceedings.mlr.press/v42/cowa14.pdf#page=20")]
+    if agent["budget"].get("discover"):
+        desc = "自主检索 · " + desc
     rows = []
     for r in agent["rounds"]:
         entry = dict(r)

@@ -61,7 +61,7 @@ def _same(actual, expected):
 
 def audit(hypothesis: str, code: str, events: list[dict]) -> dict:
     """Check concrete claims only. An empty or incomplete trace cannot confirm one."""
-    intent = _proposal(hypothesis)
+    intent = re.sub(r"\bXGBoost(Classifier|Regressor)\b", r"XGB\1", _proposal(hypothesis))
     fits = [e for e in events if e.get("method") in _FIT and e.get("name")]
     trained = [e for e in fits if e["method"] != "fit_transform"
                and not e["name"].endswith(("Scaler", "Transformer"))
